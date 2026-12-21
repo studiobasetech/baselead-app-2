@@ -77,5 +77,11 @@ export async function GET() {
     return list.map((n) => ({ number: n.phone_number, status: n.status, connection: n.connection_id }));
   });
 
+  await check("verifiedNumbers", async () => {
+    const list = (pick(await telnyx("GET", "verified_numbers"), "data") ?? []) as Obj[];
+    // Only the last 4 digits, so the full number isn't shown.
+    return list.map((n) => ({ endsIn: String(n.phone_number ?? "").slice(-4), verified: Boolean(n.verified_at) }));
+  });
+
   return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
 }
