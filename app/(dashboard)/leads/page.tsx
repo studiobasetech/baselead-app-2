@@ -1043,6 +1043,10 @@ function databaseLeadToLead(
     projectValue:
       raw.project_value ||
       row.project_value ||
+      // What lead discovery saves: the AI's estimate.
+      (row.ai_recommendations && typeof row.ai_recommendations === "object" && !Array.isArray(row.ai_recommendations)
+        ? row.ai_recommendations.estimated_project_value
+        : null) ||
       "Not estimated",
 
     instagram:
@@ -1333,7 +1337,7 @@ function LeadCard({
           : "border-white/10 hover:border-white/20"
       }`}
     >
-      <div className={compact ? "grid gap-3 p-4" : "grid items-center gap-4 p-4 lg:grid-cols-[minmax(250px,1.3fr)_120px_minmax(250px,1fr)_70px] lg:px-5 lg:py-4"}>
+      <div className={compact ? "grid gap-3 p-4" : "grid items-center gap-4 p-4 lg:grid-cols-[minmax(0,1.3fr)_110px_minmax(0,1fr)_84px] lg:px-5 lg:py-4"}>
         <div className="flex min-w-0 items-center gap-3">
           {onToggleCheck && (
             <input
@@ -5019,7 +5023,7 @@ ${companyName}`;
                   change={
                     leads.length >
                     0
-                      ? "Live from your company database"
+                      ? "Saved in your workspace"
                       : "No leads yet"
                   }
                   icon={

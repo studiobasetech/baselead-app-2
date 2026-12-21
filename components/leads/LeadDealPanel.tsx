@@ -182,7 +182,7 @@ export default function LeadDealPanel({
       .single();
 
     if (error) {
-      flash("Run the latest Supabase migration to enable notes.");
+      flash("Notes could not be saved. Please try again.");
       return;
     }
 

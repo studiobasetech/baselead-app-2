@@ -2220,7 +2220,7 @@ export default function IntegrationsPage() {
               </h2>
 
               <p className="mt-1 text-[10px] text-[#555555]">
-                These capabilities don't require
+                These capabilities don&apos;t require
                 another SaaS account.
               </p>
             </div>

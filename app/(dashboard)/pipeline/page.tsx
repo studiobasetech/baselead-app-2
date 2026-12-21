@@ -98,6 +98,8 @@ type Lead = {
   reviews: number;
   createdAt: string | null;
   updatedAt: string | null;
+  /** Deal value, or the AI's estimated project value, in USD. */
+  value?: number;
 };
 
 type ViewMode = "kanban" | "list";
@@ -193,6 +195,16 @@ function extractSocialProfiles(rawData: unknown) {
     instagram: text.includes("instagram.com"),
     facebook: text.includes("facebook.com"),
   };
+}
+
+/** The won deal amount when there is one, otherwise the AI's estimate ("$5K–$12K" → 12000). */
+function leadValue(lead: DatabaseLead): number {
+  const deal = Number((lead as { deal_value?: unknown }).deal_value);
+  if (Number.isFinite(deal) && deal > 0) return deal;
+  const recs = lead.ai_recommendations as { estimated_project_value?: unknown } | null;
+  const text = typeof recs?.estimated_project_value === "string" ? recs.estimated_project_value.toUpperCase() : "";
+  const values = [...text.replace(/,/g, "").matchAll(/(\d+(?:\.\d+)?)\s*(K|M)?/g)].map((m) => Number(m[1]) * (m[2] === "M" ? 1e6 : m[2] === "K" ? 1e3 : 1));
+  return values.length ? Math.max(...values) : 0;
 }
 
 function deriveServices(
@@ -1774,6 +1786,8 @@ export default function PipelinePage() {
         services:
           deriveServices(lead),
 
+        value: leadValue(lead),
+
         lastActivity:
           formatRelativeDate(
             lead.updated_at ||
@@ -1966,6 +1980,19 @@ export default function PipelinePage() {
       (lead) =>
         lead.stage === "Won"
     );
+
+  // Open deals only (won deals are already closed).
+  const pipelineValueTotal = leads
+    .filter((lead) => lead.stage !== "Won")
+    .reduce((total, lead) => total + (lead.value ?? 0), 0);
+  const pipelineValueLabel =
+    pipelineValueTotal <= 0
+      ? "—"
+      : pipelineValueTotal >= 1_000_000
+        ? `$${(pipelineValueTotal / 1_000_000).toFixed(1)}M`
+        : pipelineValueTotal >= 1000
+          ? `$${Math.round(pipelineValueTotal / 1000)}K`
+          : `$${Math.round(pipelineValueTotal)}`;
 
   const conversionRate =
     leads.length > 0
@@ -2333,6 +2360,8 @@ export default function PipelinePage() {
               newLead
             ),
 
+          value: leadValue(newLead),
+
           lastActivity:
             "Just now",
 
@@ -2512,6 +2541,8 @@ export default function PipelinePage() {
             deriveServices(
               updatedLead
             ),
+
+          value: leadValue(updatedLead),
 
           lastActivity:
             "Just now",
@@ -2825,8 +2856,8 @@ export default function PipelinePage() {
               />
             }
             label="Pipeline Value"
-            value="—"
-            change="Deal values not tracked yet"
+            value={pipelineValueLabel}
+            change={pipelineValueTotal > 0 ? "Open deals, estimated" : "No deal values yet"}
             iconClass="border border-[#F472B6]/10 bg-[#F472B6]/10"
           />
 

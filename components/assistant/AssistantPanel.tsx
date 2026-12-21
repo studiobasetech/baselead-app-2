@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Sparkles, X } from "lucide-react";
 
@@ -19,6 +20,8 @@ const SUGGESTIONS = [
  * window.dispatchEvent(new CustomEvent("baselead:assistant", { detail: "question" })).
  */
 export default function AssistantPanel() {
+  // On phones the Calls page needs the whole screen for the dial pad.
+  const onCalls = (usePathname() ?? "").startsWith("/calls");
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -85,7 +88,7 @@ export default function AssistantPanel() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="bl-assistant-fab fixed bottom-20 right-4 z-[60] flex items-center gap-2 rounded-full bg-[#3B82F6] px-4 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_-8px_rgba(59,130,246,0.7)] transition hover:-translate-y-0.5 hover:bg-[#2F74E8] lg:bottom-6 lg:right-6"
+          className={`${onCalls ? "max-lg:hidden " : ""}bl-assistant-fab fixed bottom-20 right-4 z-[60] flex items-center gap-2 rounded-full bg-[#3B82F6] px-4 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_-8px_rgba(59,130,246,0.7)] transition hover:-translate-y-0.5 hover:bg-[#2F74E8] lg:bottom-6 lg:right-6`}
           aria-label="Ask BaseLead"
         >
           <Sparkles size={16} />

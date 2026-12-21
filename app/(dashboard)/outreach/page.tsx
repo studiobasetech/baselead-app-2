@@ -1644,7 +1644,7 @@ function NewOutreachModal({
                   </p>
 
                   <p className="mt-1 text-[10px] leading-4 text-[#666]">
-                    "Send now" delivers the email from your connected Gmail account (Integrations → Gmail). Scheduled sending is included in Pro and Scale.
+                    &quot;Send now&quot; delivers the email from your connected Gmail account (Integrations → Gmail). Scheduled sending is included in Pro and Scale.
                   </p>
                 </div>
               </div>
@@ -4667,7 +4667,7 @@ StudioBase`;
             value={String(
               outreach.length
             )}
-            detail="Live from Supabase"
+            detail="Every email in your workspace"
             accent={BLUE}
             surface={BLUE_SURFACE}
           />
@@ -4683,7 +4683,7 @@ StudioBase`;
             value={String(
               sentCount
             )}
-            detail="Records marked sent"
+            detail="Delivered from your inbox"
             accent={GOLD}
             surface={GOLD_SURFACE}
           />

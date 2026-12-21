@@ -400,9 +400,9 @@ export default function TodayPage() {
         <div className="relative mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {kpis.map(({ label, value, icon: Icon, color }) => (
             <div key={label} className="bl-card rounded-2xl border border-[#202020] bg-[#0D0D0D]/80 p-4 backdrop-blur">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] uppercase tracking-wide text-gray-500 sm:tracking-wider">{label}</span>
-                <span className="bl-icon-tile" style={{ "--tab": color } as CSSProperties}>
+              <div className="flex items-start justify-between gap-2">
+                <span className="pt-0.5 text-[11px] uppercase leading-4 tracking-normal text-gray-500 sm:tracking-wider">{label}</span>
+                <span className="bl-icon-tile shrink-0" style={{ "--tab": color } as CSSProperties}>
                   <Icon size={16} strokeWidth={2.2} />
                 </span>
               </div>
@@ -443,7 +443,7 @@ export default function TodayPage() {
         />
       </div>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-5">
 
 
@@ -459,7 +459,7 @@ export default function TodayPage() {
               </span>
             </div>
 
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {hotLeads.length === 0 && !loading && (
                 <div className="sm:col-span-2">
                   <EmptyState icon={Flame} color="#84CC16" accents={["#3B82F6", "#F97316"]} title="No hot lead is waiting" text="Every strong lead has been contacted in the last 5 days. Nice work." compact />

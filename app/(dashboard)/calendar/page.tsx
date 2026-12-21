@@ -4221,7 +4221,7 @@ export default function CalendarPage() {
 
         if (result.error) {
           setToastMessage(
-            "Calendar could not load. Run the latest Supabase migration."
+            "The calendar could not load. Please refresh the page."
           );
         }
       })
