@@ -13,8 +13,13 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-// Public web address (set NEXT_PUBLIC_APP_URL once the domain is live) so Google and link previews get full URLs.
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || "https://baselead.ai").replace(/\/$/, "");
+// Public web address so Google and link previews get full image URLs.
+// Order: NEXT_PUBLIC_APP_URL / APP_URL (never localhost), then Vercel's own address, then the future domain.
+const configuredUrl = [process.env.NEXT_PUBLIC_APP_URL, process.env.APP_URL].find(
+  (value) => value && /^https?:\/\//.test(value) && !/localhost|127\.0\.0\.1/.test(value)
+);
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+const SITE_URL = (configuredUrl || (vercelUrl ? `https://${vercelUrl}` : "") || "https://baselead.ai").replace(/\/$/, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -52,13 +57,17 @@ export const metadata: Metadata = {
     title: "BaseLead — AI-Powered Client Finder",
     description: "Find B2B clients and the person who decides, call and email them from one app, and close more deals.",
     url: "/",
-    images: [{ url: "/og-square.jpg", width: 1200, height: 1200, alt: "BaseLead" }],
+    // Wide image first (Facebook, LinkedIn, Slack, X), square as a fallback (iMessage, WhatsApp).
+    images: [
+      { url: "/og-wide.jpg", width: 1200, height: 630, alt: "BaseLead — Find better clients. Close bigger deals." },
+      { url: "/og-square.jpg", width: 1200, height: 1200, alt: "BaseLead" },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "BaseLead — AI-Powered Client Finder",
     description: "Find B2B clients and the person who decides, call and email them from one app, and close more deals.",
-    images: ["/og-square.jpg"],
+    images: ["/og-wide.jpg"],
   },
 };
 
