@@ -103,14 +103,21 @@ export function LessonCover({
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
         <span
-          className={`flex items-center justify-center rounded-2xl border border-white/20 bg-white/10 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.6)] backdrop-blur-md ${large ? "h-20 w-20" : "h-12 w-12"}`}
-          style={{ boxShadow: `0 0 60px -10px ${theme.glow}` }}
+          className={`flex items-center justify-center rounded-2xl backdrop-blur-md ${large ? "h-20 w-20" : "h-12 w-12"}`}
+          style={{
+            boxShadow: `0 0 60px -10px ${theme.glow}`,
+            backgroundColor: "rgba(255,255,255,0.12)",
+            border: "1px solid rgba(255,255,255,0.22)",
+          }}
         >
-          <Icon size={large ? 36 : 22} className="text-white" strokeWidth={1.8} />
+          <Icon size={large ? 36 : 22} color="#ffffff" strokeWidth={1.8} />
         </span>
       </div>
       {lesson !== undefined && (
-        <span className="absolute left-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/90 backdrop-blur">
+        <span
+          className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] backdrop-blur"
+          style={{ backgroundColor: "rgba(0,0,0,0.38)", color: "rgba(255,255,255,0.92)" }}
+        >
           Lesson {lesson}
         </span>
       )}
@@ -289,7 +296,7 @@ export default function CourseOverview({
                     key={lesson.id}
                     type="button"
                     onClick={() => onOpen(lesson)}
-                    className="bl-stay-dark group overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0D0D10] text-left transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)]"
+                    className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0D0D10] text-left transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)]"
                     style={{ "--glow": theme.glow } as CSSProperties}
                   >
                     <div className="relative">
