@@ -288,6 +288,6 @@ export async function sendWeeklyReport(admin: SupabaseClient, userId: string) {
       `Deals won: ${(won ?? []).length}${revenue ? ` · $${revenue.toLocaleString("en-US")}` : ""}`,
     ],
     ctaLabel: "See full report",
-    ctaPath: "/reports",
+    ctaPath: "/dashboard?tab=overview",
   });
 }

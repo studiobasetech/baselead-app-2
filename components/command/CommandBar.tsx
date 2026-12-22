@@ -28,22 +28,22 @@ type Item = {
 
 const PAGES = [
   { label: "Today", href: "/today", icon: Sun, color: "#F5C518", keys: "G T" },
-  { label: "Dashboard", href: "/reports?tab=dashboard", icon: LayoutDashboard, color: "#3B82F6", keys: "G D" },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, color: "#3B82F6", keys: "G D" },
   { label: "Leads", href: "/leads", icon: Users, color: "#2DD4BF", keys: "G L" },
   { label: "Pipeline", href: "/pipeline", icon: GitBranch, color: "#2DD4BF", keys: "G P" },
   { label: "Outreach", href: "/outreach", icon: Send, color: "#F97316", keys: "G O" },
   { label: "Sequences", href: "/sequences", icon: Workflow, color: "#F472B6", keys: "G S" },
   { label: "Sales Toolkit", href: "/resources", icon: BookOpen, color: "#F5C518" },
   { label: "Calendar", href: "/calendar", icon: Calendar, color: "#3B82F6", keys: "G C" },
-  { label: "Reports", href: "/reports", icon: BarChart3, color: "#A78BFA", keys: "G R" },
+  { label: "Reports", href: "/dashboard?tab=overview", icon: BarChart3, color: "#A78BFA", keys: "G R" },
   { label: "Team Performance", href: "/team", icon: Trophy, color: "#F5C518" },
   { label: "Integrations", href: "/integrations", icon: Plug, color: "#84CC16" },
   { label: "Settings", href: "/settings", icon: Settings, color: "#9CA3AF" },
 ];
 
 const GO_KEYS: Record<string, string> = {
-  t: "/today", d: "/reports?tab=dashboard", l: "/leads", p: "/pipeline", o: "/outreach",
-  s: "/sequences", c: "/calendar", r: "/reports",
+  t: "/today", d: "/dashboard", l: "/leads", p: "/pipeline", o: "/outreach",
+  s: "/sequences", c: "/calendar", r: "/dashboard?tab=overview",
 };
 
 const SHORTCUTS: [string, string][] = [

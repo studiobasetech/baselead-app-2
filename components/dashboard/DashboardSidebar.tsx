@@ -2,12 +2,12 @@
 import { clearActiveCompanyClient, companyFilterClient } from "@/lib/active-company";
 
 import {
+  LayoutDashboard,
   Search,
   Users,
   GitBranch,
   Send,
   Calendar as CalendarIcon,
-  BarChart3,
   Plug,
   Settings,
   LogOut,
@@ -43,6 +43,7 @@ const MUTED = "#8C8C8C";
 
 const NAV = [
   { icon: Sun, label: "Today", href: "/today", color: "#F5C518" },
+  { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard", color: "#3B82F6" },
   { icon: Users, label: "Leads", href: "/leads", color: "#2DD4BF" },
   { icon: GitBranch, label: "Pipeline", href: "/pipeline", color: "#2DD4BF" },
   { icon: Send, label: "Outreach", href: "/outreach", color: "#F97316" },
@@ -50,7 +51,6 @@ const NAV = [
   { icon: Workflow, label: "Sequences", href: "/sequences", color: "#F472B6" },
   { icon: BookOpen, label: "Sales Toolkit", href: "/resources", color: "#F5C518" },
   { icon: CalendarIcon, label: "Calendar", href: "/calendar", color: "#3B82F6" },
-  { icon: BarChart3, label: "Reports", href: "/reports", color: "#A78BFA" },
   { icon: Trophy, label: "Team Performance", href: "/team", color: "#F5C518" },
   { icon: Plug, label: "Integrations", href: "/integrations", color: "#84CC16" },
   { icon: Settings, label: "Settings", href: "/settings", color: "#9CA3AF" },

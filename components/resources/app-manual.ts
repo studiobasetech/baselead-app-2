@@ -7,7 +7,7 @@ import type { CourseLesson } from "@/components/resources/sales-course";
 
 export const MANUAL_FOLDER_NAME = "Instructive Manual for BaseLead AI";
 /** Bump this when lessons change: every workspace refreshes its copy automatically. */
-export const MANUAL_VERSION = "manual-v3";
+export const MANUAL_VERSION = "manual-v4";
 
 export const APP_MANUAL: CourseLesson[] = [
   /* ---------------- MODULE 1 · GETTING STARTED ---------------- */
@@ -45,7 +45,7 @@ NEED HELP?
 • Help Center: Settings → Help Center has guides and the support contact.
 
 EXERCISE
-Open the left menu and look at each section once: Today, Leads, Pipeline, Outreach (Emails and Proposals), Calls, Sequences, Sales Toolkit, Calendar, Reports (with the Dashboard), Team Performance, Integrations and Settings. You'll learn each one in this manual.`,
+Open the left menu and look at each section once: Today, Dashboard (with all reports), Leads, Pipeline, Outreach (Emails and Proposals), Calls, Sequences, Sales Toolkit, Calendar, Team Performance, Integrations and Settings. You'll learn each one in this manual.`,
   },
   {
     title: "Your account, free trial and plans",
@@ -124,9 +124,9 @@ KEYBOARD SHORTCUTS (computer)
 • N: new lead search
 • A: Ask BaseLead AI
 • G then T / L: go to Today or Leads
-• G then D: open the Dashboard (first tab in Reports)
+• G then D: open the Dashboard
 • G then P / O / S: go to Pipeline, Outreach or Sequences
-• G then C / R: go to Calendar or Reports
+• G then C: go to Calendar · G then R: open the report tabs in the Dashboard
 • ?: show all shortcuts · Esc: close
 
 NOTIFICATIONS
@@ -426,7 +426,7 @@ Add a task for tomorrow, move it to In progress, then mark it done.`,
     description: "Module 4 · Manage your deals — See how your sales are going and where to improve.",
     tags: ["manual", "dashboard", "reports"],
     body: `WHERE TO FIND THEM
-Open Reports in the menu. The Dashboard is the first tab; the detailed reports are in the tabs next to it.
+Open Dashboard in the menu (right under Today). The first tab is your overview; the detailed reports are in the tabs next to it.
 
 THE DASHBOARD
 A quick overview of your business:
@@ -452,7 +452,7 @@ HOW TO USE THEM
 • If you have meetings but few wins, improve your proposals and closing (Sales Academy, Closing module).
 
 EXERCISE
-Open Reports → Outreach Report and find your reply rate for the last 7 days.`,
+Open Dashboard → Outreach tab and find your reply rate for the last 7 days.`,
   },
 
   /* ---------------- MODULE 5 · REACH OUT ---------------- */
