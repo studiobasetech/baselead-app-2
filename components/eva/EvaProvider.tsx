@@ -156,15 +156,41 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
   }, []);
 
   /* ---------- listening ---------- */
+  /* ---------- Deepgram speech-to-text (accurate; used when DEEPGRAM_API_KEY is set) ---------- */
+  const dgOk = useRef<boolean | null>(null); // null = not tried yet, false = use the browser's
+  const micStream = useRef<MediaStream | null>(null);
+  const dg = useRef<{ ws: WebSocket; proc: ScriptProcessorNode; src: MediaStreamAudioSourceNode; sink: GainNode } | null>(null);
+
+  const stopDeepgram = useCallback(() => {
+    const d = dg.current;
+    dg.current = null;
+    if (!d) return;
+    d.proc.onaudioprocess = null;
+    try {
+      d.src.disconnect();
+      d.proc.disconnect();
+      d.sink.disconnect();
+    } catch {
+      /* already disconnected */
+    }
+    try {
+      if (d.ws.readyState === WebSocket.OPEN) d.ws.send(JSON.stringify({ type: "CloseStream" }));
+      d.ws.close();
+    } catch {
+      /* already closed */
+    }
+  }, []);
+
   const stopListening = useCallback(() => {
     listening.current = false;
+    stopDeepgram();
     try {
       rec.current?.abort();
     } catch {
       /* not running */
     }
     setInterim("");
-  }, []);
+  }, [stopDeepgram]);
 
   /*
    * Listening. Browsers' speech engines stop by themselves after short pauses,
@@ -173,7 +199,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
    */
   const turnText = useRef("");
   const turnDone = useRef(false);
-  const startListening = useCallback((continueTurn = false) => {
+  const startBrowserListening = useCallback((continueTurn = false) => {
     const Ctor = getSR();
     if (!Ctor || !inCallRef.current || !micOnRef.current) {
       setStatus("listening");
@@ -235,7 +261,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       if (!turnDone.current && inCallRef.current && micOnRef.current) {
         // the browser stopped on its own mid-sentence: keep listening, same turn
         setTimeout(() => {
-          if (inCallRef.current && listening.current) startListeningRef.current(true);
+          if (inCallRef.current && listening.current) browserRef.current(true);
         }, 120);
         return;
       }
@@ -259,6 +285,135 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       listening.current = false;
     }
   }, [stopListening]);
+  const browserRef = useRef<(continueTurn?: boolean) => void>(() => {});
+  useEffect(() => {
+    browserRef.current = startBrowserListening;
+  }, [startBrowserListening]);
+
+  /** Streams the microphone to Deepgram for one turn. Resolves false if Deepgram isn't available. */
+  const startDeepgram = useCallback(async (): Promise<boolean> => {
+    if (dgOk.current === false || typeof WebSocket === "undefined") return false;
+    const tokenRes = await fetch("/api/eva/stt-token", { method: "POST" }).catch(() => null);
+    if (!tokenRes?.ok) {
+      if (tokenRes && (tokenRes.status === 503 || tokenRes.status === 502)) dgOk.current = false;
+      return false;
+    }
+    const { token } = (await tokenRes.json().catch(() => ({}))) as { token?: string };
+    if (!token || !inCallRef.current || !listening.current) return false;
+
+    if (!micStream.current?.active) {
+      try {
+        micStream.current = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+        });
+      } catch {
+        return false;
+      }
+    }
+    const ctx = actx.current;
+    if (!ctx || !inCallRef.current || !listening.current) return false;
+    await ctx.resume().catch(() => {});
+
+    const params = new URLSearchParams({
+      model: "nova-3",
+      language: "multi", // English and Spanish, even mixed in one sentence
+      encoding: "linear16",
+      sample_rate: String(ctx.sampleRate),
+      channels: "1",
+      interim_results: "true",
+      smart_format: "true",
+      punctuate: "true",
+      endpointing: "500",
+      utterance_end_ms: "1600", // Eva answers after ~1.6 s without words
+      vad_events: "true",
+    });
+    const ws = new WebSocket(`wss://api.deepgram.com/v1/listen?${params}`, ["bearer", token]);
+    const src = ctx.createMediaStreamSource(micStream.current);
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const sink = ctx.createGain();
+    sink.gain.value = 0; // never play the microphone back
+    src.connect(proc);
+    proc.connect(sink);
+    sink.connect(ctx.destination);
+    proc.onaudioprocess = (e) => {
+      if (ws.readyState !== WebSocket.OPEN) return;
+      const input = e.inputBuffer.getChannelData(0);
+      const pcm = new Int16Array(input.length);
+      for (let i = 0; i < input.length; i++) {
+        const v = Math.max(-1, Math.min(1, input[i]));
+        pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+      }
+      ws.send(pcm.buffer);
+    };
+    dg.current = { ws, proc, src, sink };
+
+    const join = (...parts: string[]) => parts.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+    let finals = "";
+    let partial = "";
+    let done = false;
+    const maxTurn = setTimeout(() => finish(), 60000);
+    const keepAlive = setInterval(() => {
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "KeepAlive" }));
+    }, 8000);
+    function finish() {
+      if (done) return;
+      done = true;
+      clearTimeout(maxTurn);
+      clearInterval(keepAlive);
+      const wasListening = listening.current && dg.current?.ws === ws;
+      if (dg.current?.ws === ws) stopDeepgram();
+      if (!wasListening) return;
+      listening.current = false;
+      setInterim("");
+      const said = join(finals, partial);
+      if (said) handleUserRef.current(said);
+      else if (inCallRef.current && micOnRef.current) {
+        setTimeout(() => {
+          if (inCallRef.current && !listening.current) startListeningRef.current();
+        }, 250);
+      }
+    }
+    ws.onmessage = (event) => {
+      let msg: { type?: string; is_final?: boolean; channel?: { alternatives?: { transcript?: string }[] } };
+      try {
+        msg = JSON.parse(String(event.data));
+      } catch {
+        return;
+      }
+      if (msg.type === "Results") {
+        const text = msg.channel?.alternatives?.[0]?.transcript?.trim() || "";
+        if (msg.is_final) {
+          if (text) finals = join(finals, text);
+          partial = "";
+        } else partial = text;
+        setInterim(join(finals, partial));
+      } else if (msg.type === "UtteranceEnd" && (finals || partial)) {
+        finish(); // you've stopped talking: Eva answers
+      }
+    };
+    ws.onerror = () => finish();
+    ws.onclose = () => finish();
+    return true;
+  }, [stopDeepgram]);
+
+  /** Listen for the next turn: Deepgram when available, otherwise the browser's speech engine. */
+  const startListening = useCallback(
+    (continueTurn = false) => {
+      if (continueTurn) return startBrowserListening(true);
+      if (!inCallRef.current || !micOnRef.current || (!getSR() && dgOk.current === false)) {
+        setStatus("listening");
+        return;
+      }
+      if (dgOk.current === false) return startBrowserListening();
+      stopListening();
+      listening.current = true;
+      setStatus("listening");
+      void startDeepgram().then((ok) => {
+        if (!ok && inCallRef.current && listening.current && !dg.current) startBrowserListening();
+      });
+    },
+    [startBrowserListening, startDeepgram, stopListening]
+  );
   useEffect(() => {
     startListeningRef.current = startListening;
   }, [startListening]);
@@ -368,6 +523,8 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     inCallRef.current = false;
     setInCall(false);
     stopListening();
+    micStream.current?.getTracks().forEach((track) => track.stop());
+    micStream.current = null;
     if (audio.current) {
       audio.current.onended = null;
       audio.current.pause();
