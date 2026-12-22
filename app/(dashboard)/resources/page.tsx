@@ -26,6 +26,7 @@ import {
 import { supabase } from "@/components/lib/supabase";
 import { usePlan } from "@/components/plans/PlanProvider";
 import { STARTER_KIT } from "@/components/resources/starter-kit";
+import { SALES_COURSE } from "@/components/resources/sales-course";
 import ProposalsWorkspace from "@/components/proposals/ProposalsWorkspace";
 import EmptyState from "@/components/ui/EmptyState";
 
@@ -271,6 +272,31 @@ export default function ResourcesPage() {
     void load();
   }
 
+  /** Adds the complete BaseLead sales course to a training folder (skips lessons already there). */
+  async function addSalesCourse(folder: { id: string; is_course: boolean }) {
+    if (!companyId) return;
+    const existing = new Set(resources.filter((item) => item.folder_id === folder.id).map((item) => item.title));
+    const start = resources.filter((item) => item.folder_id === folder.id).length;
+    const missing = SALES_COURSE.filter((lesson) => !existing.has(lesson.title));
+    if (!missing.length) return flash("The sales course is already in this folder.");
+    if (!folder.is_course) await supabase.from("resource_folders").update({ is_course: true }).eq("id", folder.id);
+    const { error } = await supabase.from("resources").insert(
+      missing.map((lesson, index) => ({
+        company_id: companyId,
+        folder_id: folder.id,
+        kind: "text",
+        title: lesson.title,
+        description: lesson.description,
+        body: lesson.body,
+        tags: lesson.tags,
+        position: start + index,
+      }))
+    );
+    if (error) return flash(error.message);
+    flash(`Sales course added: ${missing.length} lessons. Edit them anytime.`);
+    void load();
+  }
+
   async function addStarterKit() {
     if (!companyId) return;
     for (const [index, folder] of STARTER_KIT.entries()) {
@@ -428,6 +454,16 @@ export default function ResourcesPage() {
               </div>
             )}
           </div>
+          {isManager && (currentFolder.is_course || /train|capacit|curso|course/i.test(currentFolder.name)) &&
+            !SALES_COURSE.every((lesson) => resources.some((item) => item.folder_id === currentFolder.id && item.title === lesson.title)) && (
+              <button
+                type="button"
+                onClick={() => void addSalesCourse(currentFolder)}
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#84CC16] px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-[#93D92A]"
+              >
+                <Sparkles size={15} /> Add the complete sales course ({SALES_COURSE.length} lessons)
+              </button>
+            )}
           {currentFolder.is_course && (() => {
             const stats = folderStats(currentFolder.id);
             const pct = stats.total ? Math.round((stats.completed / stats.total) * 100) : 0;

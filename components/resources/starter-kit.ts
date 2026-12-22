@@ -1,3 +1,5 @@
+import { SALES_COURSE } from "@/components/resources/sales-course";
+
 /* Ready-to-edit starting content for a new Sales Toolkit. Brackets are placeholders. */
 export const STARTER_KIT: {
   name: string;
@@ -81,9 +83,9 @@ Would it make sense to look at whether we could do the same for you?`,
   {
     name: "Sales Training Course",
     emoji: "🎓",
-    description: "Step-by-step training. Each person's progress is tracked.",
+    description: "A complete 16-lesson B2B sales course. Each person's progress is tracked.",
     is_course: true,
-    items: [],
+    items: SALES_COURSE,
   },
   { name: "Case Studies & Proof", emoji: "🏆", description: "Results, testimonials and success stories to share with leads.", items: [] },
   { name: "Pricing & Proposals", emoji: "💰", description: "Price lists, packages and proposal examples.", items: [] },
