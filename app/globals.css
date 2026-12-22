@@ -2697,3 +2697,82 @@ html.baselead-light .bl-calls-seg-item[data-active="true"] {
 }
 html.baselead-light .bl-calls-seg-item[data-active="false"] { color: rgba(60, 60, 67, 0.75) !important; }
 @media (prefers-reduced-motion: reduce) { .bl-call-btn::after { animation: none !important; } }
+
+/* =========================================================
+   SHINE BUTTONS — the "Save Preferences" effect on every main button:
+   a light sweep on hover, a soft lift and a glow in the button's color.
+   Works in light and dark mode. Add .bl-shine to any other button,
+   or .bl-no-shine to opt out.
+========================================================= */
+:is(button, a):is(
+  [class~="bg-[#3B82F6]"], [class~="bg-[#2F74E8]"], [class~="bg-[#2563EB]"], [class~="bg-blue-600"],
+  [style*="background-color: rgb(59, 130, 246)"]
+) { --shine-glow: 59, 130, 246; }
+:is(button, a):is([class~="bg-[#22C55E]"], [class~="bg-[#16A34A]"], [class~="bg-green-500"], [class~="bg-green-600"]) { --shine-glow: 34, 197, 94; }
+:is(button, a):is([class~="bg-[#84CC16]"]) { --shine-glow: 132, 204, 22; }
+:is(button, a):is([class~="bg-[#A78BFA]"], [class~="bg-[#8B5CF6]"]) { --shine-glow: 139, 92, 246; }
+:is(button, a):is([class~="bg-[#F22F46]"], [class~="bg-[#EF4444]"], [class~="bg-red-500"], [class~="bg-red-500/90"], [class~="bg-[linear-gradient(145deg,#FB7185,#E11D48)]"]) { --shine-glow: 239, 68, 68; }
+:is(button, a):is([class~="bg-[#F5C518]"]) { --shine-glow: 245, 197, 24; }
+
+:is(button, a).bl-shine,
+:is(button, a):is(
+  [class~="bg-[#3B82F6]"], [class~="bg-[#2F74E8]"], [class~="bg-[#2563EB]"], [class~="bg-blue-600"],
+  [style*="background-color: rgb(59, 130, 246)"],
+  [class~="bg-[#22C55E]"], [class~="bg-[#16A34A]"], [class~="bg-[#84CC16]"], [class~="bg-[#A78BFA]"],
+  [class~="bg-[#8B5CF6]"], [class~="bg-[#F22F46]"], [class~="bg-[#EF4444]"], [class~="bg-red-500"], [class~="bg-red-500/90"],
+  [class~="bg-[#F5C518]"], [class~="bg-[linear-gradient(145deg,#FB7185,#E11D48)]"]
+):not(.bl-call-btn):not(.bl-dial-key):not(.bl-no-shine):not([data-active]):not([role="tab"]):not(.bl-tab) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 160ms ease, box-shadow 220ms ease, background-color 160ms ease, opacity 160ms ease;
+}
+:is(button, a).bl-shine::after,
+:is(button, a):is(
+  [class~="bg-[#3B82F6]"], [class~="bg-[#2F74E8]"], [class~="bg-[#2563EB]"], [class~="bg-blue-600"],
+  [style*="background-color: rgb(59, 130, 246)"],
+  [class~="bg-[#22C55E]"], [class~="bg-[#16A34A]"], [class~="bg-[#84CC16]"], [class~="bg-[#A78BFA]"],
+  [class~="bg-[#8B5CF6]"], [class~="bg-[#F22F46]"], [class~="bg-[#EF4444]"], [class~="bg-red-500"], [class~="bg-red-500/90"],
+  [class~="bg-[#F5C518]"], [class~="bg-[linear-gradient(145deg,#FB7185,#E11D48)]"]
+):not(.bl-call-btn):not(.bl-dial-key):not(.bl-no-shine):not([data-active]):not([role="tab"]):not(.bl-tab)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 600ms ease;
+  pointer-events: none;
+}
+:is(button, a).bl-shine:hover:not(:disabled)::after,
+:is(button, a):is(
+  [class~="bg-[#3B82F6]"], [class~="bg-[#2F74E8]"], [class~="bg-[#2563EB]"], [class~="bg-blue-600"],
+  [style*="background-color: rgb(59, 130, 246)"],
+  [class~="bg-[#22C55E]"], [class~="bg-[#16A34A]"], [class~="bg-[#84CC16]"], [class~="bg-[#A78BFA]"],
+  [class~="bg-[#8B5CF6]"], [class~="bg-[#F22F46]"], [class~="bg-[#EF4444]"], [class~="bg-red-500"], [class~="bg-red-500/90"],
+  [class~="bg-[#F5C518]"], [class~="bg-[linear-gradient(145deg,#FB7185,#E11D48)]"]
+):not(.bl-call-btn):not(.bl-dial-key):not(.bl-no-shine):not([data-active]):not([role="tab"]):not(.bl-tab):hover:not(:disabled)::after {
+  transform: translateX(120%);
+}
+:is(button, a).bl-shine:hover:not(:disabled),
+:is(button, a):is(
+  [class~="bg-[#3B82F6]"], [class~="bg-[#2F74E8]"], [class~="bg-[#2563EB]"], [class~="bg-blue-600"],
+  [style*="background-color: rgb(59, 130, 246)"],
+  [class~="bg-[#22C55E]"], [class~="bg-[#16A34A]"], [class~="bg-[#84CC16]"], [class~="bg-[#A78BFA]"],
+  [class~="bg-[#8B5CF6]"], [class~="bg-[#F22F46]"], [class~="bg-[#EF4444]"], [class~="bg-red-500"], [class~="bg-red-500/90"],
+  [class~="bg-[#F5C518]"], [class~="bg-[linear-gradient(145deg,#FB7185,#E11D48)]"]
+):not(.bl-call-btn):not(.bl-dial-key):not(.bl-no-shine):not([data-active]):not([role="tab"]):not(.bl-tab):hover:not(:disabled) {
+  box-shadow: 0 10px 28px -10px rgba(var(--shine-glow, 59, 130, 246), 0.65);
+  transform: translateY(-1px);
+}
+:is(button, a).bl-shine:active:not(:disabled),
+:is(button, a):is(
+  [class~="bg-[#3B82F6]"], [class~="bg-[#2F74E8]"], [class~="bg-[#22C55E]"], [class~="bg-[#84CC16]"],
+  [class~="bg-[#A78BFA]"], [class~="bg-[#F22F46]"], [class~="bg-[#F5C518]"],
+  [style*="background-color: rgb(59, 130, 246)"]
+):not(.bl-call-btn):not(.bl-dial-key):not(.bl-no-shine):not([data-active]):not([role="tab"]):not(.bl-tab):active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(button, a)::after { transition: none !important; }
+}
