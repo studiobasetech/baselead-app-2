@@ -31,6 +31,10 @@ export const LINES = {
     es: "No hay problema. ¿En qué te puedo ayudar?",
   },
   hello: { en: "Hi there! How can I help you?", es: "¡Hola! ¿En qué te puedo ayudar?" },
+  idleBye: {
+    en: "It seems you stepped away, so I'll hang up for now. Call me again anytime!",
+    es: "Parece que te fuiste, así que voy a colgar por ahora. ¡Llámame cuando quieras!",
+  },
   micBlocked: {
     en: "I can't hear you yet, because the microphone is blocked. To talk with me, allow the microphone in your browser, or just type your message below.",
     es: "Todavía no te escucho porque el micrófono está bloqueado. Para hablar conmigo, permite el micrófono en tu navegador, o escribe tu mensaje abajo.",

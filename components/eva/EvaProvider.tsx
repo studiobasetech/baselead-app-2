@@ -259,8 +259,22 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     [stopVad]
   );
 
+  /* ---------- hang up after silence (saves Deepgram credit if someone walks away) ---------- */
+  const IDLE_HANGUP_MS = 8000;
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const idleHangupRef = useRef<() => void>(() => {});
+  const clearIdle = useCallback(() => {
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+    idleTimer.current = null;
+  }, []);
+  const startIdle = useCallback(() => {
+    clearIdle();
+    idleTimer.current = setTimeout(() => idleHangupRef.current(), IDLE_HANGUP_MS);
+  }, [clearIdle]);
+
   const stopListening = useCallback(() => {
     listening.current = false;
+    clearIdle();
     stopDeepgram();
     try {
       rec.current?.abort();
@@ -268,7 +282,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       /* not running */
     }
     setInterim("");
-  }, [stopDeepgram]);
+  }, [stopDeepgram, clearIdle]);
 
   /*
    * Listening. Browsers' speech engines stop by themselves after short pauses,
@@ -316,6 +330,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
         else inter = join(inter, t);
       }
       sessionText = join(fin, inter);
+      if (sessionText) clearIdle();
       setInterim(join(turnText.current, sessionText));
       if (silence) clearTimeout(silence);
       // Wait for a real pause before answering: longer while a word is still being recognized,
@@ -363,7 +378,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     } catch {
       listening.current = false;
     }
-  }, [stopListening]);
+  }, [stopListening, clearIdle]);
   const browserRef = useRef<(continueTurn?: boolean) => void>(() => {});
   useEffect(() => {
     browserRef.current = startBrowserListening;
@@ -461,6 +476,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
           if (text) finals = join(finals, text);
           partial = "";
         } else partial = text;
+        if (text) clearIdle();
         setInterim(join(finals, partial));
       } else if (msg.type === "UtteranceEnd" && (finals || partial)) {
         finish(); // you've stopped talking: Eva answers
@@ -469,7 +485,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     ws.onerror = () => finish();
     ws.onclose = () => finish();
     return true;
-  }, [stopDeepgram, ensureMic]);
+  }, [stopDeepgram, ensureMic, clearIdle]);
 
   /** Listen for the next turn: Deepgram when available, otherwise the browser's speech engine. */
   const startListening = useCallback(
@@ -479,15 +495,20 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
         setStatus("listening");
         return;
       }
-      if (dgOk.current === false) return startBrowserListening();
+      if (dgOk.current === false) {
+        startBrowserListening();
+        startIdle();
+        return;
+      }
       stopListening();
       listening.current = true;
       setStatus("listening");
+      startIdle();
       void startDeepgram().then((ok) => {
         if (!ok && inCallRef.current && listening.current && !dg.current) startBrowserListening();
       });
     },
-    [startBrowserListening, startDeepgram, stopListening]
+    [startBrowserListening, startDeepgram, stopListening, startIdle]
   );
   useEffect(() => {
     startListeningRef.current = startListening;
@@ -604,6 +625,10 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     (id: LineId, after?: () => void, links?: EvaLink[]) => sayText(LINES[id][langRef.current], after, links),
     [sayText]
   );
+  const sayTextRef = useRef(sayText);
+  useEffect(() => {
+    sayTextRef.current = sayText;
+  }, [sayText]);
 
   /** Ask Eva's AI (/api/eva/chat). Resolves null if it fails. */
   const askAI = useCallback(async () => {
@@ -633,6 +658,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     setInCall(false);
     stopListening();
     stopVad();
+    clearIdle();
     micStream.current?.getTracks().forEach((track) => track.stop());
     micStream.current = null;
     if (audio.current) {
@@ -643,7 +669,15 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     setCaption(null);
     setStatus("idle");
     level.current = 0;
-  }, [stopListening, stopVad]);
+  }, [stopListening, stopVad, clearIdle]);
+
+  useEffect(() => {
+    idleHangupRef.current = () => {
+      if (!inCallRef.current || !listening.current) return;
+      stopListening();
+      sayTextRef.current(LINES.idleBye[langRef.current], endCall);
+    };
+  }, [stopListening, endCall]);
 
   const submitLead = useCallback(async (lead: Lead) => {
     try {
