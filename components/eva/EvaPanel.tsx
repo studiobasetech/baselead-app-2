@@ -137,7 +137,7 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
       {!embedded && (
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#3B82F6] to-indigo-600 text-sm font-semibold text-white">E</div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#3B82F6] to-indigo-600 text-sm font-semibold text-white bl-keep-white">E</div>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-white">Eva</p>
               <p className="truncate text-xs text-gray-400">{mode === "site" ? tr("AI receptionist · BaseLead", "Recepcionista IA · BaseLead") : tr("Your BaseLead assistant", "Tu asistente de BaseLead")}</p>
@@ -152,7 +152,7 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
                   onClick={() => eva.setLang(code)}
                   aria-pressed={lang === code}
                   title={code === "en" ? "Talk in English" : "Hablar en español"}
-                  className={`rounded-full px-2 py-0.5 uppercase transition ${lang === code ? "bg-[#3B82F6] text-white" : "text-gray-400 hover:text-white"}`}
+                  className={`rounded-full px-2 py-0.5 uppercase transition ${lang === code ? "bg-[#3B82F6] text-white bl-keep-white" : "text-gray-400 hover:text-white"}`}
                 >
                   {code}
                 </button>
@@ -184,7 +184,7 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
                 onClick={() => eva.setLang(code)}
                 aria-pressed={lang === code}
                 title={code === "en" ? "Talk in English" : "Hablar en español"}
-                className={`rounded-full px-2 py-0.5 uppercase transition ${lang === code ? "bg-[#3B82F6] text-white" : "text-gray-400 hover:text-white"}`}
+                className={`rounded-full px-2 py-0.5 uppercase transition ${lang === code ? "bg-[#3B82F6] text-white bl-keep-white" : "text-gray-400 hover:text-white"}`}
               >
                 {code}
               </button>
@@ -227,7 +227,7 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
             <div key={m.id} className={`flex flex-col ${m.who === "you" ? "items-end" : "items-start"}`}>
               <p
                 className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                  m.who === "you" ? "rounded-br-md bg-[#3B82F6] text-white" : "rounded-bl-md bg-white/[0.07] text-gray-200"
+                  m.who === "you" ? "rounded-br-md bg-[#3B82F6] text-white bl-keep-white" : "rounded-bl-md bg-white/[0.07] text-gray-200"
                 }`}
               >
                 {shownText}
@@ -308,7 +308,7 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
               aria-label={placeholder}
               className="min-w-0 flex-1 bg-transparent py-2.5 text-sm text-white placeholder:text-gray-500 focus:outline-none"
             />
-            <button type="submit" aria-label={tr("Send", "Enviar")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3B82F6] text-white transition hover:bg-[#2F74E8]">
+            <button type="submit" aria-label={tr("Send", "Enviar")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3B82F6] text-white bl-keep-white bl-keep-white transition hover:bg-[#2F74E8]">
               <Send size={14} />
             </button>
           </form>
@@ -316,7 +316,7 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
             type="button"
             onClick={eva.endCall}
             aria-label={tr("End call", "Colgar")}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-500/90 text-white transition hover:bg-red-500"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-500/90 text-white bl-keep-white transition hover:bg-red-500"
           >
             <PhoneOff size={17} />
           </button>

@@ -125,7 +125,7 @@ function AssistantPanelInner() {
         role="dialog"
         aria-label="Eva, AI receptionist"
         aria-hidden={!popup}
-        className={`fixed bottom-28 right-6 z-[60] hidden h-[min(600px,calc(100dvh-8rem))] w-[390px] origin-bottom-right overflow-hidden rounded-[24px] border border-white/10 bg-[#0B0B0F]/95 shadow-[0_30px_100px_-20px_rgba(59,130,246,0.55)] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:block ${
+        className={`bl-stay-dark fixed bottom-28 right-6 z-[60] hidden h-[min(600px,calc(100dvh-8rem))] w-[390px] origin-bottom-right overflow-hidden rounded-[24px] border border-white/10 bg-[#0B0B0F]/95 shadow-[0_30px_100px_-20px_rgba(59,130,246,0.55)] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:block ${
           popup && !open ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-6 scale-[.96] opacity-0"
         }`}
       >

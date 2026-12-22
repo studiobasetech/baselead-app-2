@@ -2542,3 +2542,9 @@ html.baselead-light .bl-course-hero .bl-course-cta {
   box-shadow: 0 10px 30px -12px rgba(11, 11, 18, 0.55);
 }
 html.baselead-light .bl-course-hero .text-\[\#93C5FD\] { color: #2563eb !important; }
+
+/* White text that must stay white on colored buttons/bubbles in light mode */
+html.baselead-light .bl-keep-white.bl-keep-white { color: #ffffff !important; }
+/* Eva's orb canvas + popups: keep the dark glass look in light mode */
+html.baselead-light .bl-stay-dark.bl-stay-dark.bl-stay-dark .text-blue-200 { color: #bfdbfe !important; }
+html.baselead-light .bl-stay-dark.bl-stay-dark.bl-stay-dark .text-blue-100 { color: #dbeafe !important; }

@@ -25,7 +25,7 @@ function EvaWidget() {
         role="dialog"
         aria-label={tr("Eva, AI receptionist", "Eva, recepcionista IA")}
         aria-hidden={!widgetOpen}
-        className={`fixed inset-x-3 bottom-24 z-[60] h-[min(560px,calc(100dvh-7.5rem))] origin-bottom-right overflow-hidden rounded-[24px] border border-white/10 bg-[#0B0B0F]/95 shadow-[0_30px_100px_-20px_rgba(59,130,246,0.55)] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)] sm:inset-x-auto sm:right-6 sm:h-[min(600px,calc(100dvh-8rem))] sm:w-[390px] ${
+        className={`bl-stay-dark fixed inset-x-3 bottom-24 z-[60] h-[min(560px,calc(100dvh-7.5rem))] origin-bottom-right overflow-hidden rounded-[24px] border border-white/10 bg-[#0B0B0F]/95 shadow-[0_30px_100px_-20px_rgba(59,130,246,0.55)] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)] sm:inset-x-auto sm:right-6 sm:h-[min(600px,calc(100dvh-8rem))] sm:w-[390px] ${
           widgetOpen ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-6 scale-[.96] opacity-0"
         }`}
       >

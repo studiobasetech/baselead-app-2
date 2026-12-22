@@ -9,7 +9,6 @@ import {
   Flag,
   GraduationCap,
   MessagesSquare,
-  Play,
   Rocket,
   Search,
   Send,
@@ -228,7 +227,7 @@ export default function CourseOverview({
                 onClick={() => onOpen(next)}
                 className="bl-course-cta mt-7 inline-flex items-center gap-2.5 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black shadow-[0_10px_40px_-10px_rgba(255,255,255,0.5)] transition hover:-translate-y-0.5"
               >
-                <Play size={15} fill="currentColor" />
+                <BookOpen size={15} />
                 {completed === 0 ? "Start the course" : completed === lessons.length ? "Review the course" : `Continue · Lesson ${nextIndex}`}
               </button>
             )}
