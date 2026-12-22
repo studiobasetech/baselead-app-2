@@ -33,7 +33,6 @@ import { useCallback, useEffect, useState, type MouseEvent, type CSSProperties }
 
 import { supabase } from "@/components/lib/supabase";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
-import CompanySwitcher from "@/components/dashboard/CompanySwitcher";
 
 const GOLD = "#F5C518";
 const BRAND = "#3B82F6";
@@ -49,8 +48,8 @@ const NAV = [
   { icon: Send, label: "Outreach", href: "/outreach", color: "#F97316" },
   { icon: PhoneCall, label: "Calls", href: "/calls", color: "#22C55E" },
   { icon: Workflow, label: "Sequences", href: "/sequences", color: "#F472B6" },
-  { icon: BookOpen, label: "Sales Toolkit", href: "/resources", color: "#F5C518" },
   { icon: CalendarIcon, label: "Calendar", href: "/calendar", color: "#3B82F6" },
+  { icon: BookOpen, label: "Sales Toolkit", href: "/resources", color: "#F5C518" },
   { icon: Trophy, label: "Team Performance", href: "/team", color: "#F5C518" },
   { icon: Plug, label: "Integrations", href: "/integrations", color: "#84CC16" },
   { icon: Settings, label: "Settings", href: "/settings", color: "#9CA3AF" },
@@ -643,8 +642,6 @@ export default function DashboardSidebar() {
               </span>
             </div>
           </button>
-
-          <CompanySwitcher />
 
           <Link
             href="/settings"

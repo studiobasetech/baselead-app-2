@@ -1,4 +1,5 @@
 "use client";
+import CompanySwitcher from "@/components/dashboard/CompanySwitcher";
 import { RINGTONES, RINGTONE_STORAGE_KEY, currentRingtone, isRingtone, previewRingtone, type RingtoneId } from "@/lib/ringtones";
 import { companyFilterClient, ownerFilterClient } from "@/lib/active-company";
 
@@ -7332,21 +7333,27 @@ phone:
 
       case "Company":
         return (
-          <CompanyTab
-            settings={
-              companySettings
-            }
-            setSettings={
-              setCompanySettings
-            }
-            onToast={showToast}
-            saveCompanySettings={
-              saveCompanySettings
-            }
-            canEditCompany={
-              isWorkspaceOwner
-            }
-          />
+          <>
+            {/* Scale plan: switch between companies (moved here from the side menu). */}
+            <div className="mb-5 overflow-hidden rounded-2xl border border-[#202020] bg-[#0D0D0D] [&>div]:border-t-0">
+              <CompanySwitcher />
+            </div>
+            <CompanyTab
+              settings={
+                companySettings
+              }
+              setSettings={
+                setCompanySettings
+              }
+              onToast={showToast}
+              saveCompanySettings={
+                saveCompanySettings
+              }
+              canEditCompany={
+                isWorkspaceOwner
+              }
+            />
+          </>
         );
 
       case "AI & Services":

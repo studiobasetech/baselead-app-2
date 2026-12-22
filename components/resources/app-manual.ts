@@ -7,7 +7,7 @@ import type { CourseLesson } from "@/components/resources/sales-course";
 
 export const MANUAL_FOLDER_NAME = "Instructive Manual for BaseLead AI";
 /** Bump this when lessons change: every workspace refreshes its copy automatically. */
-export const MANUAL_VERSION = "manual-v4";
+export const MANUAL_VERSION = "manual-v5";
 
 export const APP_MANUAL: CourseLesson[] = [
   /* ---------------- MODULE 1 · GETTING STARTED ---------------- */
@@ -45,7 +45,7 @@ NEED HELP?
 • Help Center: Settings → Help Center has guides and the support contact.
 
 EXERCISE
-Open the left menu and look at each section once: Today, Dashboard (with all reports), Leads, Pipeline, Outreach (Emails and Proposals), Calls, Sequences, Sales Toolkit, Calendar, Team Performance, Integrations and Settings. You'll learn each one in this manual.`,
+Open the left menu and look at each section once: Today, Dashboard (with all reports), Leads, Pipeline, Outreach (Emails and Proposals), Calls, Sequences, Calendar, Sales Toolkit, Team Performance, Integrations and Settings. You'll learn each one in this manual.`,
   },
   {
     title: "Your account, free trial and plans",
