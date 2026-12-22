@@ -153,7 +153,7 @@ export default function ProposalsWorkspace({ embedded = false }: { embedded?: bo
           },
         ],
       });
-      window.history.replaceState(null, "", window.location.pathname);
+      window.history.replaceState(null, "", embedded ? `${window.location.pathname}?tab=proposals` : window.location.pathname);
     }
   }, []);
 

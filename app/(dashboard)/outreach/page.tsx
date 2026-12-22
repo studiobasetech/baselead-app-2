@@ -40,6 +40,7 @@ import {
   CalendarClock,
   Eye,
   Repeat,
+  FileSignature,
 } from "lucide-react";
 import { supabase } from "@/components/lib/supabase";
 import { usePlan } from "@/components/plans/PlanProvider";
@@ -47,6 +48,7 @@ import { emitEvent } from "@/lib/events-client";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import EmptyState from "@/components/ui/EmptyState";
 import BookingLinkCard, { useBookingLink } from "@/components/booking/BookingLinkCard";
+import ProposalsWorkspace from "@/components/proposals/ProposalsWorkspace";
 
 /* =========================================================
    TYPES
@@ -5416,8 +5418,56 @@ StudioBase`;
    PAGE
 ========================================================= */
 
+type OutreachSection = "emails" | "proposals";
+
 export default function OutreachPage() {
+  // Outreach has two parts: Emails and Proposals (?tab=proposals opens proposals).
+  const [section, setSection] = useState<OutreachSection>("emails");
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (new URLSearchParams(window.location.search).get("tab") === "proposals") setSection("proposals");
+  }, []);
+
+  function changeSection(next: OutreachSection) {
+    setSection(next);
+    const url = new URL(window.location.href);
+    if (next === "proposals") url.searchParams.set("tab", "proposals");
+    else url.searchParams.delete("tab");
+    url.searchParams.delete("lead");
+    window.history.replaceState(null, "", url.pathname + url.search);
+  }
+
   return (
-    <OutreachPageContent />
+    <div className="min-h-screen bg-[#050505] text-white">
+      <div className="px-4 pt-5 sm:px-6 lg:px-7">
+        <div className="flex w-full gap-1 overflow-x-auto rounded-xl border border-[#202020] bg-[#0D0D0D] p-1 sm:w-fit">
+          {([
+            { id: "emails", label: "Emails", icon: Mail, color: "#3B82F6" },
+            { id: "proposals", label: "Proposals", icon: FileSignature, color: "#A78BFA" },
+          ] as const).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => changeSection(item.id)}
+              data-active={section === item.id}
+              style={{ "--tab": item.color } as CSSProperties}
+              className="bl-tab flex flex-1 items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2 text-sm font-medium text-gray-500 sm:flex-none"
+            >
+              <item.icon size={15} strokeWidth={2.2} className="bl-tab-emoji" style={{ color: item.color }} aria-hidden />
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {section === "proposals" ? (
+        <div className="px-4 pb-28 pt-6 sm:px-6 lg:px-7 lg:pb-10">
+          <ProposalsWorkspace embedded />
+        </div>
+      ) : (
+        <OutreachPageContent />
+      )}
+    </div>
   );
 }

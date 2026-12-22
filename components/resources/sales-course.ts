@@ -420,7 +420,7 @@ PRESENT IT LIVE
 Never just email a proposal and wait. Review it together on a call, answer questions, and ask for the decision.
 
 IN BASELEAD
-Open the deal in your Pipeline and click Create proposal (the client and value are filled in), or go to Proposals in the menu. Adjust your services and prices, send the link, and the client signs online. The deal moves to Won automatically when they sign.
+Open the deal in your Pipeline and click Create proposal (the client and value are filled in), or go to Outreach → Proposals. Adjust your services and prices, send the link, and the client signs online. The deal moves to Won automatically when they sign.
 
 EXERCISE
 Create your Good / Better / Best packages and build a proposal template in BaseLead you can reuse.`,

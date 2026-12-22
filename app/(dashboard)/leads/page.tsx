@@ -2008,7 +2008,7 @@ function LeadDetailPanel({
         </button>
 
         <a
-          href={`/proposals?lead=${lead.id}`}
+          href={`/outreach?tab=proposals&lead=${lead.id}`}
           className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#A78BFA]/30 bg-[#A78BFA]/[0.06] py-3 text-sm font-medium text-[#A78BFA] transition hover:bg-[#A78BFA]/15"
         >
           <FileSignature size={15} />
