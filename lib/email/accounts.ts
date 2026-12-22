@@ -14,6 +14,7 @@ export const EMAIL_PRESETS = [
   { id: "icloud", label: "iCloud Mail (app password)", smtp: "smtp.mail.me.com", smtpPort: 587, secure: false, imap: "imap.mail.me.com" },
   { id: "gmail-app", label: "Gmail / Google Workspace (app password)", smtp: "smtp.gmail.com", smtpPort: 465, secure: true, imap: "imap.gmail.com" },
   { id: "ionos", label: "IONOS", smtp: "smtp.ionos.com", smtpPort: 465, secure: true, imap: "imap.ionos.com" },
+  { id: "outlook", label: "Outlook / Microsoft 365 (app password)", smtp: "smtp.office365.com", smtpPort: 587, secure: false, imap: "outlook.office365.com" },
   { id: "custom", label: "Other (cPanel / custom server)", smtp: "", smtpPort: 465, secure: true, imap: "" },
 ] as const;
 

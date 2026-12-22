@@ -41,8 +41,8 @@ const STEPS = [
     label: "Close",
     color: "#84CC16",
     title: "A pipeline that moves on its own",
-    text: "Leads move from New to Won as they reply, book meetings and sign. Send proposals and get paid in one place.",
-    points: ["Pipeline by stage with deal values", "Proposals with e-signature", "Card deposits through Stripe"],
+    text: "Leads move from New to Won as they reply, book meetings and sign. Send proposals and get them signed in one place.",
+    points: ["Pipeline by stage with deal values", "Proposals with e-signature", "Booking link for meetings"],
     image: "/landing/desk-pipeline.webp?v=3",
   },
 ];

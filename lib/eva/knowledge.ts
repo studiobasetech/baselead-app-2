@@ -16,7 +16,7 @@ HOW IT WORKS
 - Find: describe your offer and ideal client (for example "dentists in Houston with no website"). BaseLead searches public business listings and maps, visits each website to find the decision maker, phone, email and address.
 - Score: every lead gets an AI opportunity score from 0 to 100, the reasons, the service to offer and an estimated deal value.
 - Reach out: AI writes a personal email for each lead, sent from the user's own Gmail, Outlook or work email. Automatic follow-up sequences stop when the lead replies. Built-in calling to the USA and Canada from your own business number; calls are recorded (callers hear a notice), summarized by AI and saved on the lead.
-- Close: a pipeline from New to Won with deal values, a booking link so leads pick a meeting time, proposals with e-signature and card deposits through Stripe.
+- Close: a pipeline from New to Won with deal values, a booking link so leads pick a meeting time, and proposals with e-signature.
 - Teams: invite reps, set goals, see results on Team Performance. Scale can run up to 5 companies from one account.
 
 PLANS (public prices, US dollars)

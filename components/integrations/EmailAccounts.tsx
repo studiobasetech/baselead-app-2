@@ -24,6 +24,30 @@ type Account = {
 
 type Preset = { id: string; label: string; smtp: string; smtpPort: number; secure: boolean; imap: string };
 
+/** Providers that need an app password, with the exact steps and where to create it. */
+const APP_PASSWORD_HELP: Record<string, { name: string; url: string; steps: string[] }> = {
+  yahoo: {
+    name: "Yahoo",
+    url: "https://login.yahoo.com/myaccount/security/app-password",
+    steps: ["Tap the button and sign in to Yahoo.", "Choose “Generate app password”, name it BaseLead.", "Copy the password and paste it below."],
+  },
+  icloud: {
+    name: "iCloud",
+    url: "https://account.apple.com/account/manage",
+    steps: ["Tap the button and sign in with your Apple ID.", "Go to Sign-In and Security → App-Specific Passwords.", "Create one named BaseLead and paste it below."],
+  },
+  "gmail-app": {
+    name: "Google",
+    url: "https://myaccount.google.com/apppasswords",
+    steps: ["Tap the button and sign in to Google (2-step verification must be on).", "Type BaseLead as the name and tap Create.", "Copy the 16-letter password and paste it below."],
+  },
+  outlook: {
+    name: "Microsoft",
+    url: "https://account.microsoft.com/security",
+    steps: ["Tap the button and sign in to Microsoft.", "Open Advanced security options → App passwords → Create.", "Copy the password and paste it below."],
+  },
+};
+
 const EMPTY_FORM = {
   preset: "hostinger",
   displayName: "",
@@ -50,7 +74,6 @@ export default function EmailAccounts() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "error" | "ok"; text: string } | null>(null);
 
-  const preset = presets.find((item) => item.id === form.preset);
   const custom = form.preset === "custom";
 
   async function load() {
@@ -68,6 +91,26 @@ export default function EmailAccounts() {
 
   function update<K extends keyof typeof EMPTY_FORM>(key: K, value: (typeof EMPTY_FORM)[K]) {
     setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  /* Find the provider from the email address, so nobody types server names. */
+  const [detected, setDetected] = useState<{ email: string; google: boolean; label: string } | null>(null);
+  const [showProviders, setShowProviders] = useState(false);
+  async function detect(email: string) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || detected?.email === email) return;
+    const response = await fetch(`/api/email-accounts/detect?email=${encodeURIComponent(email)}`).catch(() => null);
+    const data = response?.ok
+      ? ((await response.json().catch(() => ({}))) as { provider?: string | null; google?: boolean; guess?: { smtpHost: string; imapHost: string } })
+      : {};
+    if (!data.provider) return;
+    setForm((current) => ({
+      ...current,
+      preset: data.provider as string,
+      username: current.username || email,
+      ...(data.guess ? { smtpHost: data.guess.smtpHost, imapHost: data.guess.imapHost } : {}),
+    }));
+    const label = presets.find((item) => item.id === data.provider)?.label.replace(/\s*\(.*\)$/, "") ?? "Your email provider";
+    setDetected({ email, google: Boolean(data.google), label: data.provider === "custom" ? "your own mail server" : label });
   }
 
   async function save() {
@@ -133,6 +176,8 @@ export default function EmailAccounts() {
           onClick={() => {
             setOpen(true);
             setMessage(null);
+            setDetected(null);
+            setShowProviders(false);
           }}
           className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-600"
         >
@@ -193,28 +238,73 @@ export default function EmailAccounts() {
 
             <div className="mt-4 space-y-3">
               <label className="block text-sm text-gray-400">
-                Email provider
-                <select value={form.preset} onChange={(e) => update("preset", e.target.value)} className={`${input} mt-1.5`}>
-                  {presets.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
+                Email address
+                <input
+                  type="email"
+                  autoComplete="off"
+                  value={form.email}
+                  onChange={(e) => update("email", e.target.value)}
+                  onBlur={(e) => void detect(e.target.value.trim().toLowerCase())}
+                  className={`${input} mt-1.5`}
+                  placeholder="you@yourcompany.com"
+                />
               </label>
+
+              {detected && (
+                <div className={`rounded-xl border p-3 text-xs leading-5 ${detected.google ? "border-[#3B82F6]/30 bg-[#3B82F6]/[0.06] text-blue-200" : "border-white/10 bg-white/[0.03] text-gray-300"}`}>
+                  {detected.google ? (
+                    <>
+                      <b>This is a Google email.</b> The easiest way: close this window and use <b>Connect Gmail</b> on this page — one tap, no password needed.
+                      {" "}Prefer an app password instead? You can continue here.
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 size={13} className="mr-1 inline text-[#84CC16]" />
+                      We set this up for <b>{detected.label}</b>. Just enter your password below.
+                    </>
+                  )}
+                </div>
+              )}
+
+              {APP_PASSWORD_HELP[form.preset] && (
+                <div className="rounded-xl border border-[#F5C518]/25 bg-[#F5C518]/[0.05] p-3 text-xs leading-5 text-[#F5C518]/90">
+                  <b>{APP_PASSWORD_HELP[form.preset].name} needs an &quot;app password&quot;</b> (a special password just for apps, not your normal one).
+                  <ol className="mt-1.5 list-decimal space-y-0.5 pl-4 text-gray-300">
+                    {APP_PASSWORD_HELP[form.preset].steps.map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                  </ol>
+                  <a href={APP_PASSWORD_HELP[form.preset].url} target="_blank" rel="noreferrer" className="mt-2 inline-flex rounded-lg bg-[#F5C518] px-3 py-1.5 font-semibold text-black">
+                    Create my app password
+                  </a>
+                </div>
+              )}
+
+              {showProviders || !detected ? (
+                <label className="block text-sm text-gray-400">
+                  Email provider
+                  <select value={form.preset} onChange={(e) => update("preset", e.target.value)} className={`${input} mt-1.5`}>
+                    {presets.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <button type="button" onClick={() => setShowProviders(true)} className="text-xs text-gray-500 underline-offset-2 hover:text-gray-300 hover:underline">
+                  Not your provider? Change it
+                </button>
+              )}
 
               <label className="block text-sm text-gray-400">
                 Your name (shown to the lead)
                 <input value={form.displayName} onChange={(e) => update("displayName", e.target.value)} className={`${input} mt-1.5`} placeholder="Kimberley from Studio Base" />
               </label>
 
-              <label className="block text-sm text-gray-400">
-                Email address
-                <input type="email" autoComplete="off" value={form.email} onChange={(e) => update("email", e.target.value)} className={`${input} mt-1.5`} placeholder="you@yourcompany.com" />
-              </label>
 
               <label className="block text-sm text-gray-400">
-                Password {/(yahoo|icloud|gmail-app)/.test(form.preset) ? "(app password)" : ""}
+                {APP_PASSWORD_HELP[form.preset] ? "App password" : "Password"}
                 <input type="password" autoComplete="new-password" value={form.password} onChange={(e) => update("password", e.target.value)} className={`${input} mt-1.5`} placeholder="Email password" />
               </label>
 
@@ -254,10 +344,8 @@ export default function EmailAccounts() {
                 </div>
               )}
 
-              {!custom && preset && (
-                <p className="text-xs text-gray-500" data-no-translate>
-                  {preset.smtp}:{preset.smtpPort} · {preset.imap}:993
-                </p>
+              {custom && detected && (
+                <p className="text-xs text-gray-500">We filled in the usual server for your domain. If the test fails, your email host (cPanel, Webmail) shows the right server name.</p>
               )}
 
               <label className="block text-sm text-gray-400">

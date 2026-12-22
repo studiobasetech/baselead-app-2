@@ -2538,5 +2538,17 @@
 "Ask BaseLead AI": "Pregunta a BaseLead IA",
 "Talk to Eva · AI receptionist": "Habla con Eva · recepcionista IA",
 "On call with Eva": "En llamada con Eva",
-"Talk to Eva, AI receptionist": "Habla con Eva, recepcionista IA"
+"Talk to Eva, AI receptionist": "Habla con Eva, recepcionista IA",
+"Connect with Stripe": "Conectar con Stripe",
+"Finish Stripe setup": "Terminar configuración de Stripe",
+"Opening Stripe…": "Abriendo Stripe…",
+"No codes or keys to copy": "Sin códigos ni claves que copiar",
+"Payouts go directly to your bank account": "Los pagos llegan directo a tu cuenta bancaria",
+"Secured by Stripe": "Protegido por Stripe",
+"Ask the workspace owner to connect payments.": "Pide al dueño del espacio de trabajo que conecte los pagos.",
+"Create my app password": "Crear mi contraseña de aplicación",
+"App password": "Contraseña de aplicación",
+"Not your provider? Change it": "¿No es tu proveedor? Cámbialo",
+"Couldn't connect": "No se pudo conectar",
+"Return to BaseLead": "Volver a BaseLead"
 }

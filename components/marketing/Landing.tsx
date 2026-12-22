@@ -46,7 +46,7 @@ const HIGHLIGHTS = [
     tag: "Pipeline & proposals",
     color: "#84CC16",
     title: "Proposals that get signed and paid",
-    text: "Leads move from New to Won on their own. Send a proposal, get an e-signature and take the deposit by card.",
+    text: "Leads move from New to Won on their own. Send a proposal and get it signed online.",
     images: ["/landing/phone-pipeline.webp?v=3", "/landing/phone-proposals.webp?v=3"],
   },
 ];

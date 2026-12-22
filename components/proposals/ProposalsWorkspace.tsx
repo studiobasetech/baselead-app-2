@@ -63,7 +63,8 @@ function emptyDraft(): Draft {
     tax_rate: 0,
     currency: "usd",
     valid_until: valid,
-    payment_mode: "deposit",
+    // Proposals are signed online; payment is arranged outside BaseLead.
+    payment_mode: "none",
     deposit_percent: 50,
     terms:
       "Work starts after signature and the initial payment. Timelines begin once we receive all required materials. This proposal is valid until the date shown above.",
@@ -135,6 +136,7 @@ export default function ProposalsWorkspace({ embedded = false }: { embedded?: bo
       openValue: open.reduce((s, p) => s + Number(p.total), 0),
       wonValue: won.reduce((s, p) => s + Number(p.total), 0),
       collected: proposals.reduce((s, p) => s + Number(p.amount_paid ?? 0), 0),
+      awaiting: proposals.filter((p) => p.status === "sent" || p.status === "viewed").length,
       winRate: decided.length ? Math.round((won.length / decided.length) * 100) : 0,
     };
   }, [proposals]);
@@ -262,19 +264,11 @@ export default function ProposalsWorkspace({ embedded = false }: { embedded?: bo
             <h1 className="text-2xl font-semibold tracking-tight lg:text-[28px]">Proposals</h1>
           )}
           <p className="mt-1 text-sm text-gray-500">
-            Send a proposal, get it signed online and get paid — the pipeline updates by itself.
+            Send a proposal and get it signed online — the pipeline updates by itself.
           </p>
         </div>
 
         <div className="flex shrink-0 flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setPaymentsOpen(true)}
-            className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-[#202020] bg-[#0D0D0D] px-4 py-3 text-sm text-gray-300 transition hover:border-[#84CC16]/40 hover:text-[#84CC16]"
-          >
-            <CreditCard size={16} />
-            {payments?.connected ? "Payments on" : "Connect payments"}
-          </button>
           <button
             type="button"
             onClick={() => setDraft(emptyDraft())}
@@ -289,7 +283,7 @@ export default function ProposalsWorkspace({ embedded = false }: { embedded?: bo
         {[
           { label: "Open pipeline", value: formatMoney(stats.openValue), color: "#3B82F6" },
           { label: "Won (signed)", value: formatMoney(stats.wonValue), color: "#A78BFA" },
-          { label: "Collected", value: formatMoney(stats.collected), color: "#84CC16" },
+          { label: "Awaiting signature", value: String(stats.awaiting), color: "#84CC16" },
           { label: "Win rate", value: `${stats.winRate}%`, color: "#F5C518" },
         ].map((item) => (
           <div key={item.label} className="rounded-2xl border border-[#202020] bg-[#0D0D0D] p-4">
@@ -309,7 +303,7 @@ export default function ProposalsWorkspace({ embedded = false }: { embedded?: bo
               color="#84CC16"
               accents={["#3B82F6", "#F5C518"]}
               title="Send a proposal, get signed and paid"
-              text="Build a proposal in minutes. Your client signs online and pays a deposit — the pipeline updates by itself."
+              text="Build a proposal in minutes. Your client signs online — the pipeline updates by itself."
               action={{ label: "New proposal", onClick: () => setDraft(emptyDraft()) }}
             />
           </div>
@@ -472,40 +466,6 @@ export default function ProposalsWorkspace({ embedded = false }: { embedded?: bo
                 <span className="text-xs text-gray-500">Valid until</span>
                 <input type="date" value={draft.valid_until} onChange={(e) => setDraft({ ...draft, valid_until: e.target.value })} className={input} />
               </label>
-            </div>
-
-            <div className="mt-4 rounded-xl border border-[#202020] bg-[#0A0A0A] p-4">
-              <p className="text-xs text-gray-500">Payment when the client signs</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {(
-                  [
-                    ["none", "No online payment"],
-                    ["deposit", "Deposit"],
-                    ["full", "Full amount"],
-                  ] as const
-                ).map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setDraft({ ...draft, payment_mode: value })}
-                    className={`rounded-lg border px-3 py-2 text-xs transition ${
-                      draft.payment_mode === value
-                        ? "border-[#3B82F6]/50 bg-[#3B82F6]/10 text-[#3B82F6]"
-                        : "border-white/10 text-gray-400 hover:text-white"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-                {draft.payment_mode === "deposit" && (
-                  <label className="flex items-center gap-2 text-xs text-gray-400">
-                    <input type="number" min={1} max={100} value={draft.deposit_percent} onChange={(e) => setDraft({ ...draft, deposit_percent: Number(e.target.value) })} className="h-9 w-16 rounded-lg border border-white/10 bg-white/[0.03] px-2 text-sm text-white" />%
-                  </label>
-                )}
-              </div>
-              {draft.payment_mode !== "none" && !payments?.connected && (
-                <p className="mt-2 text-xs text-[#3B82F6]">Connect your Stripe account (“Connect payments”) so clients can pay online.</p>
-              )}
             </div>
 
             <label className="mt-4 block">
