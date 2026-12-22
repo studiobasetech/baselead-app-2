@@ -257,7 +257,9 @@ function parseProjectValue(
 
   const text = String(value)
     .trim()
-    .toUpperCase();
+    .toUpperCase()
+    // "$1,500" → "$1500", so thousands separators don't split numbers
+    .replace(/(\d),(?=\d{3}\b)/g, "$1");
 
   if (!text) {
     return 0;
