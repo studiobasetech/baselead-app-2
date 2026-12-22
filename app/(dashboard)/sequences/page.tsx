@@ -538,7 +538,7 @@ export default function SequencesPage() {
         {loading && [0, 1].map((i) => <div key={i} className="h-72 animate-pulse rounded-2xl bg-white/[0.03]" />)}
 
         {!loading && sequences.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-[#2A2A2A] p-6 sm:p-8">
+          <div data-no-hover="1" className="rounded-2xl border border-dashed border-[#2A2A2A] p-6 sm:p-8">
             <div className="text-center">
               <span className="bl-icon-tile mx-auto" style={tile("#F472B6")}>
                 <Sparkles size={16} strokeWidth={2.2} />

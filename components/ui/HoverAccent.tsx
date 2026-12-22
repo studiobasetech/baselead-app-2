@@ -78,6 +78,8 @@ export default function HoverAccent() {
       const card = target?.closest?.<HTMLElement>(CARD_SELECTOR);
       if (!card || card.dataset.accentReady === "1") return;
       if (!card.closest(".baselead-main")) return;
+      // Opt out with data-no-hover="1" (big containers that hold their own cards).
+      if (card.dataset.noHover === "1") return;
       card.dataset.accentReady = "1";
       const accent = findAccent(card);
       if (accent) {
