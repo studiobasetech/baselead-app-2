@@ -117,7 +117,7 @@ function CallsContent() {
   }
 
   return (
-    <main className="min-h-screen bg-[#050505] px-4 pb-28 pt-6 text-white sm:px-6 lg:px-8 lg:pb-10">
+    <main className="bl-calls-page relative min-h-screen bg-[#050505] px-4 pb-28 pt-6 text-white sm:px-6 lg:px-8 lg:pb-10">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight lg:text-[28px]">Calls</h1>
@@ -125,9 +125,9 @@ function CallsContent() {
             {isManager ? "Every call your team makes and receives, with recordings." : "Your calls and recordings."}
           </p>
         </div>
-        <div className="flex gap-1 rounded-xl border border-[#202020] bg-[#0D0D0D] p-1">
+        <div className="bl-calls-seg flex gap-1 rounded-xl border border-[#202020] bg-[#0D0D0D] p-1">
           {([["history", "Dial pad / History"], ...(isManager ? [["alerts", "Alerts"], ["setup", "Phone setup"]] : [])] as [typeof tab, string][]).map(([value, label]) => (
-            <button key={value} type="button" onClick={() => setTab(value)} className={`rounded-lg px-4 py-2 text-xs font-medium transition ${tab === value ? "bg-[#3B82F6] text-white" : "text-gray-400 hover:text-white"}`}>
+            <button key={value} type="button" onClick={() => setTab(value)} data-active={tab === value} className={`bl-calls-seg-item rounded-lg px-4 py-2 text-xs font-medium transition ${tab === value ? "bg-[#3B82F6] text-white" : "text-gray-400 hover:text-white"}`}>
               {label}
             </button>
           ))}
@@ -228,11 +228,12 @@ function CallHistory({ alertsOnly }: { alertsOnly: boolean }) {
         <aside id="bl-dialpad" className="scroll-mt-20 lg:scroll-mt-6">
           <div className="bl-card bl-phone-surface relative overflow-hidden rounded-[28px] border border-white/10 bg-[radial-gradient(120%_80%_at_50%_0%,rgba(59,130,246,0.16),rgba(11,11,13,0.98)_55%)] p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.03)] xl:sticky xl:top-6">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#3B82F6]/60 to-transparent" />
-            <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-white">
+            <div aria-hidden className="bl-phone-aura pointer-events-none absolute inset-0" />
+            <div className="relative mb-4 flex items-center gap-2 text-sm font-semibold text-white">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg" style={{ backgroundColor: `${GREEN}22`, color: GREEN }}><Phone size={14} fill="currentColor" /></span>
               Dial pad
             </div>
-            <div className="mx-auto max-w-[340px]"><PhoneScreen /></div>
+            <div className="relative mx-auto max-w-[340px]"><PhoneScreen /></div>
           </div>
           <BookingLinkCard className="mt-4" />
         </aside>
@@ -269,7 +270,7 @@ function CallHistory({ alertsOnly }: { alertsOnly: boolean }) {
           { label: "Meetings booked", value: totals.meetings, color: GOLD, icon: Video },
           { label: "Missed calls", value: totals.missed, color: RED, icon: PhoneMissed },
         ].map(({ label, value, color, icon: Icon }, index) => (
-          <div key={label} className={`bl-card rounded-2xl border border-[#202020] bg-[#0D0D0D] p-4 ${index === 4 ? "col-span-2 md:col-span-1" : ""}`}>
+          <div key={label} style={{ "--accent": color } as CSSProperties} className={`bl-card bl-call-stat relative overflow-hidden rounded-2xl border border-[#202020] bg-[#0D0D0D] p-4 ${index === 4 ? "col-span-2 md:col-span-1" : ""}`}>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] uppercase leading-4 tracking-wider text-gray-500">{label}</span>
               <Tile color={color}><Icon size={16} strokeWidth={2.2} /></Tile>

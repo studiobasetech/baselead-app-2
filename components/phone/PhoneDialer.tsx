@@ -142,7 +142,7 @@ export function DialPad({ compact = false, onNavigate }: { compact?: boolean; on
           onClick={call}
           disabled={!number || !ready}
           aria-label={t("Call")}
-          className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[linear-gradient(145deg,#34D399,#16A34A)] text-white shadow-[0_12px_30px_-8px_rgba(34,197,94,0.75),inset_0_1px_0_rgba(255,255,255,0.35)] transition hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
+          className="bl-call-btn relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[linear-gradient(145deg,#34D399,#16A34A)] text-white shadow-[0_12px_30px_-8px_rgba(34,197,94,0.75),inset_0_1px_0_rgba(255,255,255,0.35)] transition hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
         >
           <Phone size={24} fill="currentColor" />
         </button>
