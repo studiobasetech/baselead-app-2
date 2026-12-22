@@ -207,6 +207,11 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
       <p aria-live="polite" className="text-center text-sm text-blue-200">
         {statusText[status]}
       </p>
+      {inCall && eva.engine && (
+        <p className="mt-0.5 text-center text-[10px] text-gray-500">
+          {eva.engine === "deepgram" ? tr("High-accuracy listening on", "Escucha de alta precisión activada") : tr("Basic listening (browser)", "Escucha básica (navegador)")}
+        </p>
+      )}
 
       <div ref={scroller} className="mt-3 min-h-0 flex-1 space-y-3 overflow-y-auto rounded-2xl border border-white/5 bg-black/30 p-4 [scrollbar-width:thin]">
         {msgs.length === 0 && (

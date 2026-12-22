@@ -86,6 +86,7 @@ type EvaApi = {
   micSupported: boolean;
   /** true while the browser is asking for microphone access */
   micAsking: boolean;
+  engine: "deepgram" | "browser" | null;
   step: ConvState["step"];
   level: React.MutableRefObject<number>;
   startCall: () => void;
@@ -124,6 +125,8 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
   const [step, setStep] = useState<ConvState["step"]>("chat");
   const [widgetOpen, setWidgetOpen] = useState(false);
   const [micAsking, setMicAsking] = useState(false);
+  /** which speech recognition is in use: Deepgram (accurate) or the browser's */
+  const [engine, setEngine] = useState<"deepgram" | "browser" | null>(null);
 
   const conv = useRef<ConvState>(initialState());
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -354,6 +357,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     rec.current = r;
     listening.current = true;
     setStatus("listening");
+    setEngine("browser");
     try {
       r.start();
     } catch {
@@ -383,7 +387,8 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
 
     const params = new URLSearchParams({
       model: "nova-3",
-      language: "multi", // English and Spanish, even mixed in one sentence
+      // one language is more accurate than "multi"; Eva switches if you change language (EN/ES)
+      language: langRef.current === "es" ? "es" : "en",
       encoding: "linear16",
       sample_rate: String(ctx.sampleRate),
       channels: "1",
@@ -394,6 +399,8 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       utterance_end_ms: "1600", // Eva answers after ~1.6 s without words
       vad_events: "true",
     });
+    // words Deepgram should expect (product names it would otherwise mishear)
+    for (const term of ["BaseLead", "Eva", "Studio Base", "pipeline", "leads"]) params.append("keyterm", term);
     const ws = new WebSocket(`wss://api.deepgram.com/v1/listen?${params}`, ["bearer", token]);
     const src = ctx.createMediaStreamSource(micStream.current as MediaStream);
     const proc = ctx.createScriptProcessor(4096, 1, 1);
@@ -413,6 +420,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       ws.send(pcm.buffer);
     };
     dg.current = { ws, proc, src, sink };
+    setEngine("deepgram");
 
     const join = (...parts: string[]) => parts.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
     let finals = "";
@@ -908,6 +916,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       micOn,
       micSupported,
       micAsking,
+      engine,
       step,
       level,
       startCall,
@@ -919,7 +928,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       widgetOpen,
       setWidgetOpen,
     }),
-    [mode, callLang, switchLang, status, inCall, msgs, caption, interim, micOn, micSupported, micAsking, step, startCall, endCall, send, toggleMic, interrupt, registerInput, widgetOpen]
+    [mode, callLang, switchLang, status, inCall, msgs, caption, interim, micOn, micSupported, micAsking, engine, step, startCall, endCall, send, toggleMic, interrupt, registerInput, widgetOpen]
   );
 
   return <EvaContext.Provider value={api}>{children}</EvaContext.Provider>;
