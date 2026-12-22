@@ -57,7 +57,17 @@ function splitSentences(text: string): string[] {
   return out.length ? out : [text];
 }
 const wordCount = (t: string) => t.split(/\s+/).filter(Boolean).length;
-const voiceUrl = (text: string, lang: EvaLang) => `/api/eva/tts?lang=${lang}&text=${encodeURIComponent(text)}`;
+/*
+ * Eva's voice comes from the SAME Cloudflare Worker as the Studio Base website
+ * (Deepgram Aura-2: Thalia in English, Celeste in Spanish), so she sounds identical.
+ * The Worker must list BaseLead's address in ALLOWED_ORIGINS.
+ * If NEXT_PUBLIC_EVA_VOICE_URL is set to "" (empty), BaseLead uses its own /api/eva/tts instead.
+ */
+const WORKER_URL = process.env.NEXT_PUBLIC_EVA_VOICE_URL ?? "https://eva-ai.studiobase-tech.workers.dev";
+const voiceUrl = (text: string, lang: EvaLang) =>
+  WORKER_URL
+    ? `${WORKER_URL}/?lang=${lang}&tts=${encodeURIComponent(text)}`
+    : `/api/eva/tts?lang=${lang}&text=${encodeURIComponent(text)}`;
 
 type EvaApi = {
   mode: EvaMode;
@@ -225,9 +235,9 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     (text: string, l: EvaLang) =>
       splitSentences(text).map((part) => ({
         part,
-        url: fetch(voiceUrl(part, l))
+        url: fetch(voiceUrl(part, l), { mode: "cors" })
           .then((r) => {
-            if (r.status === 503) voiceOk.current = false; // voice not set up yet: text only
+            if (r.status === 503 || r.status === 403) voiceOk.current = false; // voice not set up / not allowed yet: text only
             return r.ok && (r.headers.get("content-type") || "").includes("audio") ? r.blob() : null;
           })
           .then((b) => (b ? URL.createObjectURL(b) : null))

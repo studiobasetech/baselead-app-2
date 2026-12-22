@@ -2528,5 +2528,11 @@
 "Follow-ups, reply detection and reminders run automatically every day once BaseLead is online (Vercel). Use “Check replies & run follow-ups” on Today to run them right away.": "Los seguimientos, la detección de respuestas y los recordatorios se ejecutan automáticamente cada día cuando BaseLead está en línea (Vercel). Usa “Revisar respuestas y ejecutar seguimientos” en Hoy para ejecutarlos al instante.",
 "Automation, notifications, bookings, proposals and calls can run on the server.": "La automatización, notificaciones, reservas, propuestas y llamadas pueden ejecutarse en el servidor.",
 "Voice": "Voz",
-"Talk with Eva, out loud": "Habla con Eva en voz alta"
+"Talk with Eva, out loud": "Habla con Eva en voz alta",
+"Due date": "Fecha límite",
+"No due date": "Sin fecha límite",
+"Next week": "Próxima semana",
+"Remove due date": "Quitar fecha límite",
+"No date": "Sin fecha",
+"Tomorrow": "Mañana"
 }

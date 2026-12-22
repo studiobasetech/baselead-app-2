@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Caveat } from "next/font/google";
-import { Check, ChevronLeft, ChevronRight, Clock3, Pencil, Plus, Sparkles, StickyNote, Target, Trash2, Trophy, Zap } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Pencil, Plus, Sparkles, StickyNote, Target, Trash2, Trophy, X, Zap } from "lucide-react";
 
 const handwriting = Caveat({ subsets: ["latin"], weight: ["500", "700"], display: "swap" });
 
@@ -65,15 +65,33 @@ function noteLabel(task: BoardTask) {
 
 const ROTATIONS = [-2.2, 1.6, -1.1, 2.4, -1.8, 1.1, -2.6, 1.9];
 
+/** A picked day ("2026-12-24") → due at the end of that day, local time. */
+export function dueFromDay(day: string): string | null {
+  if (!day) return null;
+  const [y, m, d] = day.split("-").map(Number);
+  if (!y || !m || !d) return null;
+  return new Date(y, m - 1, d, 23, 59, 0, 0).toISOString();
+}
+
+/** due date → "2026-12-24" for a date field */
+function dayOf(iso: string | null) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 function when(iso: string | null) {
-  if (!iso) return "Anytime";
+  if (!iso) return "No due date";
   const date = new Date(iso);
   const today = new Date();
   const tomorrow = new Date(Date.now() + 86400000);
-  const time = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  // Notes due "by end of day" show only the day.
+  const allDay = date.getHours() === 23 && date.getMinutes() === 59;
+  const time = allDay ? "" : ` · ${date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
 
-  if (date.toDateString() === today.toDateString()) return `Today · ${time}`;
-  if (date.toDateString() === tomorrow.toDateString()) return `Tomorrow · ${time}`;
+  if (date.toDateString() === today.toDateString()) return `Today${time}`;
+  if (date.toDateString() === tomorrow.toDateString()) return `Tomorrow${time}`;
   return date.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
 }
 
@@ -88,11 +106,13 @@ export default function PostItBoard({
   tasks: BoardTask[];
   loading: boolean;
   onMove: (task: BoardTask, column: BoardColumn) => Promise<void> | void;
-  onAdd: (title: string, color: string, label: string) => Promise<void> | void;
-  onEdit: (task: BoardTask, changes: { title: string; label: string; color: string }) => Promise<void> | void;
+  onAdd: (title: string, color: string, label: string, dueAt: string | null) => Promise<void> | void;
+  onEdit: (task: BoardTask, changes: { title: string; label: string; color: string; due_at?: string | null }) => Promise<void> | void;
   onDelete: (task: BoardTask) => Promise<void> | void;
 }) {
-  const [editing, setEditing] = useState<{ id: string; title: string; label: string; color: string } | null>(null);
+  const [editing, setEditing] = useState<{ id: string; title: string; label: string; color: string; day: string } | null>(null);
+  const [draftDay, setDraftDay] = useState("");
+  const [dueMenu, setDueMenu] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [draftLabel, setDraftLabel] = useState("");
   const [draftColor, setDraftColor] = useState("yellow");
@@ -106,9 +126,11 @@ export default function PostItBoard({
   async function add() {
     const title = draft.trim();
     if (!title) return;
+    const dueAt = dueFromDay(draftDay);
     setDraft("");
     setDraftLabel("");
-    await onAdd(title, draftColor, draftLabel.trim());
+    setDraftDay("");
+    await onAdd(title, draftColor, draftLabel.trim(), dueAt);
   }
 
   function columnAt(x: number, y: number) {
@@ -202,6 +224,27 @@ export default function PostItBoard({
           aria-label="New note"
           className={`${handwriting.className} min-w-0 flex-1 bg-transparent text-lg leading-6 text-gray-200 outline-none placeholder:text-gray-600`}
         />
+        <label
+          className={`relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] transition ${
+            draftDay ? "border-[#3B82F6]/40 bg-[#3B82F6]/10 text-[#93C5FD]" : "border-white/10 text-gray-500 hover:text-gray-300"
+          }`}
+          title="Due date (optional)"
+        >
+          <CalendarDays size={13} />
+          <span>{draftDay ? when(dueFromDay(draftDay)) : "Due date"}</span>
+          <input
+            type="date"
+            value={draftDay}
+            onChange={(event) => setDraftDay(event.target.value)}
+            aria-label="Due date (optional)"
+            className="absolute inset-0 cursor-pointer opacity-0 [color-scheme:dark]"
+          />
+        </label>
+        {draftDay && (
+          <button type="button" onClick={() => setDraftDay("")} className="-ml-1 shrink-0 rounded p-0.5 text-gray-500 hover:text-white" aria-label="Remove due date" title="Remove due date">
+            <X size={12} />
+          </button>
+        )}
         <div className="flex shrink-0 gap-1">
           {Object.entries(NOTE).map(([color, note]) => (
             <button
@@ -327,7 +370,7 @@ export default function PostItBoard({
                               if (event.key === "Enter" && !event.shiftKey) {
                                 event.preventDefault();
                                 if (editing.title.trim()) {
-                                  void onEdit(task, { title: editing.title.trim(), label: editing.label.trim(), color: editing.color });
+                                  void onEdit(task, { title: editing.title.trim(), label: editing.label.trim(), color: editing.color, due_at: dueFromDay(editing.day) });
                                   setEditing(null);
                                 }
                               }
@@ -336,6 +379,23 @@ export default function PostItBoard({
                             rows={3}
                             className={`${handwriting.className} w-full resize-none rounded-md bg-black/10 px-2 py-1 text-[20px] font-bold leading-[1.15] outline-none`}
                           />
+                          <div className="flex items-center gap-1.5">
+                            <label className="flex flex-1 items-center gap-1.5 rounded-md bg-black/10 px-2 py-1 text-[11px] font-semibold">
+                              <CalendarDays size={12} className="shrink-0 opacity-70" />
+                              <input
+                                type="date"
+                                value={editing.day}
+                                onChange={(event) => setEditing({ ...editing, day: event.target.value })}
+                                aria-label="Due date"
+                                className="min-w-0 flex-1 bg-transparent outline-none"
+                              />
+                            </label>
+                            {editing.day && (
+                              <button type="button" onClick={() => setEditing({ ...editing, day: "" })} className="rounded-md px-1.5 py-1 text-[10px] font-semibold opacity-70 hover:bg-black/10 hover:opacity-100">
+                                No date
+                              </button>
+                            )}
+                          </div>
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex gap-1">
                               {Object.entries(NOTE).map(([color, swatch]) => (
@@ -372,7 +432,7 @@ export default function PostItBoard({
                               type="button"
                               disabled={!editing.title.trim()}
                               onClick={() => {
-                                void onEdit(task, { title: editing.title.trim(), label: editing.label.trim(), color: editing.color });
+                                void onEdit(task, { title: editing.title.trim(), label: editing.label.trim(), color: editing.color, due_at: dueFromDay(editing.day) });
                                 setEditing(null);
                               }}
                               className="rounded-md bg-black/80 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-black disabled:opacity-40"
@@ -399,6 +459,7 @@ export default function PostItBoard({
                                     title: task.title,
                                     label: label,
                                     color: task.color || Object.entries(NOTE).find(([, value]) => value === note)?.[0] || "yellow",
+                                    day: dayOf(task.due_at),
                                   })
                                 }
                                 className="rounded-md p-1 opacity-0 transition group-hover:opacity-70 hover:!opacity-100 hover:bg-black/10 focus:opacity-100 max-lg:opacity-60"
@@ -417,6 +478,7 @@ export default function PostItBoard({
                                 title: task.title,
                                 label: label,
                                 color: task.color || Object.entries(NOTE).find(([, value]) => value === note)?.[0] || "yellow",
+                                day: dayOf(task.due_at),
                               })
                             }
                             className={`${handwriting.className} mt-2 line-clamp-4 text-[22px] font-bold leading-[1.15] ${done ? "line-through decoration-2" : ""}`}
@@ -429,10 +491,82 @@ export default function PostItBoard({
                       {task.notes && editing?.id !== task.id && <p className="mt-1.5 line-clamp-2 text-[11px] leading-4 opacity-70">{task.notes}</p>}
 
                       <div className={`mt-3 flex items-center justify-between gap-2 ${editing?.id === task.id ? "hidden" : ""}`}>
-                        <span className={`inline-flex items-center gap-1 text-[11px] font-medium ${overdue ? "rounded-full bg-[#F22F46] px-2 py-0.5 text-white" : "opacity-70"}`}>
-                          <Clock3 size={11} />
-                          {done ? "Done" : overdue ? "Overdue" : when(task.due_at)}
-                        </span>
+                        {done ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium opacity-70">
+                            <Clock3 size={11} /> Done
+                          </span>
+                        ) : (
+                          <div className="relative">
+                            <button
+                              type="button"
+                              onClick={() => setDueMenu(dueMenu === task.id ? null : task.id)}
+                              className={`inline-flex items-center gap-1 text-[11px] font-medium transition ${
+                                overdue ? "rounded-full bg-[#F22F46] px-2 py-0.5 text-white hover:bg-[#d92139]" : "rounded-full px-1 py-0.5 opacity-70 hover:bg-black/10 hover:opacity-100"
+                              }`}
+                              aria-label={overdue ? "Overdue: change or remove the due date" : "Change the due date"}
+                              title={overdue ? "Change or remove the due date" : "Change the due date"}
+                            >
+                              <Clock3 size={11} />
+                              {overdue ? `Overdue · ${when(task.due_at)}` : when(task.due_at)}
+                            </button>
+                            {dueMenu === task.id && (
+                              <div
+                                className="absolute bottom-full left-0 z-30 mb-2 w-52 rounded-xl border border-white/10 bg-[#111114] p-2 text-white shadow-2xl"
+                                onPointerDown={(event) => event.stopPropagation()}
+                              >
+                                <p className="px-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-500">Due date</p>
+                                <input
+                                  type="date"
+                                  defaultValue={dayOf(task.due_at)}
+                                  onChange={(event) => {
+                                    const due = dueFromDay(event.target.value);
+                                    if (!due) return;
+                                    void onEdit(task, { title: task.title, label: label, color: task.color || "yellow", due_at: due });
+                                    setDueMenu(null);
+                                  }}
+                                  aria-label="New due date"
+                                  className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white outline-none [color-scheme:dark] focus:border-[#3B82F6]/50"
+                                />
+                                <div className="mt-1.5 grid grid-cols-2 gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const t = new Date(Date.now() + 86400000);
+                                      void onEdit(task, { title: task.title, label: label, color: task.color || "yellow", due_at: new Date(t.getFullYear(), t.getMonth(), t.getDate(), 23, 59).toISOString() });
+                                      setDueMenu(null);
+                                    }}
+                                    className="rounded-lg bg-white/[0.06] px-2 py-1.5 text-[11px] font-medium text-gray-200 hover:bg-white/[0.1]"
+                                  >
+                                    Tomorrow
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const t = new Date(Date.now() + 7 * 86400000);
+                                      void onEdit(task, { title: task.title, label: label, color: task.color || "yellow", due_at: new Date(t.getFullYear(), t.getMonth(), t.getDate(), 23, 59).toISOString() });
+                                      setDueMenu(null);
+                                    }}
+                                    className="rounded-lg bg-white/[0.06] px-2 py-1.5 text-[11px] font-medium text-gray-200 hover:bg-white/[0.1]"
+                                  >
+                                    Next week
+                                  </button>
+                                </div>
+                                {task.due_at && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      void onEdit(task, { title: task.title, label: label, color: task.color || "yellow", due_at: null });
+                                      setDueMenu(null);
+                                    }}
+                                    className="mt-1 w-full rounded-lg px-2 py-1.5 text-left text-[11px] font-medium text-[#F87171] hover:bg-[#F22F46]/10"
+                                  >
+                                    Remove due date
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
 
                         <div className="flex items-center gap-1">
                           {task.lead_id && (

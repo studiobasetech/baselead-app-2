@@ -276,18 +276,19 @@ export default function TodayPage() {
     }
   }
 
-  async function editNote(task: { id: string }, changes: { title: string; label: string; color: string }) {
+  async function editNote(task: { id: string }, changes: { title: string; label: string; color: string; due_at?: string | null }) {
+    const due = changes.due_at !== undefined ? { due_at: changes.due_at } : {};
     setTasks((current) =>
-      current.map((item) => (item.id === task.id ? { ...item, title: changes.title, label: changes.label || null, color: changes.color } : item))
+      current.map((item) => (item.id === task.id ? { ...item, title: changes.title, label: changes.label || null, color: changes.color, ...due } : item))
     );
 
     let { error } = await supabase
       .from("tasks")
-      .update({ title: changes.title, label: changes.label || null, color: changes.color })
+      .update({ title: changes.title, label: changes.label || null, color: changes.color, ...due })
       .eq("id", task.id);
 
     if (error && /color|label|column/i.test(error.message)) {
-      ({ error } = await supabase.from("tasks").update({ title: changes.title }).eq("id", task.id));
+      ({ error } = await supabase.from("tasks").update({ title: changes.title, ...due }).eq("id", task.id));
       if (!error) showToast("Run supabase/UPDATE_3_RUN_THIS.sql in Supabase to keep note colors and titles.");
     }
 
@@ -300,7 +301,7 @@ export default function TodayPage() {
     if (error) showToast(`Could not delete the note: ${error.message}`);
   }
 
-  async function addNote(title: string, color: string, label: string) {
+  async function addNote(title: string, color: string, label: string, dueAt: string | null = null) {
     if (!title || !userId) return;
 
     const base = {
@@ -308,7 +309,8 @@ export default function TodayPage() {
       user_id: userId,
       company_id: companyId,
       type: "todo",
-      due_at: new Date().toISOString(),
+      // Only notes you give a date can become overdue.
+      due_at: dueAt,
     };
 
     let { data, error } = await supabase
