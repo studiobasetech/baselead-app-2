@@ -125,9 +125,25 @@ function CallsContent() {
             {isManager ? "Every call your team makes and receives, with recordings." : "Your calls and recordings."}
           </p>
         </div>
-        <div className="bl-calls-seg flex gap-1 rounded-xl border border-[#202020] bg-[#0D0D0D] p-1">
-          {([["history", "Dial pad / History"], ...(isManager ? [["alerts", "Alerts"], ["setup", "Phone setup"]] : [])] as [typeof tab, string][]).map(([value, label]) => (
-            <button key={value} type="button" onClick={() => setTab(value)} data-active={tab === value} className={`bl-calls-seg-item rounded-lg px-4 py-2 text-xs font-medium transition ${tab === value ? "bg-[#3B82F6] text-white" : "text-gray-400 hover:text-white"}`}>
+        <div className="flex overflow-x-auto rounded-xl border border-[#202020] bg-[#0D0D0D] shadow-[0_8px_24px_-16px_rgba(0,0,0,0.6)]">
+          {([
+            ["history", "Dial pad / History", PhoneCall, "#3B82F6"],
+            ...(isManager
+              ? [
+                  ["alerts", "Alerts", AlertTriangle, "#F5C518"],
+                  ["setup", "Phone setup", SlidersHorizontal, "#A78BFA"],
+                ]
+              : []),
+          ] as [typeof tab, string, typeof PhoneCall, string][]).map(([value, label, Icon, color]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setTab(value)}
+              data-active={tab === value}
+              className="bl-tab m-0.5 flex items-center gap-1.5 rounded-lg border border-transparent px-3.5 py-2 text-xs text-gray-400"
+              style={{ "--tab": color, fontWeight: tab === value ? 600 : 500 } as CSSProperties}
+            >
+              <Icon size={14} strokeWidth={2.2} className="bl-tab-emoji" style={{ color }} aria-hidden />
               {label}
             </button>
           ))}
