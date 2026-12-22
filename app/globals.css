@@ -2548,3 +2548,5 @@ html.baselead-light .bl-keep-white.bl-keep-white { color: #ffffff !important; }
 /* Eva's orb canvas + popups: keep the dark glass look in light mode */
 html.baselead-light .bl-stay-dark.bl-stay-dark.bl-stay-dark .text-blue-200 { color: #bfdbfe !important; }
 html.baselead-light .bl-stay-dark.bl-stay-dark.bl-stay-dark .text-blue-100 { color: #dbeafe !important; }
+html.baselead-light .bl-assistant .text-blue-200 { color: #2563eb !important; }
+html.baselead-light .bl-assistant .text-blue-100 { color: #1d4ed8 !important; }
