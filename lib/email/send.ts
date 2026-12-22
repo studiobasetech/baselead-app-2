@@ -57,8 +57,16 @@ export async function sendLeadEmail(
     }
   }
 
-  const token = await getGoogleAccessToken(supabase, userId, "gmail").catch(() => null);
+  // A Gmail that IS connected but whose access expired must say so (not "connect your email").
+  let tokenError: string | null = null;
+  const token = await getGoogleAccessToken(supabase, userId, "gmail").catch((error: unknown) => {
+    tokenError = error instanceof Error ? error.message : "Google connection expired.";
+    return null;
+  });
   if (!token) {
+    if (tokenError) {
+      throw new Error(`Your Gmail connection needs to be renewed: open Integrations → Gmail and click Reconnect. (${tokenError})`);
+    }
     throw new Error("Connect your email in Integrations (Gmail or any other email account) to send emails.");
   }
   const message = await sendGmail(token, {

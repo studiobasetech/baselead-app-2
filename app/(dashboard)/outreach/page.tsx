@@ -5242,11 +5242,15 @@ StudioBase`;
                             item.id ===
                             selectedId
                           }
-                          onClick={() =>
+                          onClick={() => {
                             setSelectedId(
                               item.id
-                            )
-                          }
+                            );
+                            // below 1280px the details open as a sheet (the side panel is desktop-only)
+                            setMobileDetailOpen(
+                              true
+                            );
+                          }}
                         />
                       )
                     )}
