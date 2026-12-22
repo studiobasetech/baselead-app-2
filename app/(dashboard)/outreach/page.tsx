@@ -4694,7 +4694,7 @@ StudioBase`;
             </p>
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
           <BookingLinkCard variant="compact" onToast={showToast} />
           <button
             type="button"
@@ -4705,7 +4705,7 @@ StudioBase`;
             onClick={() =>
               setNewOpen(true)
             }
-            className="flex items-center justify-center gap-2 rounded-xl bg-[#3B82F6] px-5 py-3 text-xs font-semibold text-white shadow-[0_8px_22px_rgba(59,130,246,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(59,130,246,0.18)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+            className="flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#3B82F6] px-5 py-3 text-xs font-semibold text-white shadow-[0_8px_22px_rgba(59,130,246,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(59,130,246,0.18)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
           >
             <Plus size={15} />
             New Outreach

@@ -175,7 +175,7 @@ export default function BookingLinkCard({
           <button
             type="button"
             onClick={() => void copy()}
-            className="flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-medium text-gray-300 transition hover:bg-white/[0.04] hover:text-white"
+            className="flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-xs font-medium text-gray-300 transition hover:bg-white/[0.04] hover:text-white"
             title={url}
           >
             {copied ? <Check size={14} className="text-[#22C55E]" /> : <CalendarClock size={14} className="text-[#A78BFA]" />}
@@ -203,7 +203,7 @@ export default function BookingLinkCard({
         <button
           type="button"
           onClick={edit}
-          className="flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-medium text-[#A78BFA] transition hover:bg-[#A78BFA]/10"
+          className="flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-xs font-medium text-[#A78BFA] transition hover:bg-[#A78BFA]/10"
         >
           <CalendarClock size={14} />
           Create booking link
