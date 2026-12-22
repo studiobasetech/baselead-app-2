@@ -22,6 +22,8 @@ function clean(value: unknown): unknown {
 export async function GET(request: Request) {
   if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Not available." }, { status: 404 });
   const apply = new URL(request.url).searchParams.get("apply") === "1";
+  // ?webhook=https://your-site/api/phone/webhook moves both Telnyx webhooks to that address.
+  const webhook = new URL(request.url).searchParams.get("webhook");
   const appId = process.env.TELNYX_CALL_CONTROL_APP_ID ?? "";
   const connectionId = process.env.TELNYX_CREDENTIAL_CONNECTION_ID ?? "";
   const changes: string[] = [];
@@ -48,6 +50,14 @@ export async function GET(request: Request) {
         changes.push('SIP connection: "Receive SIP URI calls" set to only my connections');
       }
       void inbound;
+      if (webhook && /^https:\/\/[^\s]+\/api\/phone\/webhook$/.test(webhook)) {
+        await telnyx("PATCH", `call_control_applications/${appId}`, {
+          application_name: app.application_name,
+          webhook_event_url: webhook,
+        });
+        await telnyx("PATCH", `credential_connections/${connectionId}`, { webhook_event_url: webhook });
+        changes.push(`Webhooks moved to ${webhook}`);
+      }
       connection = pick(await telnyx("GET", `credential_connections/${connectionId}`), "data") as Obj;
     }
 
