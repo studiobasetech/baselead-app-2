@@ -114,6 +114,10 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
   const [inCall, setInCall] = useState(false);
   const [msgs, setMsgs] = useState<EvaMsg[]>([]);
   const [caption, setCaption] = useState<{ id: number; shown: number } | null>(null);
+  const captionRef = useRef<{ id: number; shown: number } | null>(null);
+  useEffect(() => {
+    captionRef.current = caption;
+  }, [caption]);
   const [interim, setInterim] = useState("");
   const [micOn, setMicOn] = useState(true);
   const [micSupported, setMicSupported] = useState(false);
@@ -570,19 +574,18 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       a.pause();
     }
     // keep only the words she actually said
-    setCaption((cap) => {
-      if (cap) {
-        setMsgs((list) =>
-          list.map((m) => {
-            if (m.id !== cap.id) return m;
-            const words = m.text.split(" ");
-            const shown = Math.max(1, Math.ceil(words.length * cap.shown));
-            return shown < words.length ? { ...m, text: `${words.slice(0, shown).join(" ")}…` } : m;
-          })
-        );
-      }
-      return null;
-    });
+    const cap = captionRef.current;
+    if (cap) {
+      setMsgs((list) =>
+        list.map((m) => {
+          if (m.id !== cap.id || m.text.endsWith("…")) return m;
+          const words = m.text.split(" ");
+          const shown = Math.max(1, Math.ceil(words.length * cap.shown));
+          return shown < words.length ? { ...m, text: `${words.slice(0, shown).join(" ")}…` } : m;
+        })
+      );
+    }
+    setCaption(null);
     level.current = 0;
     startListening();
   }, [stopVad, startListening]);
