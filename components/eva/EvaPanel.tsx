@@ -125,7 +125,7 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
   const statusText: Record<EvaStatus, string> = {
     idle: tr("Ready when you are", "Lista cuando tú lo estés"),
     connecting: micAsking ? tr("Allow the microphone to talk with Eva", "Permite el micrófono para hablar con Eva") : tr("Connecting…", "Conectando…"),
-    speaking: tr("Eva is speaking", "Eva está hablando"),
+    speaking: tr("Eva is speaking · just talk to interrupt", "Eva está hablando · habla para interrumpir"),
     listening: micSupported && micOn ? tr("Listening… go ahead", "Te escucho… adelante") : tr("Type your message", "Escribe tu mensaje"),
     thinking: tr("One moment…", "Un momento…"),
   };
@@ -194,6 +194,15 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
       )}
       <div className={`relative mx-auto shrink-0 ${embedded ? "mt-2 h-44 w-44" : "mt-1 h-24 w-24"}`}>
         <EvaOrb level={level} status={status} />
+        {status === "speaking" && (
+          <button
+            type="button"
+            onClick={eva.interrupt}
+            className="absolute inset-0 rounded-full"
+            aria-label={tr("Stop Eva and talk", "Detener a Eva y hablar")}
+            title={tr("Tap to interrupt", "Toca para interrumpir")}
+          />
+        )}
       </div>
       <p aria-live="polite" className="text-center text-sm text-blue-200">
         {statusText[status]}

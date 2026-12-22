@@ -11,12 +11,24 @@ type Bi = Record<EvaLang, string>;
 
 export const LINES = {
   greetSite: {
-    en: "Hi, thanks for stopping by BaseLead! I'm Eva, BaseLead's AI assistant. I can show you how BaseLead finds clients for your business, answer your questions, or book you a quick demo. How can I help?",
-    es: "¡Hola, gracias por visitar BaseLead! Soy Eva, la asistente con inteligencia artificial de BaseLead. Puedo mostrarte cómo BaseLead encuentra clientes para tu negocio, responder tus preguntas o agendarte una demostración rápida. ¿En qué te ayudo?",
+    en: "Hi, I'm Eva, BaseLead's AI receptionist. Would you like to hear what I can do for you?",
+    es: "¡Hola! Soy Eva, la recepcionista con inteligencia artificial de BaseLead. ¿Quieres saber lo que puedo hacer por ti?",
   },
   greetApp: {
-    en: "Hi! I'm Eva, your BaseLead assistant. Ask me who to call today, how your pipeline looks, or about any of your leads.",
-    es: "¡Hola! Soy Eva, tu asistente de BaseLead. Pregúntame a quién llamar hoy, cómo va tu pipeline o sobre cualquiera de tus leads.",
+    en: "Hi, I'm Eva. Want to hear what I can help you with?",
+    es: "¡Hola! Soy Eva. ¿Quieres saber en qué te puedo ayudar?",
+  },
+  introSite: {
+    en: "I can explain how BaseLead finds clients for your business, answer your questions about plans and pricing, or book you a quick demo with our team. What would you like?",
+    es: "Puedo explicarte cómo BaseLead encuentra clientes para tu negocio, responder tus preguntas sobre planes y precios, o agendarte una demostración rápida con nuestro equipo. ¿Qué te gustaría?",
+  },
+  introApp: {
+    en: "I can tell you who to call today, how your pipeline is doing, or anything about your leads. Just ask.",
+    es: "Puedo decirte a quién llamar hoy, cómo va tu pipeline o cualquier cosa sobre tus leads. Solo pregúntame.",
+  },
+  introNo: {
+    en: "No problem. What can I help you with?",
+    es: "No hay problema. ¿En qué te puedo ayudar?",
   },
   hello: { en: "Hi there! How can I help you?", es: "¡Hola! ¿En qué te puedo ayudar?" },
   micBlocked: {
@@ -123,6 +135,10 @@ const BOOK = ["book*", "schedul*", "demo*", "appointment*", "meeting", "call me"
 const BYE = ["bye", "goodbye", "thats all", "that is all", "nothing else", "adios", "eso es todo", "nada mas", "hasta luego", "chao"];
 const THANKS = ["thanks", "thank you", "gracias", "appreciate it"];
 const HELLO = ["hi", "hello", "hey", "good morning", "good afternoon", "hola", "buenas", "buenos dias", "buenas tardes"];
+
+/** a short "yes" / "no" */
+export const isYes = (said: string) => norm(said).split(" ").length <= 6 && has(said, YES);
+export const isNo = (said: string) => norm(said).split(" ").length <= 6 && has(said, NO);
 
 export function detectLang(text: string): EvaLang | null {
   const raw = text.toLowerCase();

@@ -7,6 +7,8 @@ import {
   backupLine,
   detectLang,
   initialState,
+  isNo,
+  isYes,
   reply,
   type ConvState,
   type EvaLang,
@@ -90,6 +92,8 @@ type EvaApi = {
   endCall: () => void;
   send: (text: string) => void;
   toggleMic: () => void;
+  /** stop Eva while she's talking */
+  interrupt: () => void;
   registerInput: (el: HTMLInputElement | null) => void;
   widgetOpen: boolean;
   setWidgetOpen: (open: boolean) => void;
@@ -134,6 +138,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
   const handleUserRef = useRef<(text: string) => void>(() => {});
   const startListeningRef = useRef<(continueTurn?: boolean) => void>(() => {});
   const voiceOk = useRef(true);
+  const introOffered = useRef(false);
   const history = useRef<{ role: "user" | "model"; text: string }[]>([]);
 
   const registerInput = useCallback((el: HTMLInputElement | null) => {
@@ -180,6 +185,72 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       /* already closed */
     }
   }, []);
+
+  /** the microphone stream (echo cancellation on, so Eva doesn't hear herself) */
+  const ensureMic = useCallback(async () => {
+    if (micStream.current?.active) return micStream.current;
+    try {
+      micStream.current = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+      });
+      return micStream.current;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  /* ---------- interrupting Eva: if you start talking while she speaks, she stops ---------- */
+  const vad = useRef<{ src: MediaStreamAudioSourceNode; an: AnalyserNode; raf: number } | null>(null);
+  const stopVad = useCallback(() => {
+    const v = vad.current;
+    vad.current = null;
+    if (!v) return;
+    cancelAnimationFrame(v.raf);
+    try {
+      v.src.disconnect();
+    } catch {
+      /* already disconnected */
+    }
+  }, []);
+  const startVad = useCallback(
+    (onVoice: () => void) => {
+      stopVad();
+      const ctx = actx.current;
+      const stream = micStream.current;
+      if (!ctx || !stream?.active || !micOnRef.current) return;
+      const src = ctx.createMediaStreamSource(stream);
+      const an = ctx.createAnalyser();
+      an.fftSize = 1024;
+      src.connect(an); // analysed only, never played
+      const buf = new Uint8Array(an.fftSize);
+      const started = performance.now();
+      let last = started;
+      let loud = 0;
+      const tick = (now: number) => {
+        if (!vad.current) return;
+        vad.current.raf = requestAnimationFrame(tick);
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        if (now - started < 500) return; // let her first word start
+        an.getByteTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const v = (buf[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / buf.length);
+        // a voice clearly louder than any leftover echo of Eva, for about a third of a second
+        const threshold = 0.05 + level.current * 0.04;
+        loud = rms > threshold ? loud + dt : Math.max(0, loud - dt * 2);
+        if (loud > 0.3) {
+          stopVad();
+          onVoice();
+        }
+      };
+      vad.current = { src, an, raf: requestAnimationFrame(tick) };
+    },
+    [stopVad]
+  );
 
   const stopListening = useCallback(() => {
     listening.current = false;
@@ -301,15 +372,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     const { token } = (await tokenRes.json().catch(() => ({}))) as { token?: string };
     if (!token || !inCallRef.current || !listening.current) return false;
 
-    if (!micStream.current?.active) {
-      try {
-        micStream.current = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
-        });
-      } catch {
-        return false;
-      }
-    }
+    if (!(await ensureMic())) return false;
     const ctx = actx.current;
     if (!ctx || !inCallRef.current || !listening.current) return false;
     await ctx.resume().catch(() => {});
@@ -328,7 +391,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       vad_events: "true",
     });
     const ws = new WebSocket(`wss://api.deepgram.com/v1/listen?${params}`, ["bearer", token]);
-    const src = ctx.createMediaStreamSource(micStream.current);
+    const src = ctx.createMediaStreamSource(micStream.current as MediaStream);
     const proc = ctx.createScriptProcessor(4096, 1, 1);
     const sink = ctx.createGain();
     sink.gain.value = 0; // never play the microphone back
@@ -394,7 +457,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     ws.onerror = () => finish();
     ws.onclose = () => finish();
     return true;
-  }, [stopDeepgram]);
+  }, [stopDeepgram, ensureMic]);
 
   /** Listen for the next turn: Deepgram when available, otherwise the browser's speech engine. */
   const startListening = useCallback(
@@ -444,6 +507,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       const a = audio.current;
       const done = () => {
         if (seq !== speakSeq.current) return;
+        stopVad();
         setCaption(null);
         level.current = 0;
         if (!inCallRef.current) return;
@@ -475,7 +539,9 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
         };
         if (!url) return next();
         a.onplaying = () => {
-          if (seq === speakSeq.current) setStatus("speaking");
+          if (seq !== speakSeq.current) return;
+          setStatus("speaking");
+          if (!vad.current && micOnRef.current) startVad(() => interruptRef.current());
         };
         a.ontimeupdate = () => {
           const d = Number.isFinite(a.duration) && a.duration > 0 ? a.duration : words * 0.36;
@@ -489,8 +555,40 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       };
       void playPart(0);
     },
-    [push, loadVoice, startListening, stopListening, focusInput]
+    [push, loadVoice, startListening, stopListening, focusInput, startVad, stopVad]
   );
+
+  /** Stop Eva mid-sentence and listen (you started talking, or tapped her). */
+  const interruptRef = useRef<() => void>(() => {});
+  const interrupt = useCallback(() => {
+    if (!inCallRef.current) return;
+    speakSeq.current++;
+    stopVad();
+    const a = audio.current;
+    if (a) {
+      a.onended = null;
+      a.pause();
+    }
+    // keep only the words she actually said
+    setCaption((cap) => {
+      if (cap) {
+        setMsgs((list) =>
+          list.map((m) => {
+            if (m.id !== cap.id) return m;
+            const words = m.text.split(" ");
+            const shown = Math.max(1, Math.ceil(words.length * cap.shown));
+            return shown < words.length ? { ...m, text: `${words.slice(0, shown).join(" ")}…` } : m;
+          })
+        );
+      }
+      return null;
+    });
+    level.current = 0;
+    startListening();
+  }, [stopVad, startListening]);
+  useEffect(() => {
+    interruptRef.current = interrupt;
+  }, [interrupt]);
   const speak = useCallback(
     (id: LineId, after?: () => void, links?: EvaLink[]) => sayText(LINES[id][langRef.current], after, links),
     [sayText]
@@ -523,6 +621,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     inCallRef.current = false;
     setInCall(false);
     stopListening();
+    stopVad();
     micStream.current?.getTracks().forEach((track) => track.stop());
     micStream.current = null;
     if (audio.current) {
@@ -533,7 +632,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     setCaption(null);
     setStatus("idle");
     level.current = 0;
-  }, [stopListening]);
+  }, [stopListening, stopVad]);
 
   const submitLead = useCallback(async (lead: Lead) => {
     try {
@@ -558,6 +657,13 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       audio.current?.pause();
       speakSeq.current++;
       push("you", said);
+
+      // right after her short hello: "yes, tell me" → what she can do
+      if (introOffered.current) {
+        introOffered.current = false;
+        if (isYes(said)) return speak(mode === "app" ? "introApp" : "introSite");
+        if (isNo(said)) return speak("introNo");
+      }
 
       if (conv.current.step === "chat") {
         const spoken = detectLang(said);
@@ -704,10 +810,13 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
         setMicOn(true);
         micOnRef.current = true;
       }
-      // greet, then explain how to turn the mic on if it was blocked
-      speak(greet, !allowed && getSR() ? () => speak("micBlocked") : undefined);
+      introOffered.current = true;
+      const go = () => speak(greet, !allowed && getSR() ? () => speak("micBlocked") : undefined);
+      // open the microphone once for the call (Deepgram listening + interrupting Eva)
+      if (allowed) void ensureMic().then(() => inCallRef.current && go());
+      else go();
     });
-  }, [callLang, mode, speak, ensureAudio, askMicrophone]);
+  }, [callLang, mode, speak, ensureAudio, askMicrophone, ensureMic]);
 
   const toggleMic = useCallback(() => {
     const next = !micOnRef.current;
@@ -802,11 +911,12 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       endCall,
       send,
       toggleMic,
+      interrupt,
       registerInput,
       widgetOpen,
       setWidgetOpen,
     }),
-    [mode, callLang, switchLang, status, inCall, msgs, caption, interim, micOn, micSupported, micAsking, step, startCall, endCall, send, toggleMic, registerInput, widgetOpen]
+    [mode, callLang, switchLang, status, inCall, msgs, caption, interim, micOn, micSupported, micAsking, step, startCall, endCall, send, toggleMic, interrupt, registerInput, widgetOpen]
   );
 
   return <EvaContext.Provider value={api}>{children}</EvaContext.Provider>;
