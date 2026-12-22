@@ -2953,3 +2953,229 @@ html.baselead-light .bl-pb-tab[data-active="true"] {
 }
 .bl-pb-turn { transform-origin: left center; animation: bl-pb-turn 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 @media (prefers-reduced-motion: reduce) { .bl-pb-turn { animation: none; } }
+
+/* =========================================================
+   TYPE SCALE — one standard set of sizes for the whole app,
+   the same steps big apps use (Apple / Linear / Stripe style):
+   11 caption · 12 small · 14 body · 15 emphasis · 17 card title
+   · 20 section · 22 large number · 28 page title · 34 hero.
+   Every old size snaps to the nearest step (responsive ones too).
+========================================================= */
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[7px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[8px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[8\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[9px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[9\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[10px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[10\.5px\] { font-size: 11px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[11px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[11\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[12px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[12\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-xs { font-size: 12px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[13px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[13\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[14px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-sm { font-size: 14px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[15px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[15\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[16px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-base { font-size: 15px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[17px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[18px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-lg { font-size: 17px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[19px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[20px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[21px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-xl { font-size: 20px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[22px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[23px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[24px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-2xl { font-size: 22px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[25px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[26px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[27px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[28px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[30px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-\[32px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-3xl { font-size: 28px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-4xl,
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .text-5xl { font-size: 34px; }
+@media (min-width: 640px) {
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[7px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[8px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[8\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[9px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[9\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[10px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[10\.5px\] { font-size: 11px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[11px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[11\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[12px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[12\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-xs { font-size: 12px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[13px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[13\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[14px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-sm { font-size: 14px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[15px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[15\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[16px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-base { font-size: 15px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[17px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[18px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-lg { font-size: 17px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[19px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[20px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[21px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-xl { font-size: 20px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[22px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[23px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[24px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-2xl { font-size: 22px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[25px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[26px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[27px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[28px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[30px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-\[32px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-3xl { font-size: 28px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-4xl,
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .sm\:text-5xl { font-size: 34px; }
+}
+@media (min-width: 768px) {
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[7px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[8px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[8\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[9px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[9\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[10px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[10\.5px\] { font-size: 11px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[11px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[11\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[12px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[12\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-xs { font-size: 12px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[13px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[13\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[14px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-sm { font-size: 14px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[15px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[15\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[16px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-base { font-size: 15px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[17px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[18px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-lg { font-size: 17px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[19px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[20px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[21px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-xl { font-size: 20px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[22px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[23px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[24px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-2xl { font-size: 22px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[25px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[26px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[27px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[28px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[30px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-\[32px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-3xl { font-size: 28px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-4xl,
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .md\:text-5xl { font-size: 34px; }
+}
+@media (min-width: 1024px) {
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[7px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[8px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[8\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[9px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[9\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[10px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[10\.5px\] { font-size: 11px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[11px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[11\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[12px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[12\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-xs { font-size: 12px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[13px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[13\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[14px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-sm { font-size: 14px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[15px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[15\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[16px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-base { font-size: 15px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[17px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[18px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-lg { font-size: 17px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[19px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[20px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[21px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-xl { font-size: 20px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[22px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[23px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[24px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-2xl { font-size: 22px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[25px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[26px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[27px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[28px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[30px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-\[32px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-3xl { font-size: 28px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-4xl,
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .lg\:text-5xl { font-size: 34px; }
+}
+@media (min-width: 1280px) {
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[7px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[8px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[8\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[9px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[9\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[10px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[10\.5px\] { font-size: 11px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[11px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[11\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[12px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[12\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-xs { font-size: 12px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[13px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[13\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[14px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-sm { font-size: 14px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[15px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[15\.5px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[16px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-base { font-size: 15px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[17px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[18px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-lg { font-size: 17px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[19px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[20px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[21px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-xl { font-size: 20px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[22px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[23px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[24px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-2xl { font-size: 22px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[25px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[26px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[27px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[28px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[30px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-\[32px\],
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-3xl { font-size: 28px; }
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-4xl,
+:is(.baselead-main, aside, [role="dialog"], .bl-eva-window, .bl-notif-panel) .xl\:text-5xl { font-size: 34px; }
+}
+
+/* Headings: tighter tracking like native apps */
+:is(.baselead-main, aside, [role="dialog"]) :is(h1, h2, h3) { letter-spacing: -0.015em; }
+/* Phones: form fields at 16px so iPhone does not zoom in when typing */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+}
+/* Exceptions that must stay tiny: dial pad letters and count badges in small circles */
+.bl-dial-key span + span { font-size: 9px !important; }
+:is(.baselead-main, aside, [role="dialog"]) :is([class~="h-4"], [class~="h-3"], [class~="h-3.5"], [class~="h-5"], [class~="min-w-4"], [class~="h-[18px]"]):is(.text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[10\.5px\]) { font-size: 10px !important; }
