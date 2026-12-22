@@ -23,7 +23,7 @@ function EvaWidget() {
     <>
       <div
         role="dialog"
-        aria-label={tr("Eva, AI assistant", "Eva, asistente IA")}
+        aria-label={tr("Eva, AI receptionist", "Eva, recepcionista IA")}
         aria-hidden={!widgetOpen}
         className={`fixed inset-x-3 bottom-24 z-[60] h-[min(560px,calc(100dvh-7.5rem))] origin-bottom-right overflow-hidden rounded-[24px] border border-white/10 bg-[#0B0B0F]/95 shadow-[0_30px_100px_-20px_rgba(59,130,246,0.55)] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)] sm:inset-x-auto sm:right-6 sm:h-[min(600px,calc(100dvh-8rem))] sm:w-[390px] ${
           widgetOpen ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-6 scale-[.96] opacity-0"
@@ -43,13 +43,13 @@ function EvaWidget() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-70" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-green-400" />
             </span>
-            {inCall ? tr("On call with Eva", "En llamada con Eva") : tr("Talk to Eva · AI assistant", "Habla con Eva · asistente IA")}
+            {inCall ? tr("On call with Eva", "En llamada con Eva") : tr("Talk to Eva · AI receptionist", "Habla con Eva · recepcionista IA")}
           </button>
         )}
         <button
           type="button"
           onClick={() => setWidgetOpen(!widgetOpen)}
-          aria-label={widgetOpen ? tr("Minimize Eva", "Minimizar a Eva") : tr("Talk to Eva, our AI assistant", "Habla con Eva, nuestra asistente IA")}
+          aria-label={widgetOpen ? tr("Minimize Eva", "Minimizar a Eva") : tr("Talk to Eva, our AI receptionist", "Habla con Eva, nuestra recepcionista IA")}
           aria-expanded={widgetOpen}
           className="group relative flex h-16 w-16 items-center justify-center rounded-full border border-white/15 bg-black shadow-[0_10px_40px_-8px_rgba(59,130,246,0.85)] transition-transform hover:scale-105"
         >

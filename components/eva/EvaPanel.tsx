@@ -140,7 +140,7 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#3B82F6] to-indigo-600 text-sm font-semibold text-white">E</div>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-white">Eva</p>
-              <p className="truncate text-xs text-gray-400">{mode === "site" ? tr("AI assistant · BaseLead", "Asistente IA · BaseLead") : tr("Your BaseLead assistant", "Tu asistente de BaseLead")}</p>
+              <p className="truncate text-xs text-gray-400">{mode === "site" ? tr("AI receptionist · BaseLead", "Recepcionista IA · BaseLead") : tr("Your BaseLead assistant", "Tu asistente de BaseLead")}</p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -160,7 +160,7 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
         </div>
       )}
 
-      <div className="relative mx-auto mt-1 h-24 w-24 shrink-0">
+      <div className={`relative mx-auto shrink-0 ${embedded ? "mt-2 h-44 w-44" : "mt-1 h-24 w-24"}`}>
         <EvaOrb level={level} status={status} />
       </div>
       <p aria-live="polite" className="text-center text-sm text-blue-200">

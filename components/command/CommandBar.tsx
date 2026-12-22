@@ -49,7 +49,7 @@ const GO_KEYS: Record<string, string> = {
 const SHORTCUTS: [string, string][] = [
   ["⌘ K", "Open command bar"],
   ["N", "New lead search"],
-  ["A", "Ask BaseLead"],
+  ["A", "Ask BaseLead AI"],
   ["G then T / D / L", "Today · Dashboard · Leads"],
   ["G then P / O / S", "Pipeline · Outreach · Sequences"],
   ["G then C / R", "Calendar · Reports"],
@@ -163,7 +163,7 @@ export default function CommandBar() {
 
     const actions = ([
       { id: "a-search", label: "New lead search", hint: "Find businesses near you", group: "Actions", icon: Search, color: "#3B82F6", keys: "N", run: go("/search") },
-      { id: "a-ask", label: "Ask BaseLead", hint: "Questions about your leads and pipeline", group: "Actions", icon: Sparkles, color: "#A78BFA", keys: "A", run: () => { close(); askAssistant(); } },
+      { id: "a-ask", label: "Ask BaseLead AI", hint: "Questions about your leads and pipeline", group: "Actions", icon: Sparkles, color: "#A78BFA", keys: "A", run: () => { close(); askAssistant(); } },
       { id: "a-seq", label: "New sequence", hint: "Automatic follow-ups", group: "Actions", icon: Workflow, color: "#F472B6", run: go("/sequences") },
       { id: "a-prop", label: "New proposal", hint: "Sales Toolkit → Proposals", group: "Actions", icon: FileText, color: "#84CC16", run: go("/resources?tab=proposals") },
       { id: "a-cal", label: "Schedule a meeting", hint: "Open Calendar", group: "Actions", icon: Calendar, color: "#2DD4BF", run: go("/calendar") },

@@ -17,7 +17,7 @@ const SUGGESTIONS = [
 ];
 
 /*
- * "Ask BaseLead": a side panel to ask questions about your leads.
+ * "Ask BaseLead AI": a side panel to ask questions about your leads.
  * Opens from the floating button, or from anywhere with
  * window.dispatchEvent(new CustomEvent("baselead:assistant", { detail: "question" })).
  */
@@ -100,17 +100,43 @@ function AssistantPanelInner() {
 
   return (
     <>
-      {/* Floating button */}
+      {/* Floating "Talk to Eva" button — same orb as the Studio Base website */}
       {!open && (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className={`${onCalls ? "max-lg:hidden " : ""}bl-assistant-fab fixed bottom-20 right-4 z-[60] flex items-center gap-2 rounded-full bg-[#3B82F6] px-4 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_-8px_rgba(59,130,246,0.7)] transition hover:-translate-y-0.5 hover:bg-[#2F74E8] lg:bottom-6 lg:right-6`}
-          aria-label="Ask BaseLead"
-        >
-          <Sparkles size={16} />
-          <span className="hidden sm:inline">Ask BaseLead</span>
-        </button>
+        <div className={`${onCalls ? "max-lg:hidden " : ""}bl-assistant-fab fixed bottom-20 right-4 z-[60] flex items-center gap-3 lg:bottom-6 lg:right-6`}>
+          <button
+            type="button"
+            onClick={() => {
+              setVoice(true);
+              setOpen(true);
+            }}
+            className="hidden items-center gap-2 rounded-full border border-white/10 bg-[#0B0B0F]/90 px-4 py-2.5 text-xs font-medium text-white shadow-[0_10px_30px_-10px_rgba(59,130,246,0.6)] backdrop-blur-md transition hover:border-blue-400/50 sm:flex"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-70" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-green-400" />
+            </span>
+            {eva.inCall ? "On call with Eva" : "Talk to Eva · AI receptionist"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setVoice(true);
+              setOpen(true);
+            }}
+            aria-label="Talk to Eva, AI receptionist"
+            className="group relative flex h-16 w-16 items-center justify-center rounded-full border border-white/15 bg-black shadow-[0_10px_40px_-8px_rgba(59,130,246,0.85)] transition-transform hover:scale-105"
+          >
+            <span className="absolute inset-1.5 overflow-hidden rounded-full">
+              <span
+                className={`absolute -inset-2 animate-spin rounded-full bg-[conic-gradient(from_0deg,#3b82f6,#22d3ee,#8b5cf6,#60a5fa,#3b82f6)] blur-md ${
+                  eva.status === "speaking" ? "[animation-duration:2s]" : "[animation-duration:6s]"
+                }`}
+              />
+              <span className="absolute inset-3 rounded-full bg-white/80 blur-[6px]" />
+            </span>
+            {eva.inCall && <span className="absolute -right-0.5 -top-0.5 h-4 w-4 rounded-full border-2 border-black bg-green-400" />}
+          </button>
+        </div>
       )}
 
       {/* Panel */}
@@ -127,7 +153,7 @@ function AssistantPanelInner() {
             open ? "translate-x-0" : "translate-x-full"
           }`}
           role="dialog"
-          aria-label="Ask BaseLead"
+          aria-label="Ask BaseLead AI"
         >
           <header className="flex items-center justify-between border-b border-white/10 px-5 py-4">
             <div className="flex items-center gap-3">
@@ -135,7 +161,7 @@ function AssistantPanelInner() {
                 <Sparkles size={16} strokeWidth={2.2} />
               </span>
               <div>
-                <p className="text-sm font-semibold">Ask BaseLead</p>
+                <p className="text-sm font-semibold">Ask BaseLead AI</p>
                 <p className="text-[11px] text-gray-500">{voice ? "Talk with Eva, out loud" : "Answers from your own leads and emails"}</p>
               </div>
             </div>

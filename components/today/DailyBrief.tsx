@@ -63,7 +63,7 @@ export default function DailyBrief() {
           onClick={() => window.dispatchEvent(new CustomEvent("baselead:assistant", { detail: "Who should I contact today?" }))}
           className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#3B82F6] transition hover:bg-[#3B82F6]/10"
         >
-          {total > 3 ? `See all ${total} suggestions` : "Ask BaseLead"} <ArrowRight size={13} />
+          {total > 3 ? `See all ${total} suggestions` : "Ask BaseLead AI"} <ArrowRight size={13} />
         </button>
       </div>
 
