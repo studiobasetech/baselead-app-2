@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, BookOpen, Check, Clock3, Lightbulb, Mail, Quote, Sparkles, Target } from "lucide-react";
+import { LessonCover, moduleOf, readMinutes, themeFor } from "@/components/resources/CourseView";
 
 /*
  * Turns a plain-text lesson or template into a polished, easy-to-read page:
@@ -217,30 +218,58 @@ function Blocks({ blocks, accent, sample = false }: { blocks: Block[]; accent: s
   );
 }
 
-/** A lesson header from the description "Module 3 · Outreach — …". */
-export function LessonHero({ title, description, body, lesson }: { title: string; description?: string | null; body: string; lesson?: number }) {
-  const match = description?.match(/^Module\s+(\d+)\s*·\s*([^—–-]+)[—–-]\s*(.+)$/i);
-  const minutes = Math.max(2, Math.round(body.split(/\s+/).length / 180));
+/** A lesson header: cover art, module badge, lesson number and reading time. */
+export function LessonHero({
+  title,
+  description,
+  body,
+  lesson,
+  total,
+}: {
+  title: string;
+  description?: string | null;
+  body: string;
+  lesson?: number;
+  total?: number;
+}) {
+  const mod = moduleOf(description);
+  const theme = themeFor(mod?.number);
+  const minutes = readMinutes(body);
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(120%_120%_at_0%_0%,rgba(59,130,246,0.22),transparent_55%),radial-gradient(90%_90%_at_100%_100%,rgba(167,139,250,0.18),transparent_60%),#0B0B0F] p-6">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#3B82F6]/70 to-transparent" />
-      <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em]">
-        {match ? (
-          <span className="rounded-full border border-[#3B82F6]/30 bg-[#3B82F6]/10 px-2.5 py-1 text-[#93C5FD]">
-            Module {match[1]} · {match[2].trim()}
-          </span>
-        ) : (
-          <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-gray-300">
-            <BookOpen size={11} className="mr-1 inline" /> Lesson
-          </span>
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0B0B0F]">
+      {mod && <LessonCover moduleNumber={mod.number} large className="h-40 w-full sm:h-48" />}
+      <div className="relative p-6">
+        {!mod && (
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_120%_at_0%_0%,rgba(59,130,246,0.18),transparent_55%)]" />
         )}
-        {lesson && <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-gray-300">Lesson {lesson}</span>}
-        <span className="flex items-center gap-1 text-gray-500">
-          <Clock3 size={12} /> {minutes} min read
-        </span>
+        <div className="relative flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em]">
+          {mod ? (
+            <span className="rounded-full px-2.5 py-1" style={{ backgroundColor: `${theme.glow}1f`, color: theme.glow }}>
+              Module {mod.number} · {mod.name}
+            </span>
+          ) : (
+            <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-gray-300">
+              <BookOpen size={11} className="mr-1 inline" /> Resource
+            </span>
+          )}
+          {lesson && (
+            <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-gray-300">
+              Lesson {lesson}
+              {total ? ` of ${total}` : ""}
+            </span>
+          )}
+          <span className="flex items-center gap-1 text-gray-500">
+            <Clock3 size={12} /> {minutes} min read
+          </span>
+        </div>
+        <h2 className="relative mt-4 text-2xl font-semibold leading-tight tracking-tight text-white sm:text-[28px]">{title}</h2>
+        {(mod?.summary || description) && <p className="relative mt-2 max-w-2xl text-[15px] leading-6 text-gray-400">{mod?.summary ?? description}</p>}
+        {lesson && total ? (
+          <div className="relative mt-5 h-1 overflow-hidden rounded-full bg-white/[0.06]">
+            <div className="h-full rounded-full" style={{ width: `${Math.round((lesson / total) * 100)}%`, background: `linear-gradient(90deg, ${theme.glow}, #84CC16)` }} />
+          </div>
+        ) : null}
       </div>
-      <h2 className="mt-4 text-2xl font-semibold leading-tight tracking-tight text-white sm:text-[28px]">{title}</h2>
-      {(match?.[3] || description) && <p className="mt-2 max-w-2xl text-[15px] leading-6 text-gray-400">{match?.[3] ?? description}</p>}
     </div>
   );
 }

@@ -28,6 +28,7 @@ import { usePlan } from "@/components/plans/PlanProvider";
 import { STARTER_KIT } from "@/components/resources/starter-kit";
 import { SALES_COURSE } from "@/components/resources/sales-course";
 import RichLesson, { LessonHero } from "@/components/resources/RichLesson";
+import CourseOverview from "@/components/resources/CourseView";
 import ProposalsWorkspace from "@/components/proposals/ProposalsWorkspace";
 import EmptyState from "@/components/ui/EmptyState";
 
@@ -465,7 +466,7 @@ export default function ResourcesPage() {
                 <Sparkles size={15} /> Add the complete sales course ({SALES_COURSE.length} lessons)
               </button>
             )}
-          {currentFolder.is_course && (() => {
+          {currentFolder.is_course && folderStats(currentFolder.id).total === 0 && (() => {
             const stats = folderStats(currentFolder.id);
             const pct = stats.total ? Math.round((stats.completed / stats.total) * 100) : 0;
             return (
@@ -560,8 +561,21 @@ export default function ResourcesPage() {
             </section>
           )}
 
+          {/* Course: premium overview with modules and lesson covers */}
+          {currentFolder?.is_course && !searching && visible.length > 0 && (
+            <div className="mt-6">
+              <CourseOverview
+                title={currentFolder.name}
+                description={currentFolder.description ?? null}
+                lessons={visible}
+                done={done}
+                onOpen={(lesson) => setViewing(visible.find((item) => item.id === lesson.id) ?? null)}
+              />
+            </div>
+          )}
+
           {/* Resources */}
-          {(visible.length > 0 || folderId || searching) && (
+          {(visible.length > 0 || folderId || searching) && !(currentFolder?.is_course && !searching && visible.length > 0) && (
             <section className="mt-6">
               <h2 className="mb-3 text-sm font-semibold text-gray-300">
                 {searching ? `${visible.length} results` : currentFolder?.is_course ? "Lessons" : "Resources"}
@@ -600,9 +614,28 @@ export default function ResourcesPage() {
         </>
       )}
 
-      {viewing && (
+      {viewing && (() => {
+        const courseLessons = currentFolder?.is_course && !searching ? visible : [];
+        const position = courseLessons.findIndex((item) => item.id === viewing.id);
+        const lessonNav =
+          position >= 0
+            ? {
+                number: position + 1,
+                total: courseLessons.length,
+                prev: position > 0 ? courseLessons[position - 1] : null,
+                next: position < courseLessons.length - 1 ? courseLessons[position + 1] : null,
+              }
+            : null;
+        return (
         <Viewer
           resource={viewing}
+          lessonNav={lessonNav}
+          onGo={(item) => setViewing(item)}
+          onCompleteNext={async () => {
+            if (!done.has(viewing.id)) await toggleDone(viewing);
+            if (lessonNav?.next) setViewing(lessonNav.next);
+            else setViewing(null);
+          }}
           done={done.has(viewing.id)}
           isManager={isManager}
           onClose={() => setViewing(null)}
@@ -615,7 +648,8 @@ export default function ResourcesPage() {
           onDelete={() => void deleteResource(viewing)}
           flash={flash}
         />
-      )}
+        );
+      })()}
 
       {editingFolder && (
         <Modal title={editingFolder.id ? "Edit folder" : "New folder"} onClose={() => setEditingFolder(null)}>
@@ -729,6 +763,9 @@ function Modal({ title, onClose, children, wide = false }: { title: string; onCl
 
 function Viewer({
   resource,
+  lessonNav,
+  onGo,
+  onCompleteNext,
   done,
   isManager,
   onClose,
@@ -739,6 +776,9 @@ function Viewer({
   flash,
 }: {
   resource: Resource;
+  lessonNav?: { number: number; total: number; prev: Resource | null; next: Resource | null } | null;
+  onGo?: (resource: Resource) => void;
+  onCompleteNext?: () => void | Promise<void>;
   done: boolean;
   isManager: boolean;
   onClose: () => void;
@@ -766,7 +806,7 @@ function Viewer({
     <Modal title={resource.title} onClose={onClose} wide>
       {resource.kind === "text" ? (
         <div className="space-y-5">
-          <LessonHero title={resource.title} description={resource.description} body={resource.body || ""} />
+          <LessonHero title={resource.title} description={resource.description} body={resource.body || ""} lesson={lessonNav?.number} total={lessonNav?.total} />
           <RichLesson body={resource.body || ""} />
         </div>
       ) : (
@@ -804,6 +844,35 @@ function Viewer({
           <div className="p-8 text-center text-sm text-gray-500">Loading…</div>
         )}
       </div>
+
+      {lessonNav && (
+        <div className="mt-6 grid gap-2 sm:grid-cols-2">
+          {lessonNav.prev ? (
+            <button type="button" onClick={() => onGo?.(lessonNav.prev as Resource)} className="flex items-center gap-3 rounded-xl border border-white/10 p-3 text-left transition hover:border-white/20">
+              <span className="text-lg text-gray-500">←</span>
+              <span className="min-w-0">
+                <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-500">Previous lesson</span>
+                <span className="block truncate text-sm text-gray-200">{lessonNav.prev.title}</span>
+              </span>
+            </button>
+          ) : (
+            <span className="hidden sm:block" />
+          )}
+          <button
+            type="button"
+            onClick={() => void onCompleteNext?.()}
+            className="flex items-center justify-between gap-3 rounded-xl bg-gradient-to-r from-[#3B82F6] to-[#6366F1] p-3 text-left text-white shadow-[0_10px_30px_-10px_rgba(59,130,246,0.7)] transition hover:-translate-y-0.5"
+          >
+            <span className="min-w-0">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-white/70">
+                {lessonNav.next ? (done ? "Next lesson" : "Complete & continue") : done ? "Finish" : "Complete the course"}
+              </span>
+              <span className="block truncate text-sm font-semibold">{lessonNav.next ? lessonNav.next.title : "Back to the course"}</span>
+            </span>
+            <span className="text-lg">→</span>
+          </button>
+        </div>
+      )}
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         <button
