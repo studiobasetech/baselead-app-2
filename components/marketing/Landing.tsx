@@ -95,7 +95,7 @@ export default function Landing() {
         </Link>
         <nav className="flex items-center justify-end gap-2 text-sm">
           <LanguageToggle />
-          <Link href="/login" className="hidden rounded-lg px-3 py-2 text-gray-300 hover:text-white sm:block">Log in</Link>
+          <Link href="/login" className="whitespace-nowrap rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 font-medium text-gray-200 transition hover:border-white/30 hover:text-white sm:px-4">Log in</Link>
           <Link href="/signup" className="whitespace-nowrap rounded-xl bg-[#3B82F6] px-3 py-2 font-semibold text-white hover:bg-[#2F74E8] sm:px-4">
             <span className="sm:hidden">Try free</span>
             <span className="hidden sm:inline">Start free trial</span>
@@ -124,8 +124,8 @@ export default function Landing() {
               <Link href="/signup" className="inline-flex items-center gap-2 rounded-xl bg-[#3B82F6] px-6 py-3.5 font-semibold text-white shadow-[0_14px_34px_-12px_rgba(59,130,246,0.9)] hover:bg-[#2F74E8]">
                 Start your 7-day free trial <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/signup" className="rounded-xl border border-white/15 px-6 py-3.5 font-semibold text-gray-200 hover:border-white/30">
-                Sign up free
+              <Link href="/login" className="rounded-xl border border-white/15 px-6 py-3.5 font-semibold text-gray-200 hover:border-white/30">
+                Log in
               </Link>
             </div>
             <p className="mt-3 text-xs text-gray-500">Create a free account, then start your 7-day trial whenever you’re ready. No credit card needed.</p>
@@ -261,7 +261,7 @@ export default function Landing() {
             <Link href="/signup" className="inline-flex items-center gap-2 rounded-xl bg-[#3B82F6] px-6 py-3.5 font-semibold text-white hover:bg-[#2F74E8]">
               Start your 7-day free trial <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/signup" className="rounded-xl border border-white/15 px-6 py-3.5 font-semibold text-gray-200 hover:border-white/30">Sign up free</Link>
+            <Link href="/login" className="rounded-xl border border-white/15 px-6 py-3.5 font-semibold text-gray-200 hover:border-white/30">Log in</Link>
           </div>
         </div>
       </section>
@@ -270,6 +270,7 @@ export default function Landing() {
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 text-sm text-gray-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {LEGAL.company}. All rights reserved.</p>
           <nav className="flex gap-5">
+            <Link href="/login" className="hover:text-white">Log in</Link>
             <Link href="/privacy" className="hover:text-white">Privacy</Link>
             <Link href="/terms" className="hover:text-white">Terms</Link>
             <Link href="/support" className="hover:text-white">Support</Link>
