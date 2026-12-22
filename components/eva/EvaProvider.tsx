@@ -1,0 +1,531 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
+import {
+  LINES,
+  backupLine,
+  detectLang,
+  initialState,
+  reply,
+  type ConvState,
+  type EvaLang,
+  type EvaMode,
+  type Lead,
+  type LineId,
+} from "@/lib/eva/lines";
+
+/*
+ * Eva, BaseLead's voice assistant: the call itself (voice, listening, conversation, demo booking).
+ *   mode "site": on the public website, a receptionist that answers questions and books demos.
+ *   mode "app":  inside the app, the voice of Ask BaseLead (answers from the user's workspace).
+ * Voice: /api/eva/tts (Deepgram Thalia EN / Celeste ES). Answers: /api/eva/chat.
+ * Ported from the Studio Base website's Eva.
+ */
+
+export type EvaStatus = "idle" | "connecting" | "speaking" | "listening" | "thinking";
+export type EvaLink = { label: string; href: string };
+export type EvaMsg = { who: "eva" | "you"; text: string; id: number; links?: EvaLink[] };
+
+type SRResult = { isFinal: boolean; 0: { transcript: string } };
+type SREvent = { resultIndex: number; results: ArrayLike<SRResult> };
+type SR = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((e: SREvent) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+const getSR = (): (new () => SR) | null => {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR };
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+};
+
+/** split what Eva says into sentences, so she starts talking after the first one is ready */
+function splitSentences(text: string): string[] {
+  const raw = text.split(/(?<=[.!?…])\s+/).filter((p) => p.trim());
+  const out: string[] = [];
+  for (const p of raw) {
+    if (out.length && out[out.length - 1].split(" ").length < 4) out[out.length - 1] += " " + p;
+    else out.push(p);
+  }
+  return out.length ? out : [text];
+}
+const wordCount = (t: string) => t.split(/\s+/).filter(Boolean).length;
+const voiceUrl = (text: string, lang: EvaLang) => `/api/eva/tts?lang=${lang}&text=${encodeURIComponent(text)}`;
+
+type EvaApi = {
+  mode: EvaMode;
+  lang: EvaLang;
+  status: EvaStatus;
+  inCall: boolean;
+  msgs: EvaMsg[];
+  caption: { id: number; shown: number } | null;
+  interim: string;
+  micOn: boolean;
+  micSupported: boolean;
+  step: ConvState["step"];
+  level: React.MutableRefObject<number>;
+  startCall: () => void;
+  endCall: () => void;
+  send: (text: string) => void;
+  toggleMic: () => void;
+  registerInput: (el: HTMLInputElement | null) => void;
+  widgetOpen: boolean;
+  setWidgetOpen: (open: boolean) => void;
+};
+
+const EvaContext = createContext<EvaApi | null>(null);
+
+export function useEva() {
+  const ctx = useContext(EvaContext);
+  if (!ctx) throw new Error("useEva must be used inside <EvaProvider>");
+  return ctx;
+}
+
+export function EvaProvider({ mode, children }: { mode: EvaMode; children: ReactNode }) {
+  const { language } = useLanguage();
+  const lang: EvaLang = language === "es" ? "es" : "en";
+  const [status, setStatus] = useState<EvaStatus>("idle");
+  const [inCall, setInCall] = useState(false);
+  const [msgs, setMsgs] = useState<EvaMsg[]>([]);
+  const [caption, setCaption] = useState<{ id: number; shown: number } | null>(null);
+  const [interim, setInterim] = useState("");
+  const [micOn, setMicOn] = useState(true);
+  const [micSupported, setMicSupported] = useState(false);
+  const [step, setStep] = useState<ConvState["step"]>("chat");
+  const [widgetOpen, setWidgetOpen] = useState(false);
+
+  const conv = useRef<ConvState>(initialState());
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const actx = useRef<AudioContext | null>(null);
+  const analyser = useRef<AnalyserNode | null>(null);
+  const level = useRef(0);
+  const rec = useRef<SR | null>(null);
+  const listening = useRef(false);
+  const inCallRef = useRef(false);
+  const micOnRef = useRef(true);
+  const msgId = useRef(0);
+  const inputs = useRef(new Set<HTMLInputElement>());
+  const langRef = useRef<EvaLang>(lang);
+  const handleUserRef = useRef<(text: string) => void>(() => {});
+  const startListeningRef = useRef<() => void>(() => {});
+  const voiceOk = useRef(true);
+  const history = useRef<{ role: "user" | "model"; text: string }[]>([]);
+
+  const registerInput = useCallback((el: HTMLInputElement | null) => {
+    if (el) inputs.current.add(el);
+    inputs.current.forEach((i) => {
+      if (!i.isConnected) inputs.current.delete(i);
+    });
+  }, []);
+
+  const focusInput = useCallback(() => {
+    const visible = [...inputs.current].filter((i) => i.isConnected && i.offsetParent !== null);
+    visible[visible.length - 1]?.focus({ preventScroll: true });
+  }, []);
+
+  const push = useCallback((who: EvaMsg["who"], text: string, links?: EvaLink[]) => {
+    const id = ++msgId.current;
+    history.current.push({ role: who === "you" ? "user" : "model", text });
+    setMsgs((m) => [...m, { who, text, id, links }]);
+    return id;
+  }, []);
+
+  /* ---------- listening ---------- */
+  const stopListening = useCallback(() => {
+    listening.current = false;
+    try {
+      rec.current?.abort();
+    } catch {
+      /* not running */
+    }
+    setInterim("");
+  }, []);
+
+  const startListening = useCallback(() => {
+    const Ctor = getSR();
+    if (!Ctor || !inCallRef.current || !micOnRef.current) {
+      setStatus("listening");
+      return;
+    }
+    stopListening();
+    const r = new Ctor();
+    r.lang = langRef.current === "es" ? "es-US" : "en-US";
+    r.interimResults = true;
+    r.continuous = true;
+    let finalText = "";
+    let interimText = "";
+    let silence: ReturnType<typeof setTimeout> | null = null;
+    const finish = () => {
+      try {
+        r.stop();
+      } catch {
+        /* already stopped */
+      }
+    };
+    const maxTurn = setTimeout(finish, 20000);
+    r.onresult = (e) => {
+      let fin = "";
+      let inter = "";
+      for (let i = 0; i < e.results.length; i++) {
+        const res = e.results[i];
+        const t = res[0].transcript.trim();
+        if (!t) continue;
+        if (res.isFinal) fin = t.toLowerCase().startsWith(fin.toLowerCase()) ? t : `${fin} ${t}`.trim();
+        else inter = `${inter} ${t}`.trim();
+      }
+      finalText = fin;
+      interimText = inter;
+      setInterim(`${fin} ${inter}`.trim());
+      if (silence) clearTimeout(silence);
+      silence = setTimeout(finish, conv.current.step === "need" ? 2600 : inter ? 1500 : 1000);
+    };
+    r.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        setMicOn(false);
+        micOnRef.current = false;
+      }
+    };
+    r.onend = () => {
+      if (silence) clearTimeout(silence);
+      clearTimeout(maxTurn);
+      if (rec.current !== r) return;
+      const said = (finalText || interimText).trim();
+      setInterim("");
+      if (!listening.current) return;
+      listening.current = false;
+      if (said) handleUserRef.current(said);
+      else if (inCallRef.current && micOnRef.current) {
+        setTimeout(() => {
+          if (inCallRef.current && !listening.current) startListeningRef.current();
+        }, 250);
+      }
+    };
+    rec.current = r;
+    listening.current = true;
+    setStatus("listening");
+    try {
+      r.start();
+    } catch {
+      listening.current = false;
+    }
+  }, [stopListening]);
+  useEffect(() => {
+    startListeningRef.current = startListening;
+  }, [startListening]);
+
+  /* ---------- speaking ---------- */
+  const loadVoice = useCallback(
+    (text: string, l: EvaLang) =>
+      splitSentences(text).map((part) => ({
+        part,
+        url: fetch(voiceUrl(part, l))
+          .then((r) => {
+            if (r.status === 503) voiceOk.current = false; // voice not set up yet: text only
+            return r.ok && (r.headers.get("content-type") || "").includes("audio") ? r.blob() : null;
+          })
+          .then((b) => (b ? URL.createObjectURL(b) : null))
+          .catch(() => null),
+      })),
+    []
+  );
+
+  const speakSeq = useRef(0);
+  const sayText = useCallback(
+    (text: string, after?: () => void, links?: EvaLink[]) => {
+      const seq = ++speakSeq.current;
+      stopListening();
+      if (!inCallRef.current) return;
+      const mid = push("eva", text, links);
+      const a = audio.current;
+      const done = () => {
+        if (seq !== speakSeq.current) return;
+        setCaption(null);
+        level.current = 0;
+        if (!inCallRef.current) return;
+        if (after) after();
+        else if (conv.current.step === "email") {
+          setStatus("listening");
+          focusInput();
+        } else startListening();
+      };
+      if (!a || !voiceOk.current) return done();
+      setStatus("thinking");
+      setCaption({ id: mid, shown: 0 });
+      const parts = loadVoice(text, langRef.current);
+      const total = Math.max(1, wordCount(text));
+      let wordsBefore = 0;
+      const playPart = async (i: number): Promise<void> => {
+        if (seq !== speakSeq.current || !inCallRef.current) return;
+        if (i >= parts.length) return done();
+        const url = await parts[i].url;
+        if (seq !== speakSeq.current) return;
+        const words = wordCount(parts[i].part);
+        let moved = false;
+        const next = () => {
+          if (moved) return;
+          moved = true;
+          wordsBefore += words;
+          if (url) URL.revokeObjectURL(url);
+          void playPart(i + 1);
+        };
+        if (!url) return next();
+        a.onplaying = () => {
+          if (seq === speakSeq.current) setStatus("speaking");
+        };
+        a.ontimeupdate = () => {
+          const d = Number.isFinite(a.duration) && a.duration > 0 ? a.duration : words * 0.36;
+          setCaption({ id: mid, shown: Math.min(1, (wordsBefore + words * Math.min(1, a.currentTime / (d * 0.92))) / total) });
+        };
+        a.onended = next;
+        a.onerror = next;
+        a.src = url;
+        a.currentTime = 0;
+        a.play().catch(next);
+      };
+      void playPart(0);
+    },
+    [push, loadVoice, startListening, stopListening, focusInput]
+  );
+  const speak = useCallback(
+    (id: LineId, after?: () => void, links?: EvaLink[]) => sayText(LINES[id][langRef.current], after, links),
+    [sayText]
+  );
+
+  /** Ask Eva's AI (/api/eva/chat). Resolves null if it fails. */
+  const askAI = useCallback(async () => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const res = await fetch("/api/eva/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode, lang: langRef.current, messages: history.current.slice(-12) }),
+        signal: ctrl.signal,
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const data = (await res.json()) as { reply?: string; offerBooking?: boolean; wantsToBook?: boolean; links?: EvaLink[] };
+      return data.reply ? { reply: data.reply, offerBooking: !!data.offerBooking, wantsToBook: !!data.wantsToBook, links: data.links } : null;
+    } catch (err) {
+      console.warn("Eva AI unavailable:", err);
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }, [mode]);
+
+  /* ---------- call controls ---------- */
+  const endCall = useCallback(() => {
+    inCallRef.current = false;
+    setInCall(false);
+    stopListening();
+    if (audio.current) {
+      audio.current.onended = null;
+      audio.current.pause();
+    }
+    speakSeq.current++;
+    setCaption(null);
+    setStatus("idle");
+    level.current = 0;
+  }, [stopListening]);
+
+  const submitLead = useCallback(async (lead: Lead) => {
+    try {
+      const res = await fetch("/api/eva/book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...lead, lang: langRef.current }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; bookingUrl?: string | null };
+      return res.ok && data.ok ? { ok: true, bookingUrl: data.bookingUrl ?? null } : { ok: false, bookingUrl: null };
+    } catch {
+      return { ok: false, bookingUrl: null };
+    }
+  }, []);
+
+  /* ---------- the conversation ---------- */
+  const handleUser = useCallback(
+    async (text: string) => {
+      const said = text.trim();
+      if (!said || !inCallRef.current) return;
+      stopListening();
+      audio.current?.pause();
+      speakSeq.current++;
+      push("you", said);
+
+      if (conv.current.step === "chat") {
+        const spoken = detectLang(said);
+        if (spoken && spoken !== langRef.current) langRef.current = spoken;
+      }
+
+      const r = reply(conv.current, said, mode);
+      conv.current = r.state;
+      setStep(r.state.step);
+
+      if (r.submit) {
+        setStatus("thinking");
+        const result = await submitLead(r.submit);
+        if (!inCallRef.current) return;
+        if (!result.ok) return speak("sendFail");
+        if (result.bookingUrl) {
+          const label = langRef.current === "es" ? "Elegir horario para la demo" : "Pick a time for your demo";
+          return speak("booked", undefined, [{ label, href: result.bookingUrl }]);
+        }
+        return speak("bookedNoLink");
+      }
+
+      if (r.ask) {
+        setStatus("thinking");
+        const ai = await askAI();
+        if (!inCallRef.current) return;
+        if (ai?.wantsToBook && mode === "site") {
+          conv.current = { ...conv.current, step: "name", offered: false };
+          setStep("name");
+          return speak("bookName");
+        }
+        if (ai) {
+          conv.current = { ...conv.current, offered: ai.offerBooking };
+          return sayText(ai.reply, undefined, ai.links);
+        }
+        if (mode === "app") return speak("fallbackApp");
+        const backup = backupLine(said);
+        conv.current = { ...conv.current, offered: backup.offers };
+        return speak(backup.line);
+      }
+
+      setStatus("thinking");
+      setTimeout(() => {
+        if (!inCallRef.current || !r.line) return;
+        speak(r.line, r.end ? endCall : undefined);
+      }, 120);
+    },
+    [mode, push, speak, sayText, askAI, stopListening, submitLead, endCall]
+  );
+  useEffect(() => {
+    handleUserRef.current = handleUser;
+  }, [handleUser]);
+
+  const send = useCallback((text: string) => void handleUser(text), [handleUser]);
+
+  /** create the audio player + analyser (must run inside a click) */
+  const ensureAudio = useCallback(() => {
+    if (!audio.current) {
+      const a = new Audio();
+      a.preload = "auto";
+      audio.current = a;
+      try {
+        const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const ctx = new Ctx();
+        const src = ctx.createMediaElementSource(a);
+        const an = ctx.createAnalyser();
+        an.fftSize = 512;
+        src.connect(an);
+        an.connect(ctx.destination);
+        actx.current = ctx;
+        analyser.current = an;
+      } catch {
+        /* no Web Audio: the orb just breathes */
+      }
+    }
+    actx.current?.resume().catch(() => {});
+  }, []);
+
+  const startCall = useCallback(() => {
+    langRef.current = lang;
+    voiceOk.current = true;
+    setMicSupported(!!getSR());
+    ensureAudio();
+    conv.current = initialState();
+    history.current = [];
+    setStep("chat");
+    setMsgs([]);
+    inCallRef.current = true;
+    setInCall(true);
+    setStatus("connecting");
+    const greet: LineId = mode === "app" ? "greetApp" : "greetSite";
+    for (const part of splitSentences(LINES[greet][lang])) void fetch(voiceUrl(part, lang)).catch(() => {});
+    setTimeout(() => {
+      if (inCallRef.current) speak(greet);
+    }, 700);
+  }, [lang, mode, speak, ensureAudio]);
+
+  const toggleMic = useCallback(() => {
+    const next = !micOnRef.current;
+    setMicOn(next);
+    micOnRef.current = next;
+    if (!next) stopListening();
+    else if (inCallRef.current && status === "listening") startListening();
+  }, [status, startListening, stopListening]);
+
+  // voice level for the orb
+  useEffect(() => {
+    if (status !== "speaking") return;
+    let raf = 0;
+    const buf = new Uint8Array(256);
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      const an = analyser.current;
+      if (!an) return;
+      an.getByteTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) {
+        const v = (buf[i] - 128) / 128;
+        sum += v * v;
+      }
+      level.current = Math.min(1, Math.sqrt(sum / buf.length) * 4.5);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [status]);
+
+  // switching the app language hangs up (voice and listening are per language)
+  useEffect(() => {
+    if (langRef.current !== lang && !inCallRef.current) langRef.current = lang;
+  }, [lang]);
+
+  useEffect(
+    () => () => {
+      inCallRef.current = false;
+      try {
+        rec.current?.abort();
+      } catch {
+        /* ignore */
+      }
+      audio.current?.pause();
+      actx.current?.close().catch(() => {});
+    },
+    []
+  );
+
+  const api = useMemo<EvaApi>(
+    () => ({
+      mode,
+      lang,
+      status,
+      inCall,
+      msgs,
+      caption,
+      interim,
+      micOn,
+      micSupported,
+      step,
+      level,
+      startCall,
+      endCall,
+      send,
+      toggleMic,
+      registerInput,
+      widgetOpen,
+      setWidgetOpen,
+    }),
+    [mode, lang, status, inCall, msgs, caption, interim, micOn, micSupported, step, startCall, endCall, send, toggleMic, registerInput, widgetOpen]
+  );
+
+  return <EvaContext.Provider value={api}>{children}</EvaContext.Provider>;
+}
