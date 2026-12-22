@@ -2629,42 +2629,10 @@ html.baselead-light .bl-notif-badge { box-shadow: 0 0 0 2px #ffffff; }
 @media (prefers-reduced-motion: reduce) { .bl-notif-in { animation: none; } }
 
 /* =========================================================
-   CALLS — glow and glass in both modes (light mode as rich as dark)
+   CALLS — calm, same look as the Dashboard (soft white cards, light blue accents)
 ========================================================= */
-.bl-calls-page::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 520px;
-  pointer-events: none;
-  background:
-    radial-gradient(600px 320px at 18% -10%, rgba(34, 197, 94, 0.10), transparent 70%),
-    radial-gradient(700px 360px at 85% -20%, rgba(59, 130, 246, 0.12), transparent 70%);
-}
-.bl-calls-page > * { position: relative; }
 .bl-phone-aura {
-  background:
-    radial-gradient(70% 45% at 50% 0%, rgba(59, 130, 246, 0.18), transparent 70%),
-    radial-gradient(60% 40% at 50% 100%, rgba(34, 197, 94, 0.14), transparent 70%);
-}
-.bl-call-stat::before {
-  content: "";
-  position: absolute;
-  right: -40px;
-  top: -40px;
-  width: 140px;
-  height: 140px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
-  pointer-events: none;
-}
-.bl-call-stat::after {
-  content: "";
-  position: absolute;
-  inset: 0 16px auto 16px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 55%, transparent), transparent);
-  pointer-events: none;
+  background: radial-gradient(70% 40% at 50% 0%, rgba(59, 130, 246, 0.12), transparent 70%);
 }
 .bl-call-stat { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease; }
 .bl-call-stat:hover { transform: translateY(-2px); }
@@ -2673,7 +2641,7 @@ html.baselead-light .bl-notif-badge { box-shadow: 0 0 0 2px #ffffff; }
   position: absolute;
   inset: -6px;
   border-radius: 9999px;
-  border: 2px solid rgba(34, 197, 94, 0.45);
+  border: 2px solid rgba(34, 197, 94, 0.4);
   animation: bl-call-halo 2.2s ease-out infinite;
   pointer-events: none;
 }
@@ -2682,62 +2650,42 @@ html.baselead-light .bl-notif-badge { box-shadow: 0 0 0 2px #ffffff; }
   100% { transform: scale(1.25); opacity: 0; }
 }
 
-/* Light mode: bright glass instead of flat grey */
-html.baselead-light .bl-calls-page::before {
-  background:
-    radial-gradient(640px 340px at 15% -10%, rgba(34, 197, 94, 0.16), transparent 70%),
-    radial-gradient(760px 380px at 88% -20%, rgba(59, 130, 246, 0.18), transparent 70%),
-    radial-gradient(520px 300px at 55% 10%, rgba(167, 139, 250, 0.10), transparent 70%);
-}
 html.baselead-light .bl-phone-surface {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.82)) !important;
-  border-color: rgba(255, 255, 255, 0.9) !important;
-  box-shadow:
-    0 0 0 1px rgba(15, 23, 42, 0.05),
-    inset 0 1px 0 #ffffff,
-    0 30px 70px -30px rgba(37, 99, 235, 0.35),
-    0 18px 40px -24px rgba(22, 163, 74, 0.25) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.06) !important;
+  border-radius: 28px !important;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 40px -24px rgba(15, 23, 42, 0.18) !important;
 }
 html.baselead-light .bl-phone-aura {
-  background:
-    radial-gradient(75% 45% at 50% 0%, rgba(59, 130, 246, 0.16), transparent 70%),
-    radial-gradient(65% 40% at 50% 100%, rgba(34, 197, 94, 0.16), transparent 70%),
-    radial-gradient(40% 30% at 100% 50%, rgba(167, 139, 250, 0.10), transparent 70%);
+  background: radial-gradient(75% 40% at 50% 0%, rgba(59, 130, 246, 0.07), transparent 70%);
 }
 html.baselead-light .bl-dial-display {
-  background: rgba(255, 255, 255, 0.75) !important;
+  background: #f7f8fa !important;
   border-color: rgba(15, 23, 42, 0.06) !important;
-  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(15, 23, 42, 0.03), 0 8px 24px -16px rgba(15, 23, 42, 0.25) !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
 html.baselead-light .bl-dial-key {
-  background: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.78)) !important;
-  border-color: rgba(15, 23, 42, 0.06) !important;
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 10px 22px -12px rgba(37, 99, 235, 0.28) !important;
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.07) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 14px -10px rgba(15, 23, 42, 0.22) !important;
 }
-html.baselead-light .bl-dial-key span { color: #0b0b0f !important; }
+html.baselead-light .bl-dial-key span { color: #111114 !important; }
 html.baselead-light .bl-dial-key span + span { color: #9aa0aa !important; }
 html.baselead-light .bl-dial-key:hover {
-  background: linear-gradient(180deg, #ffffff, #f0fdf4) !important;
-  border-color: rgba(34, 197, 94, 0.45) !important;
-  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.10), 0 12px 26px -12px rgba(22, 163, 74, 0.55) !important;
+  border-color: rgba(59, 130, 246, 0.35) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.08), 0 8px 18px -10px rgba(15, 23, 42, 0.25) !important;
 }
-html.baselead-light .bl-dial-key:active { background: #e8f8ee !important; }
-html.baselead-light .bl-call-btn {
-  box-shadow: 0 14px 30px -10px rgba(22, 163, 74, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
-}
-html.baselead-light .bl-call-btn:disabled { opacity: 0.55 !important; filter: saturate(0.85); box-shadow: 0 8px 18px -10px rgba(22, 163, 74, 0.45) !important; }
+html.baselead-light .bl-dial-key:hover span + span { color: #3b82f6 !important; }
+html.baselead-light .bl-dial-key:active { background: #f3f6fb !important; }
+html.baselead-light .bl-call-btn { box-shadow: 0 10px 24px -12px rgba(22, 163, 74, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important; }
+html.baselead-light .bl-call-btn:disabled { opacity: 0.5 !important; box-shadow: none !important; }
 html.baselead-light .bl-call-stat {
-  background: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.85)) !important;
+  background: #ffffff !important;
   border-color: rgba(15, 23, 42, 0.06) !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 30px -20px color-mix(in srgb, var(--accent) 70%, transparent) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -22px rgba(15, 23, 42, 0.25) !important;
 }
-html.baselead-light .bl-call-stat::before { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%); }
 html.baselead-light .bl-calls-seg {
   background: rgba(118, 118, 128, 0.12) !important;
   border-color: transparent !important;
