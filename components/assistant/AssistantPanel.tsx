@@ -32,6 +32,21 @@ export default function AssistantPanel() {
 function AssistantPanelInner() {
   const eva = useEva();
   const [voice, setVoice] = useState(false);
+  // On computers Eva opens as a floating window (like studiobase.tech); on phones, in the side panel.
+  const [popup, setPopup] = useState(false);
+  const popupRef = useRef(false);
+  useEffect(() => {
+    popupRef.current = popup;
+  }, [popup]);
+
+  function openEva() {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      setPopup((value) => !value);
+      return;
+    }
+    setVoice(true);
+    setOpen(true);
+  }
   // On phones the Calls page needs the whole screen for the dial pad.
   const onCalls = (usePathname() ?? "").startsWith("/calls");
   const [open, setOpen] = useState(false);
@@ -74,12 +89,16 @@ function AssistantPanelInner() {
   // Open from other parts of the app (e.g. the Today brief).
   useEffect(() => {
     function onOpen(event: Event) {
+      setPopup(false);
+      setVoice(false);
       setOpen(true);
       const detail = (event as CustomEvent<string | undefined>).detail;
       if (detail) void ask(detail);
     }
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") closePanel();
+      if (event.key !== "Escape") return;
+      if (popupRef.current) setPopup(false); // minimize; the call keeps going
+      else closePanel();
     }
     window.addEventListener("baselead:assistant", onOpen);
     window.addEventListener("keydown", onKey);
@@ -101,15 +120,24 @@ function AssistantPanelInner() {
   return (
     <>
       {/* Floating "Talk to Eva" button — same orb as the Studio Base website */}
+      {/* Eva's floating window (computers) */}
+      <div
+        role="dialog"
+        aria-label="Eva, AI receptionist"
+        aria-hidden={!popup}
+        className={`fixed bottom-28 right-6 z-[60] hidden h-[min(600px,calc(100dvh-8rem))] w-[390px] origin-bottom-right overflow-hidden rounded-[24px] border border-white/10 bg-[#0B0B0F]/95 shadow-[0_30px_100px_-20px_rgba(59,130,246,0.55)] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:block ${
+          popup && !open ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-6 scale-[.96] opacity-0"
+        }`}
+      >
+        {popup && !open && <EvaPanel onClose={() => setPopup(false)} onLink={() => setPopup(false)} />}
+      </div>
+
       {!open && (
         <div className={`${onCalls ? "max-lg:hidden " : ""}bl-assistant-fab fixed bottom-20 right-4 z-[60] flex items-center gap-3 lg:bottom-6 lg:right-6`}>
           <button
             type="button"
-            onClick={() => {
-              setVoice(true);
-              setOpen(true);
-            }}
-            className="hidden items-center gap-2 rounded-full border border-white/10 bg-[#0B0B0F]/90 px-4 py-2.5 text-xs font-medium text-white shadow-[0_10px_30px_-10px_rgba(59,130,246,0.6)] backdrop-blur-md transition hover:border-blue-400/50 sm:flex"
+            onClick={openEva}
+            className={`hidden items-center gap-2 rounded-full border border-white/10 bg-[#0B0B0F]/90 px-4 py-2.5 text-xs font-medium text-white shadow-[0_10px_30px_-10px_rgba(59,130,246,0.6)] backdrop-blur-md transition hover:border-blue-400/50 ${popup ? "" : "sm:flex"}`}
           >
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-70" />
@@ -119,13 +147,15 @@ function AssistantPanelInner() {
           </button>
           <button
             type="button"
-            onClick={() => {
-              setVoice(true);
-              setOpen(true);
-            }}
-            aria-label="Talk to Eva, AI receptionist"
+            onClick={openEva}
+            aria-label={popup ? "Minimize Eva" : "Talk to Eva, AI receptionist"}
+            aria-expanded={popup}
             className="group relative flex h-16 w-16 items-center justify-center rounded-full border border-white/15 bg-black shadow-[0_10px_40px_-8px_rgba(59,130,246,0.85)] transition-transform hover:scale-105"
           >
+            {popup ? (
+              <X size={22} className="text-white" />
+            ) : (
+            <>
             <span className="absolute inset-1.5 overflow-hidden rounded-full">
               <span
                 className={`absolute -inset-2 animate-spin rounded-full bg-[conic-gradient(from_0deg,#3b82f6,#22d3ee,#8b5cf6,#60a5fa,#3b82f6)] blur-md ${
@@ -135,6 +165,8 @@ function AssistantPanelInner() {
               <span className="absolute inset-3 rounded-full bg-white/80 blur-[6px]" />
             </span>
             {eva.inCall && <span className="absolute -right-0.5 -top-0.5 h-4 w-4 rounded-full border-2 border-black bg-green-400" />}
+            </>
+            )}
           </button>
         </div>
       )}
