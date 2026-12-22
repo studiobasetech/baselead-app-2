@@ -15,7 +15,6 @@ import {
   X,
   Target,
   Mail,
-  Clock3,
   CheckCircle2,
   Menu,
   MoreHorizontal,
@@ -36,7 +35,6 @@ import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 const GOLD = "#F5C518";
 const BRAND = "#3B82F6";
-const GREEN = "#84CC16";
 const BORDER = "#262626";
 const MUTED = "#8C8C8C";
 
@@ -190,6 +188,33 @@ async function fetchNotifications(userId: string): Promise<Notification[]> {
     .slice(0, 12);
 }
 
+/* Apple-style notification look: an "app icon" per kind of notification. */
+const NOTIF_KIND: Record<Notification["type"], { label: string; from: string; to: string }> = {
+  lead: { label: "New lead", from: "#5AA2FF", to: "#1D4ED8" },
+  outreach: { label: "Outreach", from: "#34D8C4", to: "#0F766E" },
+  meeting: { label: "Meeting", from: "#C4A8FF", to: "#6D28D9" },
+  system: { label: "BaseLead", from: "#A3E635", to: "#4D7C0F" },
+};
+
+/** Groups notifications as Today / Yesterday / Earlier, newest first. */
+function groupByDay(items: Notification[]) {
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const today = startOfToday.getTime();
+  const yesterday = today - 86400000;
+  const groups: { key: string; label: string; items: Notification[] }[] = [
+    { key: "today", label: "Today", items: [] },
+    { key: "yesterday", label: "Yesterday", items: [] },
+    { key: "earlier", label: "Earlier", items: [] },
+  ];
+  for (const item of items) {
+    const time = new Date(item.createdAt).getTime();
+    const group = time >= today ? groups[0] : time >= yesterday ? groups[1] : groups[2];
+    group.items.push(item);
+  }
+  return groups.filter((group) => group.items.length > 0);
+}
+
 function timeAgo(value: string, language: string) {
   const diff = new Date(value).getTime() - Date.now();
   const minutes = Math.round(diff / 60000);
@@ -212,6 +237,7 @@ export default function DashboardSidebar() {
   const [workspace, setWorkspace] = useState<WorkspaceData>(EMPTY_WORKSPACE);
   const [loadingWorkspace, setLoadingWorkspace] = useState(true);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifFilter, setNotifFilter] = useState<"all" | "unread">("all");
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [readIds, setReadIds] = useState<string[]>([]);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -398,24 +424,28 @@ export default function DashboardSidebar() {
   }
 
   function getNotificationIcon(type: Notification["type"]) {
-    const map = {
-      lead: { bg: "bg-[#3B82F6]/10", icon: <Target size={17} style={{ color: BRAND }} /> },
-      outreach: { bg: "bg-[#3B82F6]/10", icon: <Mail size={17} className="text-[#3B82F6]" /> },
-      meeting: { bg: "bg-[#A78BFA]/10", icon: <CalendarIcon size={17} className="text-[#A78BFA]" /> },
-      system: { bg: "bg-[#84CC16]/10", icon: <CheckCircle2 size={17} className="text-[#84CC16]" /> },
+    const kind = NOTIF_KIND[type];
+    const glyph = {
+      lead: <Target size={16} strokeWidth={2.2} />,
+      outreach: <Mail size={16} strokeWidth={2.2} />,
+      meeting: <CalendarIcon size={16} strokeWidth={2.2} />,
+      system: <CheckCircle2 size={16} strokeWidth={2.2} />,
     }[type];
 
     return (
-      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${map.bg}`}>
-        {map.icon}
+      <div
+        className="bl-notif-icon bl-keep-white flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-white"
+        style={{ backgroundImage: `linear-gradient(160deg, ${kind.from}, ${kind.to})` }}
+      >
+        {glyph}
       </div>
     );
   }
 
   const badge = notificationCount > 0 && (
     <span
-      className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold"
-      style={{ backgroundColor: BRAND, color: "#FFFFFF" }}
+      className="bl-notif-badge absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-semibold tabular-nums"
+      style={{ backgroundColor: "#FF3B30", color: "#FFFFFF" }}
     >
       {notificationCount > 9 ? "9+" : notificationCount}
     </span>
@@ -515,111 +545,129 @@ export default function DashboardSidebar() {
             })}
           </nav>
         ) : (
-          <div className="flex min-h-0 flex-1 flex-col">
-            <div className="border-b px-5 py-4" style={{ borderColor: BORDER }}>
-              <div className="flex items-center justify-between">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="relative">
-                    <Bell size={20} strokeWidth={1.8} style={{ color: BRAND }} />
-                    {badge}
-                  </div>
-
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold text-white">
-                      {t("Notifications")}
-                    </div>
-                    <div className="mt-0.5 text-xs" style={{ color: MUTED }}>
-                      {notificationCount} {t("unread")}
-                    </div>
-                  </div>
-                </div>
-
+          <div className="bl-notif-panel flex min-h-0 flex-1 flex-col">
+            {/* Header */}
+            <div className="px-5 pb-3 pt-1">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-white">
+                  {t("Notifications")}
+                </h2>
                 <button
                   type="button"
                   onClick={() => setNotificationsOpen(false)}
-                  className="ml-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition hover:bg-white/[0.05]"
-                  style={{ color: MUTED }}
+                  className="bl-notif-close flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
                   aria-label={t("Close notifications")}
                 >
-                  <X size={17} strokeWidth={1.8} />
+                  <X size={14} strokeWidth={2.4} />
                 </button>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <div className="bl-notif-seg relative flex rounded-[9px] p-[2px]" role="tablist">
+                  {(["all", "unread"] as const).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      role="tab"
+                      aria-selected={notifFilter === option}
+                      data-active={notifFilter === option}
+                      onClick={() => setNotifFilter(option)}
+                      className="bl-notif-seg-item relative rounded-[7px] px-3 py-1 text-[12px] font-medium"
+                    >
+                      {option === "all" ? t("All") : t("Unread")}
+                      {option === "unread" && notificationCount > 0 && (
+                        <span className="ml-1 tabular-nums opacity-60">{notificationCount}</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+
+                {notificationCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => markAsRead(notifications.map((item) => item.id))}
+                    className="bl-notif-link text-[12px] font-medium"
+                  >
+                    {t("Mark all read")}
+                  </button>
+                )}
               </div>
             </div>
 
-            {notificationCount > 0 && (
-              <div
-                className="flex items-center justify-end border-b px-5 py-2.5"
-                style={{ borderColor: BORDER }}
-              >
-                <button
-                  type="button"
-                  onClick={() => markAsRead(notifications.map((item) => item.id))}
-                  className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium transition hover:bg-white/[0.04]"
-                  style={{ color: GREEN }}
-                >
-                  <CheckCircle2 size={13} strokeWidth={2} />
-                  {t("Mark all as read")}
-                </button>
-              </div>
-            )}
-
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              {notifications.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center px-6 py-10 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/[0.04]">
-                    <Bell size={21} style={{ color: "#555555" }} />
-                  </div>
-                  <p className="mt-4 text-sm font-medium text-gray-400">
-                    {t("No notifications")}
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-gray-600">
-                    {t("New leads, replies and follow-ups will appear here.")}
-                  </p>
-                </div>
-              ) : (
-                notifications.map((item) => {
-                  const read = readIds.includes(item.id);
-
+            {/* List */}
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+              {(() => {
+                const visible = notifFilter === "unread" ? unread : notifications;
+                if (visible.length === 0) {
                   return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => openNotification(item)}
-                      className={`flex w-full gap-3 border-b px-4 py-4 text-left transition-colors hover:bg-white/[0.03] ${
-                        read ? "opacity-50" : ""
-                      }`}
-                      style={{ borderColor: BORDER }}
-                    >
-                      {getNotificationIcon(item.type)}
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-xs font-semibold leading-4 text-gray-200">
-                            {t(item.title)}
-                          </p>
-                          {!read && (
-                            <span
-                              className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full"
-                              style={{ backgroundColor: BRAND }}
-                            />
-                          )}
-                        </div>
-
-                        {item.message && (
-                          <p className="mt-1 truncate text-xs leading-4 text-gray-500">
-                            {item.message}
-                          </p>
-                        )}
-
-                        <div className="mt-2 flex items-center gap-1 text-[11px] text-gray-600">
-                          <Clock3 size={11} />
-                          {timeAgo(item.createdAt, language)}
-                        </div>
+                    <div className="flex h-full flex-col items-center justify-center px-6 py-12 text-center">
+                      <div className="bl-notif-empty flex h-14 w-14 items-center justify-center rounded-full">
+                        <CheckCircle2 size={24} strokeWidth={1.8} />
                       </div>
-                    </button>
+                      <p className="mt-4 text-[15px] font-semibold tracking-[-0.01em] text-white">
+                        {notifications.length === 0 ? t("No notifications") : t("You're all caught up")}
+                      </p>
+                      <p className="mt-1 max-w-[220px] text-[12px] leading-5" style={{ color: MUTED }}>
+                        {t("New leads, replies and follow-ups will appear here.")}
+                      </p>
+                    </div>
                   );
-                })
-              )}
+                }
+
+                let order = 0;
+                return groupByDay(visible).map((group) => (
+                  <section key={group.key} className="mb-3">
+                    <h3 className="px-2 pb-1.5 pt-2 text-[13px] font-semibold tracking-[-0.01em] text-white">
+                      {t(group.label)}
+                    </h3>
+                    <div className="space-y-2">
+                      {group.items.map((item) => {
+                        const read = readIds.includes(item.id);
+                        const delay = Math.min(order++, 8) * 35;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => openNotification(item)}
+                            data-read={read}
+                            className="bl-notif-card bl-notif-in group relative flex w-full gap-3 p-3 text-left"
+                            style={{ animationDelay: `${delay}ms` }}
+                          >
+                            {getNotificationIcon(item.type)}
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-baseline justify-between gap-2">
+                                <span className="bl-notif-kind truncate text-[10.5px] font-semibold uppercase tracking-[0.06em]">
+                                  {t(NOTIF_KIND[item.type].label)}
+                                </span>
+                                <span className="bl-notif-time shrink-0 text-[11px] tabular-nums">
+                                  {timeAgo(item.createdAt, language)}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 text-[13px] font-semibold leading-[18px] tracking-[-0.01em] text-white">
+                                {t(item.title)}
+                              </p>
+                              {item.message && (
+                                <p className="bl-notif-msg mt-0.5 line-clamp-2 text-[12px] leading-[17px]">
+                                  {item.message}
+                                </p>
+                              )}
+                            </div>
+
+                            {!read && (
+                              <span
+                                aria-label={t("Unread")}
+                                className="absolute right-3 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full"
+                                style={{ backgroundColor: "#0A84FF", boxShadow: "0 0 0 3px rgba(10,132,255,0.18)" }}
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ));
+              })()}
             </div>
           </div>
         )}

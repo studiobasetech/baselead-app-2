@@ -2550,5 +2550,12 @@
 "App password": "Contraseña de aplicación",
 "Not your provider? Change it": "¿No es tu proveedor? Cámbialo",
 "Couldn't connect": "No se pudo conectar",
-"Return to BaseLead": "Volver a BaseLead"
+"Return to BaseLead": "Volver a BaseLead",
+"Yesterday": "Ayer",
+"Earlier": "Anteriores",
+"Unread": "No leídas",
+"Mark all read": "Marcar todo como leído",
+"You're all caught up": "Estás al día",
+"New lead": "Nuevo lead",
+"BaseLead": "BaseLead"
 }
