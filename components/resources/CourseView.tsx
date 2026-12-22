@@ -189,7 +189,7 @@ export default function CourseOverview({
   return (
     <div className="space-y-10">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A0A0E]">
+      <section className="bl-stay-dark relative overflow-hidden rounded-3xl border border-white/10 bg-[#0A0A0E]">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_90%_at_0%_0%,rgba(59,130,246,0.25),transparent_60%),radial-gradient(60%_80%_at_100%_100%,rgba(167,139,250,0.22),transparent_60%)]" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#60A5FA]/70 to-transparent" />
         <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-center">
@@ -289,7 +289,7 @@ export default function CourseOverview({
                     key={lesson.id}
                     type="button"
                     onClick={() => onOpen(lesson)}
-                    className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0D0D10] text-left transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)]"
+                    className="bl-stay-dark group overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0D0D10] text-left transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)]"
                     style={{ "--glow": theme.glow } as CSSProperties}
                   >
                     <div className="relative">

@@ -2507,3 +2507,23 @@ html.baselead-light .bl-phone-notice a { color: #92400e !important; }
 @media (prefers-reduced-motion: reduce) {
   .bl-sheet { animation: none; }
 }
+
+/* =========================================================
+   STAY DARK — premium dark cards (course hero, lesson covers)
+   keep their dark look in light mode too.
+========================================================= */
+html.baselead-light .bl-stay-dark { color-scheme: dark; }
+html.baselead-light .bl-stay-dark .text-white { color: #ffffff !important; }
+html.baselead-light .bl-stay-dark [class*="text-white/"] { color: rgba(255, 255, 255, 0.75) !important; }
+html.baselead-light .bl-stay-dark .text-gray-100,
+html.baselead-light .bl-stay-dark .text-gray-200 { color: #e5e7eb !important; }
+html.baselead-light .bl-stay-dark .text-gray-300 { color: #d1d5db !important; }
+html.baselead-light .bl-stay-dark .text-gray-400 { color: #9ca3af !important; }
+html.baselead-light .bl-stay-dark .text-gray-500,
+html.baselead-light .bl-stay-dark .text-gray-600 { color: #8b8f98 !important; }
+html.baselead-light .bl-stay-dark [class*="border-white/"] { border-color: rgba(255, 255, 255, 0.1) !important; }
+html.baselead-light .bl-stay-dark [class*="bg-white/"] { background-color: rgba(255, 255, 255, 0.05) !important; }
+html.baselead-light .bl-stay-dark [class*="bg-black/"] { background-color: rgba(0, 0, 0, 0.35) !important; }
+html.baselead-light .bl-stay-dark .bg-white { background-color: #ffffff !important; }
+html.baselead-light .bl-stay-dark .bg-white.text-black,
+html.baselead-light .bl-stay-dark .text-black { color: #000000 !important; }

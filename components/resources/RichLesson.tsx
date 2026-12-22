@@ -236,7 +236,7 @@ export function LessonHero({
   const theme = themeFor(mod?.number);
   const minutes = readMinutes(body);
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0B0B0F]">
+    <div className="bl-stay-dark overflow-hidden rounded-2xl border border-white/10 bg-[#0B0B0F]">
       {mod && <LessonCover moduleNumber={mod.number} large className="h-40 w-full sm:h-48" />}
       <div className="relative p-6">
         {!mod && (
@@ -316,7 +316,7 @@ export default function RichLesson({ body }: { body: string }) {
               </div>
             )}
             {sample ? (
-              <div className="rounded-xl border border-white/10 bg-[#0E0E12] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+              <div className="bl-stay-dark rounded-xl border border-white/10 bg-[#0E0E12] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                 <Blocks blocks={section.blocks} accent={accent} sample />
               </div>
             ) : (
