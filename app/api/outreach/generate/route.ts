@@ -53,18 +53,21 @@ export async function POST(request: Request) {
   try {
     // Real facts about this business = the "why now" for the email.
     const raw = (lead.raw_data ?? {}) as Record<string, unknown>;
+    // Only leads found by a map search were checked for a website; for leads from a booking,
+    // Eva or a CSV, "no website on file" doesn't mean they don't have one.
+    const searched = !["booking_page", "eva", "csv", "manual"].includes(String(raw.provider ?? ""));
     const signals = [
-      !lead.website && "they have no website",
+      searched && !lead.website && "they have no website",
       raw.website_reachable === false && "their website did not load when we checked",
       raw.website_ssl === false && raw.website_reachable !== false && "their website is not secure (no HTTPS)",
       raw.has_booking === false && "visitors can't book online on their website",
       raw.has_chat === false && "there is no chat or assistant on their website to answer visitors",
-      ![lead.instagram_url, lead.facebook_url, lead.linkedin_url].some(Boolean) && "we found no social media profiles",
+      searched && ![lead.instagram_url, lead.facebook_url, lead.linkedin_url].some(Boolean) && "we found no social media profiles",
       typeof lead.rating === "number" && lead.rating < 4 && `their rating is ${lead.rating} stars`,
     ].filter(Boolean) as string[];
     const recommended = (lead.ai_recommendations as { recommended_service?: string } | null)?.recommended_service;
     const greeting = lead.contact_name
-      ? `Address ${lead.contact_name}${lead.contact_title ? ` (${lead.contact_title})` : ""} by name (use "Dr." if it is part of the name).`
+      ? `Address ${lead.contact_name}${lead.contact_title ? ` (${lead.contact_title})` : ""} by name, exactly as written (add "Dr." only if the name or title already says Dr. or Doctor).`
       : "Use a friendly greeting without a name.";
 
     const result = await askAiJson<{ subject: string; message: string }>(

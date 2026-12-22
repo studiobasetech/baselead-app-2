@@ -2263,11 +2263,13 @@ html:not(.baselead-light) .baselead-main [class*="rounded-xl"][class*="border"][
 }
 
 /* Page enter motion (each page fades and rises in) */
-.bl-page-enter { animation: blPageEnter 260ms cubic-bezier(.2,.8,.2,1) both; }
+/* "backwards" (not "both"): after the fade the page keeps no transform, so pop-ups (position: fixed)
+   stay pinned to the screen and above the floating buttons. */
+.bl-page-enter { animation: blPageEnter 260ms cubic-bezier(.2,.8,.2,1) backwards; }
 @keyframes blPageEnter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* Cards appear one after another */
 .bl-page-enter .grid > .bl-card,
-.bl-page-enter .grid > article { animation: blRise 380ms cubic-bezier(.2,.8,.2,1) both; }
+.bl-page-enter .grid > article { animation: blRise 380ms cubic-bezier(.2,.8,.2,1) backwards; }
 .bl-page-enter .grid > :nth-child(2) { animation-delay: 40ms; }
 .bl-page-enter .grid > :nth-child(3) { animation-delay: 80ms; }
 .bl-page-enter .grid > :nth-child(4) { animation-delay: 120ms; }

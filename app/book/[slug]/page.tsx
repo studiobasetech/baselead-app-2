@@ -118,7 +118,7 @@ export default function BookingPage({
       <div className="pointer-events-none absolute -bottom-40 -right-40 h-[480px] w-[480px] rounded-full bg-[#3B82F6]/[0.06] blur-[140px]" />
 
       <div className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-[28px] border border-white/10 bg-[#0B0B0D]/90 shadow-[0_40px_120px_rgba(0,0,0,0.6)] backdrop-blur-xl">
-        <div className="grid md:grid-cols-[300px_1fr]">
+        <div className="grid md:grid-cols-[300px_minmax(0,1fr)]">
           {/* Host info */}
           <aside className="border-b border-white/10 p-6 md:border-b-0 md:border-r sm:p-8">
             {info?.logo ? (
@@ -156,7 +156,7 @@ export default function BookingPage({
           </aside>
 
           {/* Picker / form / confirmation */}
-          <section className="min-h-[460px] p-6 sm:p-8">
+          <section className="min-h-[460px] min-w-0 p-6 sm:p-8">
             {error && !info && (
               <div className="flex h-full items-center justify-center text-center text-gray-400">
                 {error}

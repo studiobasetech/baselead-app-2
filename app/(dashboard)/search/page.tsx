@@ -1813,10 +1813,10 @@ function SearchResultsView({
 
       <div className="px-5 pb-20 lg:px-9">
         {results.length > 0 && (
-          <div className="sticky top-14 z-20 mb-4 flex flex-col gap-3 rounded-2xl border border-[#3B82F6]/25 bg-[#060A12]/95 p-4 backdrop-blur lg:top-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="sticky top-14 z-20 mb-4 flex flex-col gap-3 rounded-2xl border border-[#3B82F6]/25 bg-[#060A12]/95 p-4 backdrop-blur lg:top-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="flex items-center gap-3 text-sm">
               {unsaved.length > 0 && (
-                <label className="flex cursor-pointer items-center gap-2 text-gray-300">
+                <label className="flex cursor-pointer items-center gap-2 whitespace-nowrap text-gray-300">
                   <input
                     type="checkbox"
                     className="h-4 w-4 accent-[#3B82F6]"
@@ -1849,7 +1849,7 @@ function SearchResultsView({
                     await onSave(checkedUnsaved);
                     setChecked(new Set());
                   }}
-                  className="rounded-xl border border-[#3B82F6]/40 px-4 py-2.5 text-sm font-semibold text-[#3B82F6] hover:bg-[#3B82F6]/10 disabled:opacity-40"
+                  className="whitespace-nowrap rounded-xl border border-[#3B82F6]/40 px-4 py-2.5 text-sm font-semibold text-[#3B82F6] hover:bg-[#3B82F6]/10 disabled:opacity-40"
                 >
                   Save selected ({checkedUnsaved.length})
                 </button>
@@ -1860,7 +1860,7 @@ function SearchResultsView({
                     await onSave(unsaved);
                     setChecked(new Set());
                   }}
-                  className="rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-50"
+                  className="whitespace-nowrap rounded-xl bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-600 disabled:opacity-50"
                 >
                   {saving ? "Saving..." : `Save all (${unsaved.length})`}
                 </button>
