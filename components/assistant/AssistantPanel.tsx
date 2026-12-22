@@ -137,7 +137,7 @@ function AssistantPanelInner() {
           <button
             type="button"
             onClick={openEva}
-            className={`hidden items-center gap-2 rounded-full border border-white/10 bg-[#0B0B0F]/90 bl-stay-dark px-4 py-2.5 text-xs font-medium text-white shadow-[0_10px_30px_-10px_rgba(59,130,246,0.6)] backdrop-blur-md transition hover:border-blue-400/50 ${popup ? "" : "sm:flex"}`}
+            className={`hidden items-center gap-2 rounded-full border border-white/10 bg-[#0B0B0F]/90 bl-stay-dark bl-keep-white px-4 py-2.5 text-xs font-medium text-white shadow-[0_10px_30px_-10px_rgba(59,130,246,0.6)] backdrop-blur-md transition hover:border-blue-400/50 ${popup ? "" : "sm:flex"}`}
           >
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-70" />

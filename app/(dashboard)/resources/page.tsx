@@ -571,6 +571,8 @@ export default function ResourcesPage() {
             )}
           </div>
           {isManager && (currentFolder.is_course || /train|capacit|curso|course/i.test(currentFolder.name)) &&
+            !/manual/i.test(currentFolder.name) &&
+            !resources.some((item) => item.folder_id === currentFolder.id && (item.tags ?? []).includes("manual")) &&
             !SALES_COURSE.every((lesson) => resources.some((item) => item.folder_id === currentFolder.id && item.title === lesson.title)) && (
               <button
                 type="button"

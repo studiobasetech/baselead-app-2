@@ -7,13 +7,13 @@ import type { CourseLesson } from "@/components/resources/sales-course";
 
 export const MANUAL_FOLDER_NAME = "Instructive Manual for BaseLead AI";
 /** Bump this when lessons change: every workspace refreshes its copy automatically. */
-export const MANUAL_VERSION = "manual-v1";
+export const MANUAL_VERSION = "manual-v2";
 
 export const APP_MANUAL: CourseLesson[] = [
   /* ---------------- MODULE 1 · GETTING STARTED ---------------- */
   {
     title: "Welcome to BaseLead AI",
-    description: "Module 1 · Getting started — what BaseLead does and how to use this manual.",
+    description: "Module 1 · Getting started — What BaseLead does and how to use this manual.",
     tags: ["manual", "getting started"],
     body: `WHAT BASELEAD DOES
 BaseLead AI is your complete sales app for finding and winning business clients. In one place you can:
@@ -49,7 +49,7 @@ Open the left menu and look at each section once: Today, Dashboard, Leads, Pipel
   },
   {
     title: "Your account, free trial and plans",
-    description: "Module 1 · Getting started — signing up, the 7-day trial and choosing a plan.",
+    description: "Module 1 · Getting started — Signing up, the 7-day trial and choosing a plan.",
     tags: ["manual", "getting started", "billing"],
     body: `CREATING YOUR ACCOUNT
 1. Open BaseLead and tap "Start free trial".
@@ -81,7 +81,7 @@ Open Settings → Billing & Plan and check your current plan, your trial days le
   },
   {
     title: "Set up your company profile",
-    description: "Module 1 · Getting started — the information BaseLead uses to find and score leads for you.",
+    description: "Module 1 · Getting started — The information BaseLead uses to find and score leads for you.",
     tags: ["manual", "getting started", "settings"],
     body: `WHY THIS MATTERS
 BaseLead's AI uses your company profile to decide which businesses are a good fit for you, what to offer each one, how much a deal is worth and how to write your emails. The more specific your profile, the better your leads and emails.
@@ -108,7 +108,7 @@ Fill in Settings → Company and Settings → AI & Services completely, includin
   },
   {
     title: "Getting around the app",
-    description: "Module 1 · Getting started — menu, search, shortcuts, notifications, language and dark mode.",
+    description: "Module 1 · Getting started — Menu, search, shortcuts, notifications, language and dark mode.",
     tags: ["manual", "getting started", "navigation"],
     body: `THE MENU
 • On a computer: the menu is on the left. "+ New Search" at the top starts a lead search. Below it is the Search bar.
@@ -147,7 +147,7 @@ Press ⌘K (or tap Search), type "pipeline" and open it. Then switch the app to 
   },
   {
     title: "Your launch checklist",
-    description: "Module 1 · Getting started — the 5 steps that get you selling on day one.",
+    description: "Module 1 · Getting started — The 5 steps that get you selling on day one.",
     tags: ["manual", "getting started", "checklist"],
     body: `THE GETTING STARTED CARD
 On Today you'll see "Set up BaseLead" with 5 steps and a progress circle. Each step has a Start button that takes you to the right place. Completed steps are crossed out automatically.
@@ -172,7 +172,7 @@ Open Today and complete at least the first two steps of the checklist.`,
   /* ---------------- MODULE 2 · CONNECT YOUR TOOLS ---------------- */
   {
     title: "Connect your email",
-    description: "Module 2 · Connect your tools — send from your own inbox and detect replies.",
+    description: "Module 2 · Connect your tools — Send from your own inbox and detect replies.",
     tags: ["manual", "integrations", "email"],
     body: `WHY CONNECT YOUR EMAIL
 BaseLead sends every email from your own address, so leads see a real person and their replies come straight to your inbox. BaseLead also watches for replies, stops follow-ups automatically and tells you who answered.
@@ -231,7 +231,7 @@ Connect Google Calendar. If you have an existing list of clients or prospects, i
   },
   {
     title: "Your booking link",
-    description: "Module 2 · Connect your tools — let leads book meetings with you in one click.",
+    description: "Module 2 · Connect your tools — Let leads book meetings with you in one click.",
     tags: ["manual", "booking", "calendar"],
     body: `WHAT IT IS
 Your booking link is a personal page (baselead…/book/your-name) where anyone can pick a free time in your calendar. No back-and-forth emails.
@@ -264,7 +264,7 @@ Create your booking link, open it with the open button, and look at it like a cl
   /* ---------------- MODULE 3 · FIND CLIENTS ---------------- */
   {
     title: "Lead Discovery: your first search",
-    description: "Module 3 · Find clients — how to search for businesses that need what you sell.",
+    description: "Module 3 · Find clients — How to search for businesses that need what you sell.",
     tags: ["manual", "search", "leads"],
     body: `START A SEARCH
 Click "+ New Search" at the top of the menu (or press N).
@@ -293,7 +293,7 @@ Run a search for your ideal client in your main city with 20 leads.`,
   },
   {
     title: "Reading results and saving leads",
-    description: "Module 3 · Find clients — understanding scores, values and contacts, and saving the best.",
+    description: "Module 3 · Find clients — Understanding scores, values and contacts, and saving the best.",
     tags: ["manual", "search", "leads"],
     body: `WHAT EACH RESULT SHOWS
 • Business name, type, city and address
@@ -326,7 +326,7 @@ From your search, save your 10 best leads.`,
   },
   {
     title: "The Leads page",
-    description: "Module 3 · Find clients — your full list of saved businesses and everything about each one.",
+    description: "Module 3 · Find clients — Your full list of saved businesses and everything about each one.",
     tags: ["manual", "leads"],
     body: `THE TOP OF THE PAGE (Opportunity Radar)
 • Leads found, High-intent leads (score 80+), Pipeline value (total estimated value) and Conversion rate (leads that became clients).
@@ -356,7 +356,7 @@ Open your highest-scored lead, read why it scored high, and click "Generate Outr
   /* ---------------- MODULE 4 · MANAGE YOUR DEALS ---------------- */
   {
     title: "The Pipeline",
-    description: "Module 4 · Manage your deals — follow every deal from first contact to won.",
+    description: "Module 4 · Manage your deals — Follow every deal from first contact to won.",
     tags: ["manual", "pipeline"],
     body: `THE STAGES
 New Lead → Contacted → Responded → Meeting → Qualified → Proposal → Negotiation → Won
@@ -394,7 +394,7 @@ Open Pipeline, drag one deal to the next stage and add a note to it.`,
   },
   {
     title: "Today: your daily command center",
-    description: "Module 4 · Manage your deals — everything that needs you today, on one screen.",
+    description: "Module 4 · Manage your deals — Everything that needs you today, on one screen.",
     tags: ["manual", "today", "tasks"],
     body: `THE TOP
 • A greeting with today's numbers: tasks due, replies this week, meetings today and hot leads waiting.
@@ -421,7 +421,7 @@ Add a task for tomorrow, move it to In progress, then mark it done.`,
   },
   {
     title: "Dashboard and Reports",
-    description: "Module 4 · Manage your deals — see how your sales are going and where to improve.",
+    description: "Module 4 · Manage your deals — See how your sales are going and where to improve.",
     tags: ["manual", "dashboard", "reports"],
     body: `THE DASHBOARD
 A quick overview of your business:
@@ -453,7 +453,7 @@ Open Reports → Outreach Report and find your reply rate for the last 7 days.`,
   /* ---------------- MODULE 5 · REACH OUT ---------------- */
   {
     title: "Sending emails with Outreach",
-    description: "Module 5 · Reach out — write with AI, add your booking link and send from your own email.",
+    description: "Module 5 · Reach out — Write with AI, add your booking link and send from your own email.",
     tags: ["manual", "outreach", "email"],
     body: `WRITE A NEW EMAIL
 1. Outreach → New Outreach (or "Generate Outreach" from any lead).
@@ -483,7 +483,7 @@ Send your first personal email to one of your saved leads, with your booking lin
   },
   {
     title: "Automatic follow-ups with Sequences",
-    description: "Module 5 · Reach out — follow-up emails that send themselves and stop when they reply.",
+    description: "Module 5 · Reach out — Follow-up emails that send themselves and stop when they reply.",
     tags: ["manual", "sequences", "automation"],
     body: `WHAT A SEQUENCE IS
 A series of emails sent automatically over days or weeks (for example: day 0, day 3, day 7, day 14). The moment a lead replies, their sequence stops, so you never send a follow-up to someone who already answered.
@@ -510,7 +510,7 @@ Create a sequence from a ready-made template, preview it, and add 5 leads.`,
   },
   {
     title: "Replies and notifications",
-    description: "Module 5 · Reach out — never miss a reply, booking or call.",
+    description: "Module 5 · Reach out — Never miss a reply, booking or call.",
     tags: ["manual", "notifications"],
     body: `HOW REPLIES ARE DETECTED
 • BaseLead checks your connected inbox for replies to the emails it sent.
@@ -535,7 +535,7 @@ Open Settings → Notifications, choose what you want to receive, save, and send
   /* ---------------- MODULE 6 · CALLS ---------------- */
   {
     title: "Set up your business phone",
-    description: "Module 6 · Calls — get a business number and give lines to your team.",
+    description: "Module 6 · Calls — Get a business number and give lines to your team.",
     tags: ["manual", "calls", "phone"],
     body: `WHAT YOU GET
 • Your own business phone number inside BaseLead, to call leads in the USA and Canada from your computer or phone.
@@ -558,7 +558,7 @@ Open Calls → Phone setup and look at your lines, minutes and options. If calli
   },
   {
     title: "Making and receiving calls",
-    description: "Module 6 · Calls — call leads, log outcomes and get AI call summaries.",
+    description: "Module 6 · Calls — Call leads, log outcomes and get AI call summaries.",
     tags: ["manual", "calls"],
     body: `MAKE A CALL
 • From a lead or deal: click the call button.
@@ -589,7 +589,7 @@ Call your own cell phone from the dial pad to hear how it works, then check the 
   /* ---------------- MODULE 7 · MEETINGS & PROPOSALS ---------------- */
   {
     title: "Calendar and meeting prep",
-    description: "Module 7 · Meetings & proposals — your schedule and AI briefings before each meeting.",
+    description: "Module 7 · Meetings & proposals — Your schedule and AI briefings before each meeting.",
     tags: ["manual", "calendar", "meetings"],
     body: `THE CALENDAR
 • See your meetings by day and week. With Google Calendar connected, your events sync both ways.
@@ -611,7 +611,7 @@ Create a test event for tomorrow linked to one of your leads and open "Prepare M
   },
   {
     title: "Proposals and e-signature",
-    description: "Module 7 · Meetings & proposals — create a proposal and get it signed online.",
+    description: "Module 7 · Meetings & proposals — Create a proposal and get it signed online.",
     tags: ["manual", "proposals"],
     body: `CREATE A PROPOSAL
 1. Go to Sales Toolkit → Proposals → New proposal.
@@ -643,7 +643,7 @@ Create a proposal for one of your leads with at least two line items and preview
   /* ---------------- MODULE 8 · YOUR TEAM ---------------- */
   {
     title: "Invite your team and set roles",
-    description: "Module 8 · Your team — add salespeople and managers to your workspace.",
+    description: "Module 8 · Your team — Add salespeople and managers to your workspace.",
     tags: ["manual", "team"],
     body: `INVITE SOMEONE
 1. Go to Settings → Team.
@@ -669,7 +669,7 @@ Invite one teammate (or yourself with another email) as a Member.`,
   },
   {
     title: "Team Performance and goals",
-    description: "Module 8 · Your team — leaderboard, monthly goals and each rep's numbers.",
+    description: "Module 8 · Your team — Leaderboard, monthly goals and each rep's numbers.",
     tags: ["manual", "team", "performance"],
     body: `THE TEAM PERFORMANCE PAGE (Pro and Scale)
 • Leaderboard: each rep's emails sent, replies, meetings, proposals and revenue won.
@@ -692,7 +692,7 @@ Open Team Performance and set a monthly goal for yourself.`,
   },
   {
     title: "Sales Toolkit for your team",
-    description: "Module 8 · Your team — the library of pitches, price lists, training and documents.",
+    description: "Module 8 · Your team — The library of pitches, price lists, training and documents.",
     tags: ["manual", "sales toolkit"],
     body: `WHAT IT IS
 The Sales Toolkit is your team's library: everything a salesperson needs to sell, in one place. Managers add content; everyone can find and use it.
@@ -726,7 +726,7 @@ Create a folder called "Price Lists" and upload your current price list or add i
   /* ---------------- MODULE 9 · AI ASSISTANTS & ACCOUNT ---------------- */
   {
     title: "Ask BaseLead AI and Eva",
-    description: "Module 9 · AI assistants & account — get answers about your leads by typing or talking.",
+    description: "Module 9 · AI assistants & account — Get answers about your leads by typing or talking.",
     tags: ["manual", "ai", "eva"],
     body: `ASK BASELEAD AI (chat)
 • Click the Eva orb or "Talk to Eva" (bottom-right) and choose Chat, or press A on a computer.
@@ -755,7 +755,7 @@ Ask BaseLead AI "Who should I contact today?" Then try the same question by voic
   },
   {
     title: "Settings, billing and security",
-    description: "Module 9 · AI assistants & account — everything in Settings, explained.",
+    description: "Module 9 · AI assistants & account — Everything in Settings, explained.",
     tags: ["manual", "settings"],
     body: `MY PROFILE
 • Your name, photo, email and phone. Your name appears on emails and your booking page.

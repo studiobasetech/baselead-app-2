@@ -93,11 +93,23 @@ function Rich({ text }: { text: string }) {
   return <>{text}</>;
 }
 
+// Product and brand names keep their capitals in section titles.
+const PROPER_NAMES: Record<string, string> = {
+  baselead: "BaseLead",
+  eva: "Eva",
+  gmail: "Gmail",
+  google: "Google",
+  outlook: "Outlook",
+  stripe: "Stripe",
+};
+
 function prettyTitle(title: string) {
   // Sentence case, but keep acronyms like "B2B", "ICP" or "L.A.E.R." and brackets as written
   const words = title.split(/(\s+)/).map((word, index) => {
-    if (/^\(/.test(word) || /^[A-Z0-9.&/]{2,6}$/.test(word.replace(/[(),:]/g, "")) && /[A-Z]/.test(word) && (word.includes(".") || /\d/.test(word) || /^(ICP|B2B|CRM|AI|FAQ|ROI|USA)$/.test(word.replace(/[(),:]/g, "")))) return word;
+    if (/^\(/.test(word) || /^[A-Z0-9.&/]{2,6}$/.test(word.replace(/[(),:]/g, "")) && /[A-Z]/.test(word) && (word.includes(".") || /\d/.test(word) || /^(ICP|B2B|CRM|AI|FAQ|ROI|USA|CSV|API|EN|ES)$/.test(word.replace(/[(),:]/g, "")))) return word;
     const lower = word.toLowerCase();
+    const proper = PROPER_NAMES[lower.replace(/[(),:]/g, "")];
+    if (proper) return word.replace(/[A-Za-z]+/, proper);
     return index === 0 ? lower.charAt(0).toUpperCase() + lower.slice(1) : lower;
   });
   return words.join("");
