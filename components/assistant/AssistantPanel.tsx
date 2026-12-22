@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Sparkles, X } from "lucide-react";
+import { ArrowUp, AudioLines, MessageSquare, Sparkles, X } from "lucide-react";
+import { EvaProvider, useEva } from "@/components/eva/EvaProvider";
+import EvaPanel from "@/components/eva/EvaPanel";
 
 type Message = { role: "user" | "assistant"; text: string; links?: { label: string; href: string }[] };
 
@@ -20,6 +22,16 @@ const SUGGESTIONS = [
  * window.dispatchEvent(new CustomEvent("baselead:assistant", { detail: "question" })).
  */
 export default function AssistantPanel() {
+  return (
+    <EvaProvider mode="app">
+      <AssistantPanelInner />
+    </EvaProvider>
+  );
+}
+
+function AssistantPanelInner() {
+  const eva = useEva();
+  const [voice, setVoice] = useState(false);
   // On phones the Calls page needs the whole screen for the dial pad.
   const onCalls = (usePathname() ?? "").startsWith("/calls");
   const [open, setOpen] = useState(false);
@@ -28,6 +40,11 @@ export default function AssistantPanel() {
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  function closePanel() {
+    setOpen(false);
+    if (eva.inCall) eva.endCall();
+  }
 
   async function ask(question: string) {
     const text = question.trim();
@@ -62,7 +79,7 @@ export default function AssistantPanel() {
       if (detail) void ask(detail);
     }
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") closePanel();
     }
     window.addEventListener("baselead:assistant", onOpen);
     window.addEventListener("keydown", onKey);
@@ -103,7 +120,7 @@ export default function AssistantPanel() {
       >
         <div
           className={`absolute inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity duration-200 ${open ? "opacity-100" : "opacity-0"}`}
-          onClick={() => setOpen(false)}
+          onClick={closePanel}
         />
         <aside
           className={`bl-assistant absolute bottom-0 right-0 top-0 flex w-full max-w-[420px] flex-col border-l border-white/10 text-white shadow-2xl transition-transform duration-300 ease-out ${
@@ -119,14 +136,41 @@ export default function AssistantPanel() {
               </span>
               <div>
                 <p className="text-sm font-semibold">Ask BaseLead</p>
-                <p className="text-[11px] text-gray-500">Answers from your own leads and emails</p>
+                <p className="text-[11px] text-gray-500">{voice ? "Talk with Eva, out loud" : "Answers from your own leads and emails"}</p>
               </div>
             </div>
-            <button type="button" onClick={() => setOpen(false)} className="rounded-lg p-1.5 text-gray-500 hover:text-white" aria-label="Close">
+            <div className="ml-auto mr-1 flex rounded-lg border border-white/10 p-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (eva.inCall) eva.endCall();
+                  setVoice(false);
+                }}
+                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-medium transition ${!voice ? "bg-white/10 text-white" : "text-gray-500 hover:text-white"}`}
+                aria-pressed={!voice}
+              >
+                <MessageSquare size={13} /> Chat
+              </button>
+              <button
+                type="button"
+                onClick={() => setVoice(true)}
+                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-medium transition ${voice ? "bg-[#3B82F6] text-white" : "text-gray-500 hover:text-white"}`}
+                aria-pressed={voice}
+              >
+                <AudioLines size={13} /> Voice
+              </button>
+            </div>
+            <button type="button" onClick={closePanel} className="rounded-lg p-1.5 text-gray-500 hover:text-white" aria-label="Close">
               <X size={18} />
             </button>
           </header>
 
+          {voice ? (
+            <div className="min-h-0 flex-1">
+              <EvaPanel embedded onLink={closePanel} />
+            </div>
+          ) : (
+          <>
           <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
             {messages.length === 0 && (
               <div>
@@ -162,7 +206,7 @@ export default function AssistantPanel() {
                         <Link
                           key={link.href + link.label}
                           href={link.href}
-                          onClick={() => setOpen(false)}
+                          onClick={closePanel}
                           className="rounded-full border border-[#3B82F6]/30 bg-[#3B82F6]/[0.06] px-2.5 py-1 text-[11px] font-medium text-[#3B82F6] transition hover:bg-[#3B82F6]/15"
                         >
                           {link.label} →
@@ -215,6 +259,8 @@ export default function AssistantPanel() {
               </button>
             </div>
           </form>
+          </>
+          )}
         </aside>
       </div>
     </>

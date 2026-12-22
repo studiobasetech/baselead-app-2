@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SiteEva from "@/components/eva/SiteEva";
 import { ArrowRight, Check, MessageSquareReply, PhoneCall, Sparkles, Target, X } from "lucide-react";
 import { LEGAL } from "@/components/legal/LegalPage";
 import LanguageToggle from "@/components/i18n/LanguageToggle";
@@ -275,6 +276,7 @@ export default function Landing() {
           </nav>
         </div>
       </footer>
+      <SiteEva />
     </main>
   );
 }
