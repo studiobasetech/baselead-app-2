@@ -89,7 +89,7 @@ export default function SignupPage() {
       if (data.session) {
         setSuccess("Account created successfully. Welcome to BaseLead!");
 
-        window.location.href = "/dashboard";
+        window.location.href = "/today";
         return;
       }
 

@@ -51,7 +51,7 @@ export default function ResetPasswordPage() {
     setSuccess("Your password was updated. Taking you to your dashboard...");
 
     window.setTimeout(() => {
-      window.location.href = "/dashboard";
+      window.location.href = "/today";
     }, 1200);
   }
 

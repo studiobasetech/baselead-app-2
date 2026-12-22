@@ -2,7 +2,6 @@
 import { clearActiveCompanyClient, companyFilterClient } from "@/lib/active-company";
 
 import {
-  LayoutDashboard,
   Search,
   Users,
   GitBranch,
@@ -44,7 +43,6 @@ const MUTED = "#8C8C8C";
 
 const NAV = [
   { icon: Sun, label: "Today", href: "/today", color: "#F5C518" },
-  { icon: LayoutDashboard, label: "Dashboard", href: "/dashboard", color: "#3B82F6" },
   { icon: Users, label: "Leads", href: "/leads", color: "#2DD4BF" },
   { icon: GitBranch, label: "Pipeline", href: "/pipeline", color: "#2DD4BF" },
   { icon: FileSignature, label: "Proposals", href: "/proposals", color: "#A78BFA" },
@@ -432,7 +430,7 @@ export default function DashboardSidebar() {
   const panel = (
     <>
       <div className="flex items-center justify-between px-6 pb-5 pt-7">
-        <Link href="/dashboard" className="block">
+        <Link href="/today" className="block">
           <img
             src="/logo-on-dark.png"
             alt="BaseLead"
@@ -719,7 +717,7 @@ export default function DashboardSidebar() {
           <Menu size={22} />
         </button>
 
-        <Link href="/dashboard">
+        <Link href="/today">
           <img src="/logo-on-dark.png" alt="BaseLead" className="bl-logo-dark h-6 w-auto" />
           <img src="/logo-on-light.png" alt="BaseLead" className="bl-logo-light h-6 w-auto" />
         </Link>

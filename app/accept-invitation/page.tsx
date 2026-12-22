@@ -138,7 +138,7 @@ export default function AcceptInvitationPage() {
   }
 
   function handleDashboard() {
-    window.location.href = "/dashboard";
+    window.location.href = "/today";
   }
 
   return (

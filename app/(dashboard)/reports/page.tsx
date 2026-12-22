@@ -31,15 +31,18 @@ import {
   GitBranch,
   DollarSign,
   SlidersHorizontal,
+  LayoutDashboard,
 } from "lucide-react";
 
 import { supabase } from "@/components/lib/supabase";
 import { usePlan } from "@/components/plans/PlanProvider";
 import PlanGate from "@/components/plans/PlanGate";
 import type { PlanFeature } from "@/lib/plans";
+import DashboardView from "@/components/reports/DashboardView";
 
 /** Which plan feature unlocks each report tab. */
 const TAB_FEATURE: Record<ReportTab, PlanFeature> = {
+  Dashboard: "performance_reports",
   Overview: "performance_reports",
   Leads: "performance_reports",
   Outreach: "performance_reports",
@@ -75,6 +78,7 @@ function estimateLeadValue(lead: Record<string, unknown>, score: number) {
 }
 
 type ReportTab =
+  | "Dashboard"
   | "Overview"
   | "Leads"
   | "Outreach"
@@ -160,6 +164,7 @@ const DASHBOARD_COLORS = [
 ];
 
 const tabs: ReportTab[] = [
+  "Dashboard",
   "Overview",
   "Leads",
   "Outreach",
@@ -169,7 +174,8 @@ const tabs: ReportTab[] = [
 ];
 
 const TAB_STYLE: Record<string, { icon: typeof Compass; color: string }> = {
-  Overview: { icon: Compass, color: "#3B82F6" },
+  Dashboard: { icon: LayoutDashboard, color: "#3B82F6" },
+  Overview: { icon: Compass, color: "#2DD4BF" },
   Leads: { icon: Users, color: "#F5C518" },
   Outreach: { icon: Send, color: "#A78BFA" },
   Pipeline: { icon: GitBranch, color: "#2DD4BF" },
@@ -1745,7 +1751,15 @@ export default function ReportsPage() {
   const { can: canUsePlan } = usePlan();
 
   const [activeTab, setActiveTab] =
-    useState<ReportTab>("Overview");
+    useState<ReportTab>("Dashboard");
+
+  // Open a tab from the link (?tab=dashboard, ?tab=overview, ?tab=pipeline...).
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("tab")?.toLowerCase();
+    const match = tabs.find((tab) => tab.toLowerCase() === wanted);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (match) setActiveTab(match);
+  }, []);
 
   const [period, setPeriod] =
     useState<Period>("All Time");
@@ -3439,6 +3453,50 @@ export default function ReportsPage() {
     }
   };
 
+  const tabButtons = (
+    <>
+      {tabs.map((tab) => {
+                  const active =
+                    activeTab === tab;
+
+                  return (
+                    <button
+                      type="button"
+                      key={tab}
+                      onClick={() =>
+                        setActiveTab(
+                          tab,
+                        )
+                      }
+                      data-active={active}
+                      style={{
+                        "--tab": TAB_STYLE[tab]?.color ?? GOLD,
+                        color: active
+                          ? TAB_STYLE[tab]?.color ?? GOLD
+                          : THEME.muted,
+                      } as CSSProperties}
+                      className="bl-tab relative mb-2 flex items-center gap-2 rounded-xl border border-transparent px-3 py-2 text-xs font-medium"
+                    >
+                      {(() => { const Icon = TAB_STYLE[tab]?.icon ?? Compass; return <Icon size={14} strokeWidth={2.2} className="bl-tab-emoji" style={{ color: TAB_STYLE[tab]?.color ?? GOLD }} aria-hidden />; })()}
+                      {tab}
+                    </button>
+                  );
+                })}
+    </>
+  );
+
+  // Dashboard tab: the full Dashboard, with the Reports tabs above it.
+  if (activeTab === "Dashboard") {
+    return (
+      <div style={reportThemeVars} className="min-h-full w-full transition-colors duration-200">
+        <div style={{ backgroundColor: THEME.background, borderColor: THEME.border }} className="overflow-x-auto border-b px-4 pt-4 sm:px-5 lg:px-7">
+          <div className="flex min-w-max items-center gap-1">{tabButtons}</div>
+        </div>
+        <DashboardView />
+      </div>
+    );
+  }
+
   return (
     <div
       style={reportThemeVars}
@@ -3758,33 +3816,7 @@ export default function ReportsPage() {
               className="mt-6 overflow-x-auto border-b"
             >
               <div className="flex min-w-max items-center gap-1">
-                {tabs.map((tab) => {
-                  const active =
-                    activeTab === tab;
-
-                  return (
-                    <button
-                      type="button"
-                      key={tab}
-                      onClick={() =>
-                        setActiveTab(
-                          tab,
-                        )
-                      }
-                      data-active={active}
-                      style={{
-                        "--tab": TAB_STYLE[tab]?.color ?? GOLD,
-                        color: active
-                          ? TAB_STYLE[tab]?.color ?? GOLD
-                          : THEME.muted,
-                      } as CSSProperties}
-                      className="bl-tab relative mb-2 flex items-center gap-2 rounded-xl border border-transparent px-3 py-2 text-xs font-medium"
-                    >
-                      {(() => { const Icon = TAB_STYLE[tab]?.icon ?? Compass; return <Icon size={14} strokeWidth={2.2} className="bl-tab-emoji" style={{ color: TAB_STYLE[tab]?.color ?? GOLD }} aria-hidden />; })()}
-                      {tab}
-                    </button>
-                  );
-                })}
+                {tabButtons}
               </div>
             </div>
           </header>

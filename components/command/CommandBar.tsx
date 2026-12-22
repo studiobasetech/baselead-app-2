@@ -28,7 +28,7 @@ type Item = {
 
 const PAGES = [
   { label: "Today", href: "/today", icon: Sun, color: "#F5C518", keys: "G T" },
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, color: "#3B82F6", keys: "G D" },
+  { label: "Dashboard", href: "/reports?tab=dashboard", icon: LayoutDashboard, color: "#3B82F6", keys: "G D" },
   { label: "Leads", href: "/leads", icon: Users, color: "#2DD4BF", keys: "G L" },
   { label: "Pipeline", href: "/pipeline", icon: GitBranch, color: "#2DD4BF", keys: "G P" },
   { label: "Outreach", href: "/outreach", icon: Send, color: "#F97316", keys: "G O" },
@@ -42,7 +42,7 @@ const PAGES = [
 ];
 
 const GO_KEYS: Record<string, string> = {
-  t: "/today", d: "/dashboard", l: "/leads", p: "/pipeline", o: "/outreach",
+  t: "/today", d: "/reports?tab=dashboard", l: "/leads", p: "/pipeline", o: "/outreach",
   s: "/sequences", c: "/calendar", r: "/reports",
 };
 
