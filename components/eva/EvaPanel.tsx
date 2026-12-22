@@ -144,8 +144,22 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            <div className="flex rounded-full border border-white/10 p-0.5 text-[10px] font-semibold" role="group" aria-label={tr("Language", "Idioma")}>
+              {(["en", "es"] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => eva.setLang(code)}
+                  aria-pressed={lang === code}
+                  title={code === "en" ? "Talk in English" : "Hablar en español"}
+                  className={`rounded-full px-2 py-0.5 uppercase transition ${lang === code ? "bg-[#3B82F6] text-white" : "text-gray-400 hover:text-white"}`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
             <span
-              className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.2em] ${
+              className={`hidden rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.2em] min-[400px]:inline ${
                 inCall ? "border-green-400/30 bg-green-400/10 text-green-300" : "border-white/10 bg-white/5 text-gray-400"
               }`}
             >
@@ -160,6 +174,24 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
         </div>
       )}
 
+      {embedded && (
+        <div className="flex justify-end">
+          <div className="flex rounded-full border border-white/10 p-0.5 text-[10px] font-semibold" role="group" aria-label={tr("Language", "Idioma")}>
+            {(["en", "es"] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => eva.setLang(code)}
+                aria-pressed={lang === code}
+                title={code === "en" ? "Talk in English" : "Hablar en español"}
+                className={`rounded-full px-2 py-0.5 uppercase transition ${lang === code ? "bg-[#3B82F6] text-white" : "text-gray-400 hover:text-white"}`}
+              >
+                {code}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className={`relative mx-auto shrink-0 ${embedded ? "mt-2 h-44 w-44" : "mt-1 h-24 w-24"}`}>
         <EvaOrb level={level} status={status} />
       </div>

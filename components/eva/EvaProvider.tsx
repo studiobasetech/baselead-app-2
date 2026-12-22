@@ -74,6 +74,7 @@ const voiceUrl = (text: string, lang: EvaLang) =>
 type EvaApi = {
   mode: EvaMode;
   lang: EvaLang;
+  setLang: (lang: EvaLang) => void;
   status: EvaStatus;
   inCall: boolean;
   msgs: EvaMsg[];
@@ -128,8 +129,10 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
   const msgId = useRef(0);
   const inputs = useRef(new Set<HTMLInputElement>());
   const langRef = useRef<EvaLang>(lang);
+  /** the language Eva listens and speaks in (can be switched in the call window) */
+  const [callLang, setCallLang] = useState<EvaLang>(lang);
   const handleUserRef = useRef<(text: string) => void>(() => {});
-  const startListeningRef = useRef<() => void>(() => {});
+  const startListeningRef = useRef<(continueTurn?: boolean) => void>(() => {});
   const voiceOk = useRef(true);
   const history = useRef<{ role: "user" | "model"; text: string }[]>([]);
 
@@ -163,28 +166,41 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     setInterim("");
   }, []);
 
-  const startListening = useCallback(() => {
+  /*
+   * Listening. Browsers' speech engines stop by themselves after short pauses,
+   * so one "turn" can span several recognizer sessions: the words are collected
+   * and Eva only answers after a real pause (you've finished talking).
+   */
+  const turnText = useRef("");
+  const turnDone = useRef(false);
+  const startListening = useCallback((continueTurn = false) => {
     const Ctor = getSR();
     if (!Ctor || !inCallRef.current || !micOnRef.current) {
       setStatus("listening");
       return;
     }
     stopListening();
+    if (!continueTurn) {
+      turnText.current = "";
+      turnDone.current = false;
+    }
     const r = new Ctor();
     r.lang = langRef.current === "es" ? "es-US" : "en-US";
     r.interimResults = true;
     r.continuous = true;
-    let finalText = "";
-    let interimText = "";
+    let sessionText = "";
     let silence: ReturnType<typeof setTimeout> | null = null;
+    const join = (...parts: string[]) => parts.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
     const finish = () => {
+      turnDone.current = true;
       try {
         r.stop();
       } catch {
         /* already stopped */
       }
     };
-    const maxTurn = setTimeout(finish, 20000);
+    // a very long turn still ends (60 s)
+    const maxTurn = setTimeout(finish, 60000);
     r.onresult = (e) => {
       let fin = "";
       let inter = "";
@@ -192,29 +208,41 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
         const res = e.results[i];
         const t = res[0].transcript.trim();
         if (!t) continue;
-        if (res.isFinal) fin = t.toLowerCase().startsWith(fin.toLowerCase()) ? t : `${fin} ${t}`.trim();
-        else inter = `${inter} ${t}`.trim();
+        if (res.isFinal) fin = t.toLowerCase().startsWith(fin.toLowerCase()) ? t : join(fin, t);
+        else inter = join(inter, t);
       }
-      finalText = fin;
-      interimText = inter;
-      setInterim(`${fin} ${inter}`.trim());
+      sessionText = join(fin, inter);
+      setInterim(join(turnText.current, sessionText));
       if (silence) clearTimeout(silence);
-      silence = setTimeout(finish, conv.current.step === "need" ? 2600 : inter ? 1500 : 1000);
+      // Wait for a real pause before answering: longer while a word is still being recognized,
+      // and longer still when describing their business.
+      const pause = conv.current.step === "need" ? 2800 : inter ? 2200 : 1700;
+      silence = setTimeout(finish, pause);
     };
     r.onerror = (e) => {
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") {
         setMicOn(false);
         micOnRef.current = false;
+        turnDone.current = true;
       }
     };
     r.onend = () => {
       if (silence) clearTimeout(silence);
       clearTimeout(maxTurn);
       if (rec.current !== r) return;
-      const said = (finalText || interimText).trim();
-      setInterim("");
+      turnText.current = join(turnText.current, sessionText);
       if (!listening.current) return;
+      if (!turnDone.current && inCallRef.current && micOnRef.current) {
+        // the browser stopped on its own mid-sentence: keep listening, same turn
+        setTimeout(() => {
+          if (inCallRef.current && listening.current) startListeningRef.current(true);
+        }, 120);
+        return;
+      }
       listening.current = false;
+      const said = turnText.current.trim();
+      turnText.current = "";
+      setInterim("");
       if (said) handleUserRef.current(said);
       else if (inCallRef.current && micOnRef.current) {
         setTimeout(() => {
@@ -376,7 +404,10 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
 
       if (conv.current.step === "chat") {
         const spoken = detectLang(said);
-        if (spoken && spoken !== langRef.current) langRef.current = spoken;
+        if (spoken && spoken !== langRef.current) {
+          langRef.current = spoken;
+          setCallLang(spoken);
+        }
       }
 
       const r = reply(conv.current, said, mode);
@@ -493,7 +524,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
   }, []);
 
   const startCall = useCallback(() => {
-    langRef.current = lang;
+    langRef.current = callLang;
     voiceOk.current = true;
     setMicSupported(!!getSR());
     ensureAudio(); // inside the click, so the browser allows Eva's voice
@@ -505,7 +536,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     setInCall(true);
     setStatus("connecting");
     const greet: LineId = mode === "app" ? "greetApp" : "greetSite";
-    for (const part of splitSentences(LINES[greet][lang])) void fetch(voiceUrl(part, lang)).catch(() => {});
+    for (const part of splitSentences(LINES[greet][callLang])) void fetch(voiceUrl(part, callLang)).catch(() => {});
 
     void askMicrophone().then((allowed) => {
       if (!inCallRef.current) return;
@@ -519,7 +550,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       // greet, then explain how to turn the mic on if it was blocked
       speak(greet, !allowed && getSR() ? () => speak("micBlocked") : undefined);
     });
-  }, [lang, mode, speak, ensureAudio, askMicrophone]);
+  }, [callLang, mode, speak, ensureAudio, askMicrophone]);
 
   const toggleMic = useCallback(() => {
     const next = !micOnRef.current;
@@ -564,8 +595,22 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
 
   // switching the app language hangs up (voice and listening are per language)
   useEffect(() => {
-    if (langRef.current !== lang && !inCallRef.current) langRef.current = lang;
+    if (!inCallRef.current) {
+      langRef.current = lang;
+      setCallLang(lang);
+    }
   }, [lang]);
+
+  /** switch the language Eva hears and speaks (EN / ES) */
+  const switchLang = useCallback(
+    (next: EvaLang) => {
+      if (next === langRef.current) return;
+      langRef.current = next;
+      setCallLang(next);
+      if (inCallRef.current && listening.current) startListening();
+    },
+    [startListening]
+  );
 
   useEffect(
     () => () => {
@@ -584,7 +629,8 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
   const api = useMemo<EvaApi>(
     () => ({
       mode,
-      lang,
+      lang: callLang,
+      setLang: switchLang,
       status,
       inCall,
       msgs,
@@ -603,7 +649,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       widgetOpen,
       setWidgetOpen,
     }),
-    [mode, lang, status, inCall, msgs, caption, interim, micOn, micSupported, micAsking, step, startCall, endCall, send, toggleMic, registerInput, widgetOpen]
+    [mode, callLang, switchLang, status, inCall, msgs, caption, interim, micOn, micSupported, micAsking, step, startCall, endCall, send, toggleMic, registerInput, widgetOpen]
   );
 
   return <EvaContext.Provider value={api}>{children}</EvaContext.Provider>;
