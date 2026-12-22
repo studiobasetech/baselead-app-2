@@ -27,6 +27,7 @@ import { supabase } from "@/components/lib/supabase";
 import { usePlan } from "@/components/plans/PlanProvider";
 import { STARTER_KIT } from "@/components/resources/starter-kit";
 import { SALES_COURSE } from "@/components/resources/sales-course";
+import RichLesson, { LessonHero } from "@/components/resources/RichLesson";
 import ProposalsWorkspace from "@/components/proposals/ProposalsWorkspace";
 import EmptyState from "@/components/ui/EmptyState";
 
@@ -763,12 +764,16 @@ function Viewer({
 
   return (
     <Modal title={resource.title} onClose={onClose} wide>
-      {resource.description && <p className="mb-4 text-sm text-gray-400">{resource.description}</p>}
+      {resource.kind === "text" ? (
+        <div className="space-y-5">
+          <LessonHero title={resource.title} description={resource.description} body={resource.body || ""} />
+          <RichLesson body={resource.body || ""} />
+        </div>
+      ) : (
+        resource.description && <p className="mb-4 text-sm text-gray-400">{resource.description}</p>
+      )}
 
-      <div className="overflow-hidden rounded-xl border border-[#202020] bg-black/40">
-        {resource.kind === "text" && (
-          <pre className="max-h-[55vh] overflow-y-auto whitespace-pre-wrap p-5 font-sans text-sm leading-6 text-gray-200">{resource.body}</pre>
-        )}
+      <div className={resource.kind === "text" ? "hidden" : "overflow-hidden rounded-xl border border-[#202020] bg-black/40"}>
         {resource.kind === "video" && (embed ? (
           <iframe src={embed} className="aspect-video w-full" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen title={resource.title} />
         ) : src ? (
