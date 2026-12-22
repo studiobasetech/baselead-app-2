@@ -4,13 +4,14 @@ import { Suspense, useCallback, useEffect, useMemo, useState, type CSSProperties
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
-  AlertTriangle, BarChart3, CreditCard, Layers, Zap, Clock3, Flag, Gauge, Lock, Phone, PhoneCall, PhoneIncoming, PhoneMissed, PhoneOutgoing,
+  AlertTriangle, BarChart3, BookOpen, CreditCard, Layers, Zap, Clock3, Flag, Gauge, Lock, Phone, PhoneCall, PhoneIncoming, PhoneMissed, PhoneOutgoing,
   Play, ShieldCheck, SlidersHorizontal, Sparkles, Star, Timer, Users, Video,
 } from "lucide-react";
 
 import { usePlan } from "@/components/plans/PlanProvider";
 import { usePhone } from "@/components/phone/PhoneProvider";
 import { OUTCOMES, PhoneScreen, formatDuration, formatPhone } from "@/components/phone/PhoneDialer";
+import PhoneBook from "@/components/phone/PhoneBook";
 import { PHONE_ADDONS, PHONE_MINUTES_PACK, PHONE_OVERAGE_PER_MINUTE, type PhoneAddon } from "@/lib/plans";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import BookingLinkCard from "@/components/booking/BookingLinkCard";
@@ -85,7 +86,9 @@ function CallsContent() {
   const params = useSearchParams();
   const phone = usePhone();
   const isManager = Boolean(phone?.status?.isManager);
-  const [tab, setTab] = useState<"history" | "alerts" | "setup">(params.get("tab") === "setup" ? "setup" : "history");
+  const [tab, setTab] = useState<"history" | "phonebook" | "alerts" | "setup">(
+    params.get("tab") === "setup" ? "setup" : params.get("tab") === "phonebook" ? "phonebook" : "history"
+  );
 
   const allowed = can("phone_calling") || Boolean(phone?.status?.allowed);
   if (loading || (!allowed && phone?.state === "loading")) return <main className="min-h-screen bg-[#050505] p-8" />;
@@ -128,6 +131,7 @@ function CallsContent() {
         <div className="flex overflow-x-auto rounded-xl border border-[#202020] bg-[#0D0D0D] shadow-[0_8px_24px_-16px_rgba(0,0,0,0.6)]">
           {([
             ["history", "Dial pad / History", PhoneCall, "#3B82F6"],
+            ["phonebook", "Phonebook", BookOpen, "#2DD4BF"],
             ...(isManager
               ? [
                   ["alerts", "Alerts", AlertTriangle, "#F5C518"],
@@ -156,7 +160,7 @@ function CallsContent() {
         </p>
       )}
 
-      {tab === "setup" && isManager ? <PhoneSetup /> : <CallHistory alertsOnly={tab === "alerts"} />}
+      {tab === "setup" && isManager ? <PhoneSetup /> : tab === "phonebook" ? <PhoneBook /> : <CallHistory alertsOnly={tab === "alerts"} />}
     </main>
   );
 }

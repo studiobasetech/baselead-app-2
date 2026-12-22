@@ -2771,3 +2771,171 @@ html.baselead-light .bl-calls-seg-item[data-active="false"] { color: rgba(60, 60
 @media (prefers-reduced-motion: reduce) {
   :is(button, a)::after { transition: none !important; }
 }
+
+
+/* =========================================================
+   PHONEBOOK (Calls → Phonebook): an address book with a cover,
+   two paper pages, a spine and A–Z thumb tabs. Light and dark.
+========================================================= */
+.bl-phonebook {
+  --pb-cover-1: #1e2b4d;
+  --pb-cover-2: #0c1428;
+  --pb-paper: #111216;
+  --pb-paper-2: #0d0e12;
+  --pb-line: rgba(255, 255, 255, 0.055);
+  --pb-margin: rgba(244, 114, 182, 0.22);
+  --pb-ink: #f2f2f5;
+  --pb-muted: #8b8f99;
+  --pb-accent: #60a5fa;
+  --pb-hover: rgba(255, 255, 255, 0.04);
+  --pb-active: rgba(59, 130, 246, 0.14);
+  --pb-field: rgba(255, 255, 255, 0.05);
+  --pb-field-border: rgba(255, 255, 255, 0.08);
+}
+html.baselead-light .bl-phonebook {
+  --pb-cover-1: #dfe7f6;
+  --pb-cover-2: #c9d5ec;
+  --pb-paper: #fffdf8;
+  --pb-paper-2: #fbf8f1;
+  --pb-line: rgba(59, 130, 246, 0.11);
+  --pb-margin: rgba(244, 114, 182, 0.35);
+  --pb-ink: #1d1d1f;
+  --pb-muted: #7a7f8a;
+  --pb-accent: #2563eb;
+  --pb-hover: rgba(59, 130, 246, 0.05);
+  --pb-active: rgba(59, 130, 246, 0.1);
+  --pb-field: rgba(255, 255, 255, 0.9);
+  --pb-field-border: rgba(15, 23, 42, 0.08);
+}
+.bl-pb-cover {
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.08), transparent 55%),
+    linear-gradient(150deg, var(--pb-cover-1), var(--pb-cover-2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 40px 80px -40px rgba(0, 0, 0, 0.85),
+    0 18px 40px -24px rgba(37, 99, 235, 0.35);
+}
+.bl-pb-cover::before {
+  /* stitching around the cover */
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 22px;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+html.baselead-light .bl-pb-cover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 30px 60px -36px rgba(37, 99, 235, 0.4);
+}
+html.baselead-light .bl-pb-cover::before { border-color: rgba(37, 99, 235, 0.18); }
+.bl-pb-spread { box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.6); }
+.bl-pb-page {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 47px, var(--pb-line) 47px 48px),
+    linear-gradient(180deg, var(--pb-paper), var(--pb-paper-2));
+  background-position: 0 210px, 0 0;
+  border-color: var(--pb-line);
+}
+.bl-pb-page-left::before {
+  /* red margin line, like a real notebook */
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 14px;
+  width: 1px;
+  background: var(--pb-margin);
+  pointer-events: none;
+}
+.bl-pb-page-right { background-position: 0 168px, 0 0; }
+@media (min-width: 1024px) {
+  .bl-pb-page-left { box-shadow: inset -18px 0 30px -24px rgba(0, 0, 0, 0.45); }
+  .bl-pb-page-right { box-shadow: inset 18px 0 30px -24px rgba(0, 0, 0, 0.45); }
+}
+html.baselead-light .bl-pb-page-left { box-shadow: inset -18px 0 30px -26px rgba(15, 23, 42, 0.25); }
+html.baselead-light .bl-pb-page-right { box-shadow: inset 18px 0 30px -26px rgba(15, 23, 42, 0.25); }
+.bl-pb-spine {
+  z-index: 2;
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.35) 46%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.3) 54%, transparent);
+}
+html.baselead-light .bl-pb-spine {
+  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.1) 46%, rgba(255, 255, 255, 0.9) 50%, rgba(15, 23, 42, 0.08) 54%, transparent);
+}
+.bl-pb-ink { color: var(--pb-ink); }
+.bl-pb-muted { color: var(--pb-muted); }
+.bl-pb-accent { color: var(--pb-accent); }
+.bl-pb-letter {
+  color: var(--pb-accent);
+  font-family: ui-serif, Georgia, "Times New Roman", serif;
+  text-shadow: 0 6px 24px rgba(59, 130, 246, 0.25);
+}
+.bl-pb-badge,
+.bl-pb-avatar {
+  color: var(--pb-accent);
+  background: linear-gradient(160deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.06));
+  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.25);
+  font-family: ui-serif, Georgia, "Times New Roman", serif;
+}
+.bl-pb-search {
+  background: var(--pb-field);
+  border: 1px solid var(--pb-field-border);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.bl-pb-search:focus-within { border-color: rgba(59, 130, 246, 0.45); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12); }
+.bl-pb-search input { border: 0 !important; box-shadow: none !important; background: transparent !important; }
+.bl-pb-row { transition: background-color 0.18s ease, transform 0.18s ease; }
+.bl-pb-row:hover { background: var(--pb-hover); }
+.bl-pb-row[data-active="true"] { background: var(--pb-active); box-shadow: inset 3px 0 0 var(--pb-accent); }
+.bl-pb-dots {
+  height: 1px;
+  margin: 0 4px;
+  background-image: radial-gradient(circle, var(--pb-muted) 0.8px, transparent 1px);
+  background-size: 6px 2px;
+  background-repeat: repeat-x;
+  opacity: 0.45;
+}
+.bl-pb-icon { color: var(--pb-accent); background: var(--pb-active); }
+.bl-pb-pill { color: var(--pb-accent); background: var(--pb-active); }
+.bl-pb-call {
+  color: #ffffff;
+  background: linear-gradient(145deg, #34d399, #16a34a);
+  box-shadow: 0 6px 14px -6px rgba(22, 163, 74, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.15s ease;
+}
+.bl-pb-call:hover { transform: scale(1.08); }
+.bl-pb-call:active { transform: scale(0.95); }
+.bl-pb-ghost {
+  color: var(--pb-ink);
+  background: var(--pb-field);
+  border: 1px solid var(--pb-field-border);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.bl-pb-ghost:hover { border-color: rgba(59, 130, 246, 0.4); transform: translateY(-1px); }
+.bl-pb-skeleton { background: var(--pb-hover); animation: pulse 1.6s ease-in-out infinite; }
+.bl-pb-chip { color: var(--pb-muted); background: var(--pb-field); border: 1px solid var(--pb-field-border); }
+.bl-pb-chip[data-active="true"] { color: #ffffff; background: #3b82f6; border-color: #3b82f6; }
+
+/* A–Z thumb tabs on the edge of the book */
+.bl-pb-tab {
+  margin: 1px 0;
+  color: rgba(255, 255, 255, 0.92);
+  background: hsl(calc(215 + var(--i) * 5) 62% 46%);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.15), 2px 2px 6px -2px rgba(0, 0, 0, 0.5);
+  transform: translateX(-6px);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, opacity 0.2s ease;
+}
+.bl-pb-tab:hover:not(:disabled) { transform: translateX(0); filter: brightness(1.12); }
+.bl-pb-tab[data-active="true"] { transform: translateX(2px); filter: brightness(1.2) saturate(1.2); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 4px 4px 14px -4px rgba(59, 130, 246, 0.8); }
+.bl-pb-tab:disabled { opacity: 0.28; }
+html.baselead-light .bl-pb-tab { background: hsl(calc(215 + var(--i) * 5) 75% 62%); box-shadow: 2px 2px 6px -3px rgba(15, 23, 42, 0.35); }
+
+/* Page turn when you change letter or contact */
+@keyframes bl-pb-turn {
+  from { opacity: 0; transform: perspective(1200px) rotateY(-10deg) translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+.bl-pb-turn { transform-origin: left center; animation: bl-pb-turn 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) { .bl-pb-turn { animation: none; } }
