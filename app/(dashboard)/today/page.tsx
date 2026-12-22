@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import SetupBanner from "@/components/setup/SetupBanner";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   Activity,
@@ -414,7 +413,6 @@ export default function TodayPage() {
         </div>
       </section>
 
-      <SetupBanner />
 
       <div className="mt-6">
         <GettingStarted />

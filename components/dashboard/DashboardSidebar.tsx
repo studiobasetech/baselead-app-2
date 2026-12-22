@@ -24,7 +24,6 @@ import {
   Workflow,
   FileSignature,
   Trophy,
-  ListChecks,
   BookOpen,
   PhoneCall,
 } from "lucide-react";
@@ -58,7 +57,6 @@ const NAV = [
   { icon: Trophy, label: "Team Performance", href: "/team", color: "#F5C518" },
   { icon: Plug, label: "Integrations", href: "/integrations", color: "#84CC16" },
   { icon: Settings, label: "Settings", href: "/settings", color: "#9CA3AF" },
-  { icon: ListChecks, label: "Setup", href: "/setup", color: "#F5C518" },
 ];
 
 // The four most-used pages shown in the mobile bottom bar.
@@ -216,14 +214,6 @@ export default function DashboardSidebar() {
 
   const [loggingOut, setLoggingOut] = useState(false);
   const [workspace, setWorkspace] = useState<WorkspaceData>(EMPTY_WORKSPACE);
-  // The Setup checklist is only for the BaseLead owner, never for customers.
-  const [platformAdmin, setPlatformAdmin] = useState(false);
-  useEffect(() => {
-    fetch("/api/setup/admin")
-      .then((response) => (response.ok ? response.json() : { admin: false }))
-      .then((result) => setPlatformAdmin(Boolean(result.admin)))
-      .catch(() => undefined);
-  }, []);
   const [loadingWorkspace, setLoadingWorkspace] = useState(true);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -494,7 +484,7 @@ export default function DashboardSidebar() {
       <div className="flex min-h-0 flex-1 flex-col">
         {!notificationsOpen ? (
           <nav className="flex-1 space-y-1 overflow-y-auto px-3">
-            {NAV.filter((item) => item.href !== "/setup" || platformAdmin).map(({ icon: Icon, label, href, color }) => {
+            {NAV.map(({ icon: Icon, label, href, color }) => {
               const active = isActive(href);
 
               return (
