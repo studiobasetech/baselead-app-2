@@ -64,6 +64,8 @@ const wordCount = (t: string) => t.split(/\s+/).filter(Boolean).length;
  * If NEXT_PUBLIC_EVA_VOICE_URL is set to "" (empty), BaseLead uses its own /api/eva/tts instead.
  */
 const WORKER_URL = process.env.NEXT_PUBLIC_EVA_VOICE_URL ?? "https://eva-ai.studiobase-tech.workers.dev";
+/** remembers that this visitor already allowed the microphone */
+const MIC_OK_KEY = "baselead-eva-mic-ok";
 const voiceUrl = (text: string, lang: EvaLang) =>
   WORKER_URL
     ? `${WORKER_URL}/?lang=${lang}&tts=${encodeURIComponent(text)}`
@@ -457,10 +459,31 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     if (!getSR()) return false;
     const media = typeof navigator !== "undefined" ? navigator.mediaDevices : undefined;
     if (!media?.getUserMedia) return true; // the speech engine will ask by itself
+
+    // Already allowed once? Don't ask again.
+    try {
+      const state = (await navigator.permissions?.query({ name: "microphone" as PermissionName }))?.state;
+      if (state === "granted") return true;
+      if (state === "denied") return false;
+    } catch {
+      // This browser can't tell (older Safari): use what we remember.
+    }
+    try {
+      if (window.localStorage.getItem(MIC_OK_KEY) === "1") return true;
+    } catch {
+      /* storage unavailable */
+    }
+
+    // First time: the browser shows its "Allow microphone?" prompt once.
     try {
       setMicAsking(true);
       const stream = await media.getUserMedia({ audio: true });
       stream.getTracks().forEach((track) => track.stop()); // only needed the permission
+      try {
+        window.localStorage.setItem(MIC_OK_KEY, "1");
+      } catch {
+        /* storage unavailable */
+      }
       return true;
     } catch {
       return false;
