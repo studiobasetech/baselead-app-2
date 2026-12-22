@@ -2,10 +2,17 @@
 
 import type { CSSProperties } from "react";
 import {
+  Bot,
   BookOpen,
   Check,
   Clock3,
   Compass,
+  FileSignature,
+  GitBranch,
+  PhoneCall,
+  Plug,
+  Sparkles,
+  Users,
   Flag,
   GraduationCap,
   MessagesSquare,
@@ -40,6 +47,18 @@ const THEMES: Record<number, Theme> = {
   5: { from: "#BE185D", to: "#2B0717", glow: "#F472B6", icon: Trophy, name: "Closing" },
   6: { from: "#4D7C0F", to: "#121F04", glow: "#84CC16", icon: Rocket, name: "Habits" },
 };
+// The BaseLead manual's modules get their own look (matched by module name).
+const NAMED: Record<string, Theme> = {
+  "getting started": { from: "#1D4ED8", to: "#0B1531", glow: "#60A5FA", icon: Sparkles, name: "Getting started" },
+  "connect your tools": { from: "#0F766E", to: "#06201E", glow: "#2DD4BF", icon: Plug, name: "Connect your tools" },
+  "find clients": { from: "#6D28D9", to: "#150B2E", glow: "#A78BFA", icon: Search, name: "Find clients" },
+  "manage your deals": { from: "#0369A1", to: "#061A2B", glow: "#38BDF8", icon: GitBranch, name: "Manage your deals" },
+  "reach out": { from: "#C2410C", to: "#2A0F05", glow: "#FB923C", icon: Send, name: "Reach out" },
+  calls: { from: "#15803D", to: "#06200F", glow: "#4ADE80", icon: PhoneCall, name: "Calls" },
+  "meetings & proposals": { from: "#B45309", to: "#2A1405", glow: "#F5C518", icon: FileSignature, name: "Meetings & proposals" },
+  "your team": { from: "#BE185D", to: "#2B0717", glow: "#F472B6", icon: Users, name: "Your team" },
+  "ai assistants & account": { from: "#4338CA", to: "#0E0B2E", glow: "#818CF8", icon: Bot, name: "AI assistants & account" },
+};
 const FALLBACK: Theme = { from: "#334155", to: "#0B0F17", glow: "#94A3B8", icon: BookOpen, name: "Lessons" };
 
 export function moduleOf(description: string | null | undefined) {
@@ -48,8 +67,8 @@ export function moduleOf(description: string | null | undefined) {
   return { number: Number(match[1]), name: match[2].trim(), summary: match[3].trim() };
 }
 
-export function themeFor(moduleNumber: number | null | undefined) {
-  return (moduleNumber && THEMES[moduleNumber]) || FALLBACK;
+export function themeFor(moduleNumber: number | null | undefined, moduleName?: string | null) {
+  return (moduleName && NAMED[moduleName.trim().toLowerCase()]) || (moduleNumber && THEMES[moduleNumber]) || FALLBACK;
 }
 
 export function readMinutes(body: string | null | undefined) {
@@ -59,16 +78,18 @@ export function readMinutes(body: string | null | undefined) {
 /** Cover art: layered gradient, light streaks and the module's icon. */
 export function LessonCover({
   moduleNumber,
+  moduleName,
   lesson,
   className = "",
   large = false,
 }: {
   moduleNumber: number | null;
+  moduleName?: string | null;
   lesson?: number;
   className?: string;
   large?: boolean;
 }) {
-  const theme = themeFor(moduleNumber);
+  const theme = themeFor(moduleNumber, moduleName);
   const Icon = theme.icon;
   const seed = (lesson ?? 1) * 37;
   const id = `g${moduleNumber ?? 0}-${lesson ?? 0}-${large ? "l" : "s"}`;
@@ -164,7 +185,9 @@ export default function CourseOverview({
   lessons,
   done,
   onOpen,
+  badge = "Sales Academy",
 }: {
+  badge?: string;
   title: string;
   description: string | null;
   lessons: CourseLessonItem[];
@@ -201,7 +224,7 @@ export default function CourseOverview({
         <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-center">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-[#3B82F6]/30 bg-[#3B82F6]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#93C5FD]">
-              <GraduationCap size={13} /> Sales Academy
+              <GraduationCap size={13} /> {badge}
             </span>
             <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">{title}</h2>
             <p className="mt-3 max-w-xl text-[15px] leading-7 text-gray-400">
@@ -245,7 +268,7 @@ export default function CourseOverview({
             </div>
             {next && completed < lessons.length && (
               <button type="button" onClick={() => onOpen(next)} className="mt-5 flex w-full items-center gap-3 rounded-xl border border-white/10 bg-black/30 p-2.5 text-left transition hover:border-white/20">
-                <LessonCover moduleNumber={moduleOf(next.description)?.number ?? null} className="h-12 w-16 shrink-0 rounded-lg" />
+                <LessonCover moduleNumber={moduleOf(next.description)?.number ?? null} moduleName={moduleOf(next.description)?.name} className="h-12 w-16 shrink-0 rounded-lg" />
                 <span className="min-w-0">
                   <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-500">Up next</span>
                   <span className="block truncate text-sm font-medium text-white">{next.title}</span>
@@ -263,7 +286,7 @@ export default function CourseOverview({
 
       {/* Modules */}
       {groups.map((group) => {
-        const theme = themeFor(group.number);
+        const theme = themeFor(group.number, group.name);
         const finished = group.items.filter(({ lesson }) => done.has(lesson.id)).length;
         return (
           <section key={group.name}>
@@ -299,7 +322,7 @@ export default function CourseOverview({
                     style={{ "--glow": theme.glow } as CSSProperties}
                   >
                     <div className="relative">
-                      <LessonCover moduleNumber={mod?.number ?? null} lesson={index} className="aspect-[16/9] w-full transition duration-500 group-hover:scale-[1.03]" />
+                      <LessonCover moduleNumber={mod?.number ?? null} moduleName={mod?.name} lesson={index} className="aspect-[16/9] w-full transition duration-500 group-hover:scale-[1.03]" />
                       {isDone && (
                         <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-[#84CC16] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-black">
                           <Check size={11} strokeWidth={3} /> Done

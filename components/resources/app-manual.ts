@@ -6,6 +6,8 @@
 import type { CourseLesson } from "@/components/resources/sales-course";
 
 export const MANUAL_FOLDER_NAME = "Instructive Manual for BaseLead AI";
+/** Bump this when lessons change: every workspace refreshes its copy automatically. */
+export const MANUAL_VERSION = "manual-v1";
 
 export const APP_MANUAL: CourseLesson[] = [
   /* ---------------- MODULE 1 · GETTING STARTED ---------------- */

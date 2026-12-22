@@ -49,6 +49,18 @@ const STATUS_STYLE: Record<string, { label: string; color: string }> = {
   declined: { label: "Declined", color: "#F22F46" },
 };
 
+/** "$2,000 – $5,000" or "5K" → a single number (the middle of a range). */
+function estimateValue(raw: unknown): number {
+  if (typeof raw === "number") return Number.isFinite(raw) ? Math.round(raw) : 0;
+  if (typeof raw !== "string") return 0;
+  const text = raw.toUpperCase().replace(/(\d),(?=\d{3}\b)/g, "$1");
+  const numbers = [...text.matchAll(/(\d+(?:\.\d+)?)\s*(K|M)?/g)]
+    .map((match) => Number(match[1]) * (match[2] === "M" ? 1_000_000 : match[2] === "K" ? 1000 : 1))
+    .filter((number) => number > 0);
+  if (!numbers.length) return 0;
+  return Math.round(numbers.slice(0, 2).reduce((sum, number) => sum + number, 0) / Math.min(2, numbers.length));
+}
+
 function emptyDraft(): Draft {
   const valid = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
   return {
@@ -108,13 +120,32 @@ export default function ProposalsWorkspace({ embedded = false }: { embedded?: bo
     const leadId = new URLSearchParams(window.location.search).get("lead");
     if (leadId) {
       const lead = (leadRows.data ?? []).find((item) => item.id === leadId);
+      // Fill in the deal: value (deal value, or the AI estimate) and the recommended services.
+      const { data: deal } = await supabase
+        .from("leads")
+        .select("company, name, email, deal_value, services, ai_recommendations")
+        .eq("id", leadId)
+        .maybeSingle();
+      const recs = (deal?.ai_recommendations ?? null) as { estimated_project_value?: unknown } | null;
+      const value = Number(deal?.deal_value) || estimateValue(recs?.estimated_project_value);
+      const services = Array.isArray(deal?.services) ? (deal.services as unknown[]).filter((item): item is string => typeof item === "string" && Boolean(item.trim())) : [];
+      const company = lead?.company || deal?.company || lead?.name || deal?.name || "";
       setDraft({
         ...emptyDraft(),
         lead_id: leadId,
-        client_name: lead?.company || lead?.name || "",
-        client_email: lead?.email || "",
+        title: company ? `Proposal for ${company}` : emptyDraft().title,
+        client_name: company,
+        client_email: lead?.email || deal?.email || "",
+        line_items: [
+          {
+            name: services[0] || "Services",
+            description: services.slice(1, 4).join(", "),
+            quantity: 1,
+            price: value,
+          },
+        ],
       });
-      window.history.replaceState(null, "", embedded ? "/resources?tab=proposals" : window.location.pathname);
+      window.history.replaceState(null, "", window.location.pathname);
     }
   }, []);
 
@@ -255,7 +286,7 @@ export default function ProposalsWorkspace({ embedded = false }: { embedded?: bo
     "h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 text-sm outline-none transition focus:border-[#3B82F6]/50";
 
   return (
-    <section className={embedded ? "text-white" : "min-h-screen bg-[#050505] px-4 pb-28 pt-6 text-white sm:px-6 lg:px-8 lg:pb-10"}>
+    <section className={embedded ? "text-white" : "mx-auto w-full max-w-7xl px-4 pb-28 pt-6 text-white sm:px-6 lg:px-8 lg:pb-10"}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           {embedded ? (

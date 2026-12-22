@@ -25,11 +25,11 @@ import {
 } from "lucide-react";
 import { supabase } from "@/components/lib/supabase";
 import { usePlan } from "@/components/plans/PlanProvider";
-import { STARTER_KIT } from "@/components/resources/starter-kit";
+import { PROPOSAL_EXAMPLES, STARTER_KIT } from "@/components/resources/starter-kit";
+import { APP_MANUAL, MANUAL_FOLDER_NAME, MANUAL_VERSION } from "@/components/resources/app-manual";
 import { SALES_COURSE } from "@/components/resources/sales-course";
 import RichLesson, { LessonHero } from "@/components/resources/RichLesson";
 import CourseOverview from "@/components/resources/CourseView";
-import ProposalsWorkspace from "@/components/proposals/ProposalsWorkspace";
 import EmptyState from "@/components/ui/EmptyState";
 
 type Kind = "document" | "video" | "image" | "link" | "text";
@@ -112,20 +112,15 @@ export default function ResourcesPage() {
   const { companyId } = usePlan();
   const [userId, setUserId] = useState<string | null>(null);
   const [isManager, setIsManager] = useState(false);
-  const [section, setSection] = useState<"resources" | "proposals">("resources");
 
+  // Proposals moved to their own page (menu: Pipeline → Proposals). Old links still work.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (new URLSearchParams(window.location.search).get("tab") === "proposals") setSection("proposals");
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("tab") !== "proposals") return;
+    params.delete("tab");
+    const rest = params.toString();
+    window.location.replace(`/proposals${rest ? `?${rest}` : ""}`);
   }, []);
-
-  function changeSection(next: "resources" | "proposals") {
-    setSection(next);
-    const url = new URL(window.location.href);
-    if (next === "proposals") url.searchParams.set("tab", "proposals");
-    else url.searchParams.delete("tab");
-    window.history.replaceState(null, "", url.pathname + url.search);
-  }
   const [folders, setFolders] = useState<Folder[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [done, setDone] = useState<Set<string>>(new Set());
@@ -237,6 +232,91 @@ export default function ResourcesPage() {
       }
     })();
   }, [loading, setupError, isManager, companyId, resources, load]);
+
+  // Every workspace also gets the BaseLead manual (kept up to date) and a Proposal examples folder.
+  const extrasChecked = useRef(false);
+  useEffect(() => {
+    if (loading || setupError || !isManager || !companyId || extrasChecked.current) return;
+    extrasChecked.current = true;
+    void (async () => {
+      let changed = false;
+      const lessonRow = (lesson: (typeof APP_MANUAL)[number], folder: string, position: number) => ({
+        company_id: companyId,
+        folder_id: folder,
+        kind: "text",
+        title: lesson.title,
+        description: lesson.description,
+        body: lesson.body,
+        tags: [...lesson.tags, MANUAL_VERSION],
+        position,
+      });
+
+      const manualByTitle = new Map(APP_MANUAL.map((lesson) => [lesson.title, lesson]));
+      const manualItems = resources.filter((item) => manualByTitle.has(item.title) && (item.tags ?? []).includes("manual"));
+      if (manualItems.length === 0) {
+        const { data: folder } = await supabase
+          .from("resource_folders")
+          .insert({
+            company_id: companyId,
+            name: MANUAL_FOLDER_NAME,
+            emoji: "📘",
+            description: "The complete guide to every part of BaseLead, step by step, with a short exercise in each lesson.",
+            is_course: true,
+            position: -1,
+          })
+          .select("id")
+          .single();
+        if (folder) {
+          await supabase.from("resources").insert(APP_MANUAL.map((lesson, index) => lessonRow(lesson, folder.id, index)));
+          changed = true;
+        }
+      } else {
+        // A newer manual version: refresh its lessons and add any new ones.
+        const outdated = manualItems.filter((item) => !(item.tags ?? []).includes(MANUAL_VERSION));
+        if (outdated.length) {
+          await Promise.all(
+            outdated.map((item) => {
+              const lesson = manualByTitle.get(item.title)!;
+              return supabase
+                .from("resources")
+                .update({ body: lesson.body, description: lesson.description, tags: [...lesson.tags, MANUAL_VERSION], position: APP_MANUAL.indexOf(lesson) })
+                .eq("id", item.id);
+            })
+          );
+          const folder = manualItems[0].folder_id;
+          const missing = APP_MANUAL.filter((lesson) => !manualItems.some((item) => item.title === lesson.title));
+          if (folder && missing.length) {
+            await supabase.from("resources").insert(missing.map((lesson) => lessonRow(lesson, folder, APP_MANUAL.indexOf(lesson))));
+          }
+          changed = true;
+        }
+      }
+
+      const flag = `bl-proposal-examples-${companyId}`;
+      let seeded = false;
+      try {
+        seeded = window.localStorage.getItem(flag) === "1";
+      } catch {}
+      if (!seeded && !folders.some((folder) => /proposal example/i.test(folder.name))) {
+        const { data: folder } = await supabase
+          .from("resource_folders")
+          .insert({ company_id: companyId, name: PROPOSAL_EXAMPLES.name, emoji: PROPOSAL_EXAMPLES.emoji, description: PROPOSAL_EXAMPLES.description, position: 0 })
+          .select("id")
+          .single();
+        if (folder) {
+          await supabase.from("resources").insert(
+            PROPOSAL_EXAMPLES.items.map((item, position) => ({ company_id: companyId, folder_id: folder.id, kind: "text", ...item, position }))
+          );
+          changed = true;
+        }
+      }
+      try {
+        window.localStorage.setItem(flag, "1");
+      } catch {}
+
+      if (changed) void load();
+    })();
+  }, [loading, setupError, isManager, companyId, resources, folders, load]);
 
   const currentFolder = folders.find((folder) => folder.id === folderId) ?? null;
 
@@ -395,11 +475,11 @@ export default function ResourcesPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Sales Toolkit</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Pitches, scripts, training, documents and proposals: everything your team needs to sell and close.
+            Your team's sales library: training, pitches, objection handling, templates, price lists and proposal examples.
           </p>
         </div>
 
-        {section === "resources" && isManager && !setupError && (
+        {isManager && !setupError && (
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -419,31 +499,6 @@ export default function ResourcesPage() {
         )}
       </header>
 
-      <div className="mt-5 flex gap-1 overflow-x-auto rounded-xl border border-[#202020] bg-[#0D0D0D] p-1 sm:w-fit">
-        {([
-          { id: "resources", label: "Resources", icon: BookOpen, color: "#3B82F6" },
-          { id: "proposals", label: "Proposals", icon: FileSignature, color: "#84CC16" },
-        ] as const).map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => changeSection(item.id)}
-            data-active={section === item.id}
-            style={{ "--tab": item.color } as CSSProperties}
-            className="bl-tab flex flex-1 items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2 text-sm font-medium text-gray-500 sm:flex-none"
-          >
-            <item.icon size={15} strokeWidth={2.2} className="bl-tab-emoji" style={{ color: item.color }} aria-hidden />
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      {section === "proposals" ? (
-        <div className="mt-6">
-          <ProposalsWorkspace embedded />
-        </div>
-      ) : (
-      <>
 
       {setupError && (
         <div className="mt-6 rounded-2xl border border-[#F5C518]/30 bg-[#F5C518]/[0.06] p-4 text-sm text-[#F5C518]">
@@ -630,6 +685,7 @@ export default function ResourcesPage() {
                 lessons={visible}
                 done={done}
                 onOpen={(lesson) => setViewing(visible.find((item) => item.id === lesson.id) ?? null)}
+                badge={/manual|manual de/i.test(currentFolder.name) ? "BaseLead Manual" : "Sales Academy"}
               />
             </div>
           )}
@@ -752,9 +808,6 @@ export default function ResourcesPage() {
           }}
           flash={flash}
         />
-      )}
-
-      </>
       )}
 
       {toast && (

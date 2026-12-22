@@ -1,5 +1,67 @@
 import { SALES_COURSE } from "@/components/resources/sales-course";
 
+/* Model proposals and package sheets reps copy from (proposals are made in Proposals). */
+export const PROPOSAL_EXAMPLES: {
+  name: string;
+  emoji: string;
+  description: string;
+  items: { title: string; description: string; body: string; tags: string[] }[];
+} = {
+  name: "Proposal examples",
+  emoji: "📑",
+  description: "Model proposals and package sheets your team can copy from. Managers: upload your best proposals here.",
+  items: [
+    {
+      title: "Model proposal: what a winning proposal looks like",
+      description: "A complete example to copy. Replace the brackets with your own client and offer.",
+      tags: ["proposal", "example", "template"],
+      body: `HOW TO USE THIS FOLDER
+• Managers: upload your best real proposals (PDF), package sheets and pricing one-pagers here.
+• Reps: open an example, copy the structure, then create the proposal from the deal (Pipeline → open the deal → Create proposal). The client and value are filled in for you.
+
+THE STRUCTURE THAT WINS
+1. Title: "[Result] for [Client company]", not "Proposal #123".
+2. Their situation, in their words: what they told you on the call.
+3. The goal: the result they want and by when.
+4. The plan: what you'll do, step by step.
+5. Investment: line items with clear names, and the total.
+6. Why us: one or two lines of proof.
+7. Next step and valid-until date.
+
+EXAMPLE
+Title: Cleaner offices and happier staff for [Parkside Medical Group]
+
+Your situation
+You told us your current cleaning company misses areas, your patients have mentioned it in reviews, and your office manager spends hours each week checking the work.
+
+The goal
+A spotless office every morning, with no time spent checking, starting [date].
+
+The plan
+1. Walk-through and custom checklist for each room (week 1)
+2. Nightly cleaning, Monday to Friday, by the same trained team
+3. Photo report every morning and a monthly quality visit
+
+Investment
+• Nightly office cleaning (Mon–Fri) .......... $[2,400] / month
+• Deep clean of floors (quarterly) ............ $[450] / quarter
+• Setup and walk-through ...................... included
+
+Why us
+[Number] medical offices trust us; average rating [4.9] stars. 30-day satisfaction guarantee.
+
+Next step
+Sign online below and we start on [date]. This proposal is valid until [date].
+
+CHECKLIST BEFORE YOU SEND
+☐ Uses the client's own words about their problem
+☐ One clear total, no surprises
+☐ A start date and a valid-until date
+☐ Reviewed with the client on a call, not just emailed`,
+    },
+  ],
+};
+
 /* Ready-to-edit starting content for a new Sales Toolkit. Brackets are placeholders. */
 export const STARTER_KIT: {
   name: string;
@@ -88,7 +150,8 @@ Would it make sense to look at whether we could do the same for you?`,
     items: SALES_COURSE,
   },
   { name: "Case Studies & Proof", emoji: "🏆", description: "Results, testimonials and success stories to share with leads.", items: [] },
-  { name: "Pricing & Proposals", emoji: "💰", description: "Price lists, packages and proposal examples.", items: [] },
+  { name: "Price Lists & Packages", emoji: "💰", description: "Current prices, packages and what each one includes.", items: [] },
+  PROPOSAL_EXAMPLES,
   {
     name: "Email & Message Templates",
     emoji: "✉️",

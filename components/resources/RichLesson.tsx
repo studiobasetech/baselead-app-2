@@ -233,11 +233,11 @@ export function LessonHero({
   total?: number;
 }) {
   const mod = moduleOf(description);
-  const theme = themeFor(mod?.number);
+  const theme = themeFor(mod?.number, mod?.name);
   const minutes = readMinutes(body);
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0B0B0F]">
-      {mod && <LessonCover moduleNumber={mod.number} large className="h-40 w-full sm:h-48" />}
+      {mod && <LessonCover moduleNumber={mod.number} moduleName={mod.name} large className="h-40 w-full sm:h-48" />}
       <div className="relative p-6">
         {!mod && (
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_120%_at_0%_0%,rgba(59,130,246,0.18),transparent_55%)]" />

@@ -36,6 +36,7 @@ import {
   Download,
   LayoutGrid,
   GitBranch,
+  FileSignature,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -2005,6 +2006,14 @@ function LeadDetailPanel({
               ? "In Pipeline"
               : "Add to Pipeline"}
         </button>
+
+        <a
+          href={`/proposals?lead=${lead.id}`}
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#A78BFA]/30 bg-[#A78BFA]/[0.06] py-3 text-sm font-medium text-[#A78BFA] transition hover:bg-[#A78BFA]/15"
+        >
+          <FileSignature size={15} />
+          Create proposal
+        </a>
       </div>
 
       <div className="mt-6 border-t border-white/10 pt-5">
