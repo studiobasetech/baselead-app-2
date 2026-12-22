@@ -47,15 +47,15 @@ export default function DailyBrief() {
   }, [load]);
 
   return (
-    <section className="mt-5 rounded-2xl border border-[#202020] bg-[#0D0D0D] p-5">
+    <section className="mt-4 rounded-2xl border border-[#202020] bg-[#0D0D0D] px-4 py-3.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="bl-icon-tile" style={{ "--tab": "#3B82F6" } as CSSProperties}>
-            <Sparkles size={16} strokeWidth={2.2} />
+          <span className="bl-icon-tile !h-8 !w-8 !rounded-lg" style={{ "--tab": "#3B82F6" } as CSSProperties}>
+            <Sparkles size={14} strokeWidth={2.2} />
           </span>
           <div>
-            <h2 className="text-base font-semibold">Your brief for today</h2>
-            <p className="text-xs text-gray-500">The 3 moves most likely to bring you a client today.</p>
+            <h2 className="text-sm font-semibold">Your brief for today</h2>
+            <p className="hidden text-[11px] text-gray-500 sm:block">The 3 moves most likely to bring you a client today.</p>
           </div>
         </div>
         <button
@@ -67,13 +67,15 @@ export default function DailyBrief() {
         </button>
       </div>
 
-      <div className="mt-4 grid gap-3 md:grid-cols-3">
+      <div className="mt-3 grid gap-2 md:grid-cols-3">
         {actions === null &&
           [0, 1, 2].map((index) => (
-            <div key={index} className="rounded-xl border border-[#202020] p-4">
-              <Bone className="h-8 w-8 !rounded-lg" />
-              <Bone className="mt-3 h-3.5 w-3/4" />
-              <Bone className="mt-2 h-3 w-full opacity-70" />
+            <div key={index} className="flex items-center gap-3 rounded-xl border border-[#202020] px-3 py-2.5">
+              <Bone className="h-7 w-7 shrink-0 !rounded-lg" />
+              <div className="min-w-0 flex-1">
+                <Bone className="h-3 w-3/4" />
+                <Bone className="mt-1.5 h-2.5 w-full opacity-70" />
+              </div>
             </div>
           ))}
 
@@ -89,21 +91,18 @@ export default function DailyBrief() {
             <Link
               key={action.title + index}
               href={action.href}
-              className="group flex flex-col rounded-xl border border-[#202020] bg-white/[0.02] p-4 transition hover:-translate-y-0.5"
+              className="group flex items-center gap-3 rounded-xl border border-[#202020] bg-white/[0.02] px-3 py-2.5 transition hover:-translate-y-0.5"
               data-hover-accent="1"
               style={{ "--hover-accent": meta.color } as CSSProperties}
             >
-              <div className="flex items-center justify-between">
-                <span className="bl-icon-tile !h-8 !w-8 !rounded-lg" style={{ "--tab": meta.color } as CSSProperties}>
-                  <meta.icon size={14} strokeWidth={2.2} />
-                </span>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-600">{index + 1}</span>
-              </div>
-              <p className="mt-3 text-sm font-semibold">{action.title}</p>
-              <p className="mt-1 text-xs leading-5 text-gray-500">{action.reason}</p>
-              <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#3B82F6] opacity-80 transition group-hover:opacity-100">
-                Open <ArrowRight size={12} className="transition group-hover:translate-x-0.5" />
+              <span className="bl-icon-tile !h-7 !w-7 shrink-0 !rounded-lg" style={{ "--tab": meta.color } as CSSProperties}>
+                <meta.icon size={13} strokeWidth={2.2} />
               </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-semibold">{action.title}</span>
+                <span className="block truncate text-[11px] text-gray-500" title={action.reason}>{action.reason}</span>
+              </span>
+              <ArrowRight size={14} className="shrink-0 text-[#3B82F6] opacity-60 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
             </Link>
           );
         })}

@@ -2526,5 +2526,7 @@
 "Add the four TELNYX_ keys in Vercel → Environment Variables, then redeploy.": "Agrega las cuatro claves TELNYX_ en Vercel → Environment Variables y vuelve a desplegar.",
 "Open Phone setup": "Abrir configuración del teléfono",
 "Follow-ups, reply detection and reminders run automatically every day once BaseLead is online (Vercel). Use “Check replies & run follow-ups” on Today to run them right away.": "Los seguimientos, la detección de respuestas y los recordatorios se ejecutan automáticamente cada día cuando BaseLead está en línea (Vercel). Usa “Revisar respuestas y ejecutar seguimientos” en Hoy para ejecutarlos al instante.",
-"Automation, notifications, bookings, proposals and calls can run on the server.": "La automatización, notificaciones, reservas, propuestas y llamadas pueden ejecutarse en el servidor."
+"Automation, notifications, bookings, proposals and calls can run on the server.": "La automatización, notificaciones, reservas, propuestas y llamadas pueden ejecutarse en el servidor.",
+"Voice": "Voz",
+"Talk with Eva, out loud": "Habla con Eva en voz alta"
 }
