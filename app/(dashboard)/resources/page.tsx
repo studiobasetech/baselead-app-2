@@ -216,7 +216,7 @@ export default function ResourcesPage() {
       // Refresh lessons that still have the first version's examples (not edited by the team).
       const outdated = existing.filter((item) => {
         const lesson = byTitle.get(item.title);
-        return Boolean(lesson) && item.body !== lesson?.body && /Kimberley|Austin Artistic Dental|Studio Base|dental clinics|Round Rock|Clinic X|new patients|online booking|website design|AI chatbot|\$4,500|course for selling to businesses|clinics recover|owns a clinic/.test(item.body || "");
+        return Boolean(lesson) && item.body !== lesson?.body && /Kimberley|Austin Artistic Dental|Studio Base|dental clinics|Round Rock|Clinic X|new patients|online booking|website design|AI chatbot|\$4,500|course for selling to businesses|clinics recover|owns a clinic|Sales Toolkit → Proposals/.test(item.body || "");
       });
       if (outdated.length) {
         await Promise.all(
