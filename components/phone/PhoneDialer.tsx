@@ -315,18 +315,13 @@ export default function PhoneDialer() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={`fixed bottom-20 left-4 z-[60] flex h-16 items-center justify-center gap-2 rounded-full border border-white/15 bg-black ${call ? "px-6" : "w-16"} text-sm font-semibold shadow-[0_10px_40px_-8px_rgba(34,197,94,0.75)] transition-transform hover:scale-105 lg:bottom-6 lg:left-[264px]`}
-          style={{ color: call && !live ? "#111" : "#fff" }}
+          /* 56 px, centered on the same line as Eva's 64 px orb (4 px higher off the bottom) */
+          className={`fixed bottom-[84px] left-4 z-[60] flex h-14 items-center justify-center gap-2 rounded-full border border-white/15 ${call ? "px-5" : "w-14"} text-sm font-semibold shadow-[0_14px_34px_-10px_rgba(34,197,94,0.75),inset_0_1px_0_rgba(255,255,255,0.3)] transition-transform hover:scale-105 lg:bottom-7 lg:left-[264px]`}
+          style={{ background: call ? (live ? "linear-gradient(145deg,#34D399,#16A34A)" : `linear-gradient(145deg,${GOLD},#F59E0B)`) : "linear-gradient(145deg,#34D399,#16A34A)", color: call && !live ? "#111" : "#fff" }}
           aria-label={t("Phone")}
         >
-          {/* black ring + green center, matching Eva's orb button */}
-          <span
-            aria-hidden
-            className="absolute inset-1.5 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
-            style={{ background: call ? (live ? "linear-gradient(145deg,#34D399,#16A34A)" : `linear-gradient(145deg,${GOLD},#F59E0B)`) : "linear-gradient(145deg,#34D399,#16A34A)" }}
-          />
-          <Phone size={22} fill="currentColor" className="relative" />
-          {call && <span className="relative tabular-nums">{live ? formatDuration(seconds) : t("Calling…")}</span>}
+          <Phone size={22} fill="currentColor" />
+          {call && <span className="tabular-nums">{live ? formatDuration(seconds) : t("Calling…")}</span>}
         </button>
       )}
 
