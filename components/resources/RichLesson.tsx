@@ -27,7 +27,8 @@ function isHeading(line: string) {
   const t = line.trim();
   if (t.length < 3 || t.length > 70) return false;
   if (/^[•☐→"“\d]/.test(t)) return false;
-  const letters = t.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, "");
+  // "EXERCISE (in BaseLead)": the part in brackets may be lowercase
+  const letters = t.replace(/\([^)]*\)/g, "").replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, "");
   return letters.length >= 3 && letters === letters.toUpperCase();
 }
 
@@ -92,8 +93,13 @@ function Rich({ text }: { text: string }) {
 }
 
 function prettyTitle(title: string) {
-  const lower = title.toLowerCase();
-  return lower.charAt(0).toUpperCase() + lower.slice(1);
+  // Sentence case, but keep acronyms like "B2B", "ICP" or "L.A.E.R." and brackets as written
+  const words = title.split(/(\s+)/).map((word, index) => {
+    if (/^\(/.test(word) || /^[A-Z0-9.&/]{2,6}$/.test(word.replace(/[(),:]/g, "")) && /[A-Z]/.test(word) && (word.includes(".") || /\d/.test(word) || /^(ICP|B2B|CRM|AI|FAQ|ROI|USA)$/.test(word.replace(/[(),:]/g, "")))) return word;
+    const lower = word.toLowerCase();
+    return index === 0 ? lower.charAt(0).toUpperCase() + lower.slice(1) : lower;
+  });
+  return words.join("");
 }
 
 function SectionIcon({ title, color }: { title: string; color: string }) {
@@ -260,7 +266,7 @@ export default function RichLesson({ body }: { body: string }) {
                 </span>
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#84CC16]">Your action</p>
-                  <h3 className="text-base font-semibold text-white">{prettyTitle(title.replace(/\s*\(.*\)$/, ""))}{/\(.*\)/.test(title) ? ` ${title.match(/\(.*\)/)?.[0].toLowerCase()}` : ""}</h3>
+                  <h3 className="text-base font-semibold text-white">{prettyTitle(title.replace(/\s*\(.*\)$/, ""))}{/\(.*\)/.test(title) ? ` ${title.match(/\(.*\)/)?.[0]}` : ""}</h3>
                 </div>
               </div>
               <div className="mt-4">
