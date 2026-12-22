@@ -2527,3 +2527,18 @@ html.baselead-light .bl-stay-dark.bl-stay-dark.bl-stay-dark [class*="bg-white/"]
 html.baselead-light .bl-stay-dark.bl-stay-dark.bl-stay-dark [class*="bg-black/"] { background-color: rgba(0, 0, 0, 0.35) !important; }
 html.baselead-light .bl-stay-dark.bl-stay-dark.bl-stay-dark .bg-white { background-color: #ffffff !important; }
 html.baselead-light .bl-stay-dark.bl-stay-dark.bl-stay-dark .text-black { color: #000000 !important; }
+
+/* Course hero (Sales Academy) in light mode: soft light card with dark text */
+html.baselead-light .bl-course-hero {
+  background: linear-gradient(135deg, #ffffff 0%, #f4f7ff 55%, #f6f1ff 100%) !important;
+  border-color: rgba(0, 0, 0, 0.07) !important;
+  box-shadow: 0 20px 50px -30px rgba(30, 41, 59, 0.35);
+}
+html.baselead-light .bl-course-hero .bl-course-hero-glow { opacity: 0.45; }
+html.baselead-light .bl-course-hero h2 { color: #0b0b12 !important; }
+html.baselead-light .bl-course-hero .bl-course-cta {
+  background: #0b0b12 !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 30px -12px rgba(11, 11, 18, 0.55);
+}
+html.baselead-light .bl-course-hero .text-\[\#93C5FD\] { color: #2563eb !important; }
