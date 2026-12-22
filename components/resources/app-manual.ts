@@ -7,7 +7,7 @@ import type { CourseLesson } from "@/components/resources/sales-course";
 
 export const MANUAL_FOLDER_NAME = "Instructive Manual for BaseLead AI";
 /** Bump this when lessons change: every workspace refreshes its copy automatically. */
-export const MANUAL_VERSION = "manual-v2";
+export const MANUAL_VERSION = "manual-v3";
 
 export const APP_MANUAL: CourseLesson[] = [
   /* ---------------- MODULE 1 · GETTING STARTED ---------------- */
@@ -42,10 +42,10 @@ THE BASELEAD WORKFLOW IN ONE MINUTE
 NEED HELP?
 • Ask BaseLead AI (bottom-right button) answers questions about your leads and deals.
 • Eva, the voice assistant, can talk you through things out loud.
-• Support: use the Help Center link in Settings or email the support address on the Terms page.
+• Help Center: Settings → Help Center has guides and the support contact.
 
 EXERCISE
-Open the left menu and look at each section once: Today, Dashboard, Leads, Pipeline, Outreach, Calls, Sequences, Sales Toolkit, Calendar, Reports, Team Performance, Integrations and Settings. You'll learn each one in this manual.`,
+Open the left menu and look at each section once: Today, Leads, Pipeline, Outreach (Emails and Proposals), Calls, Sequences, Sales Toolkit, Calendar, Reports (with the Dashboard), Team Performance, Integrations and Settings. You'll learn each one in this manual.`,
   },
   {
     title: "Your account, free trial and plans",
@@ -123,7 +123,8 @@ KEYBOARD SHORTCUTS (computer)
 • ⌘K: open search
 • N: new lead search
 • A: Ask BaseLead AI
-• G then T / D / L: go to Today, Dashboard or Leads
+• G then T / L: go to Today or Leads
+• G then D: open the Dashboard (first tab in Reports)
 • G then P / O / S: go to Pipeline, Outreach or Sequences
 • G then C / R: go to Calendar or Reports
 • ?: show all shortcuts · Esc: close
@@ -344,7 +345,7 @@ Click a lead to see:
 • Contact information, address, website and social media links
 • Opportunity score, reasons and recommended services
 • Estimated deal value
-• Actions: Add to Pipeline, Generate Outreach (AI email), Call, open the full profile
+• Actions: Generate Outreach (AI email), Add to Pipeline, Create proposal, Call, open the full profile
 
 EXPORT
 • "Export CSV" downloads your leads as a spreadsheet.
@@ -380,7 +381,8 @@ Click a deal to open its panel:
 • Value, stage, contact details and score
 • Notes: write what you learned in calls (saved for your whole team)
 • Activity: every email, call, meeting and change, in order
-• Actions: edit, generate an email, call, delete
+• Create proposal: opens a new proposal with the client and deal value already filled in
+• Actions: edit, generate an email, call, mark as lost
 
 ADD A DEAL MANUALLY
 • Click "Add Lead" to add a business you met in person or that referred to you.
@@ -423,7 +425,10 @@ Add a task for tomorrow, move it to In progress, then mark it done.`,
     title: "Dashboard and Reports",
     description: "Module 4 · Manage your deals — See how your sales are going and where to improve.",
     tags: ["manual", "dashboard", "reports"],
-    body: `THE DASHBOARD
+    body: `WHERE TO FIND THEM
+Open Reports in the menu. The Dashboard is the first tab; the detailed reports are in the tabs next to it.
+
+THE DASHBOARD
 A quick overview of your business:
 • New leads, high-intent leads, contacted and responded
 • Pipeline by stage and estimated value
@@ -431,8 +436,8 @@ A quick overview of your business:
 • Lead sources and target locations
 Filter by time (last 7 days, all time) and location.
 
-REPORTS
-Deeper numbers, in tabs:
+THE REPORT TABS
+Deeper numbers:
 • Overview: total leads, contacted, conversion rate, pipeline value
 • Lead Performance: leads by industry and by source, average opportunity, top opportunities
 • Pipeline Report: deals by stage, conversion funnel, estimated pipeline
@@ -443,8 +448,8 @@ Use the filters at the top (time period, location, lead group) to focus.
 
 HOW TO USE THEM
 • Weekly: check reply rate, meetings booked and deals won.
-• If you have many leads but few replies, improve your emails (Sales Academy, Lesson 6).
-• If you have meetings but few wins, improve your proposals and closing (Lessons 12–13).
+• If you have many leads but few replies, improve your emails (Sales Academy, Outreach module).
+• If you have meetings but few wins, improve your proposals and closing (Sales Academy, Closing module).
 
 EXERCISE
 Open Reports → Outreach Report and find your reply rate for the last 7 days.`,
@@ -613,8 +618,16 @@ Create a test event for tomorrow linked to one of your leads and open "Prepare M
     title: "Proposals and e-signature",
     description: "Module 7 · Meetings & proposals — Create a proposal and get it signed online.",
     tags: ["manual", "proposals"],
-    body: `CREATE A PROPOSAL
-1. Go to Sales Toolkit → Proposals → New proposal.
+    body: `WHERE PROPOSALS LIVE
+• Outreach has two tabs at the top: Emails and Proposals. Proposals are the natural next step after a meeting.
+
+THE FASTEST WAY: FROM THE DEAL
+1. Open the lead (Leads page) or the deal (Pipeline).
+2. Click "Create proposal".
+3. A new proposal opens with the client, email and deal value already filled in. Adjust and save.
+
+FROM OUTREACH
+1. Go to Outreach → Proposals → New proposal.
 2. Choose the client (lead) and write a title.
 3. Add an introduction in your client's words: their goal and problem.
 4. Add line items: each service or product, quantity and price.
@@ -700,7 +713,9 @@ The Sales Toolkit is your team's library: everything a salesperson needs to sell
 WHAT'S INCLUDED FOR FREE
 • Sales Academy: a complete 16-lesson sales course for any industry.
 • This Instructive Manual for BaseLead AI.
+• Proposal examples: a folder where managers upload model proposals and package sheets for reps to copy from.
 • "Add starter kit" creates ready-to-edit folders: Sales Pitch, Objection Handling, Case Studies, Pricing, Email Templates.
+• Proposals themselves are created in Outreach → Proposals, not in the Toolkit.
 
 ORGANIZE WITH FOLDERS (managers)
 • "New folder": choose an emoji, name and description.
@@ -720,7 +735,7 @@ FIND AND USE
 • Open, copy text, download, and mark lessons as completed.
 
 EXERCISE
-Create a folder called "Price Lists" and upload your current price list or add it as text.`,
+Open the Proposal examples folder and upload one of your best past proposals (or a package sheet) for your team to copy from.`,
   },
 
   /* ---------------- MODULE 9 · AI ASSISTANTS & ACCOUNT ---------------- */
