@@ -2550,3 +2550,26 @@ html.baselead-light .bl-stay-dark.bl-stay-dark.bl-stay-dark .text-blue-200 { col
 html.baselead-light .bl-stay-dark.bl-stay-dark.bl-stay-dark .text-blue-100 { color: #dbeafe !important; }
 html.baselead-light .bl-assistant .text-blue-200 { color: #2563eb !important; }
 html.baselead-light .bl-assistant .text-blue-100 { color: #1d4ed8 !important; }
+
+/* Eva in light mode: a light pill and a light floating window (instead of black). */
+html.baselead-light .bl-eva-pill.bl-eva-pill {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #0f172a !important;
+  box-shadow: 0 12px 30px -14px rgba(59, 130, 246, 0.55), 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+}
+html.baselead-light .bl-eva-pill.bl-eva-pill:hover { border-color: rgba(59, 130, 246, 0.45) !important; }
+html.baselead-light .bl-eva-window.bl-eva-window {
+  color-scheme: light;
+  background-color: rgba(255, 255, 255, 0.97) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 30px 80px -24px rgba(37, 99, 235, 0.35), 0 8px 24px -12px rgba(15, 23, 42, 0.15) !important;
+}
+html.baselead-light .bl-eva-window .text-gray-200,
+html.baselead-light .bl-eva-window .text-gray-300 { color: #3a3a3c !important; }
+html.baselead-light .bl-eva-window textarea,
+html.baselead-light .bl-eva-window input { color: #1d1d1f; }
+html.baselead-light .bl-eva-window [class*="border-white/"] { border-color: rgba(0, 0, 0, 0.08) !important; }
+html.baselead-light .bl-eva-window [class*="bg-white/[0.0"] { background: #f5f5f7 !important; }
+html.baselead-light .bl-eva-window .text-blue-200 { color: #2563eb !important; }
+html.baselead-light .bl-eva-window .text-blue-100 { color: #1d4ed8 !important; }

@@ -49,7 +49,7 @@ const STATUS_STYLE: Record<string, { label: string; color: string }> = {
   declined: { label: "Declined", color: "#F22F46" },
 };
 
-/** "$2,000 – $5,000" or "5K" → a single number (the middle of a range). */
+/** "$2,000 – $5,000" or "5K" → one number (the top of a range, same as the Pipeline shows). */
 function estimateValue(raw: unknown): number {
   if (typeof raw === "number") return Number.isFinite(raw) ? Math.round(raw) : 0;
   if (typeof raw !== "string") return 0;
@@ -58,7 +58,7 @@ function estimateValue(raw: unknown): number {
     .map((match) => Number(match[1]) * (match[2] === "M" ? 1_000_000 : match[2] === "K" ? 1000 : 1))
     .filter((number) => number > 0);
   if (!numbers.length) return 0;
-  return Math.round(numbers.slice(0, 2).reduce((sum, number) => sum + number, 0) / Math.min(2, numbers.length));
+  return Math.round(Math.max(...numbers));
 }
 
 function emptyDraft(): Draft {
@@ -126,9 +126,17 @@ export default function ProposalsWorkspace({ embedded = false }: { embedded?: bo
         .select("company, name, email, deal_value, services, ai_recommendations")
         .eq("id", leadId)
         .maybeSingle();
-      const recs = (deal?.ai_recommendations ?? null) as { estimated_project_value?: unknown } | null;
+      const recs = (deal?.ai_recommendations ?? null) as { estimated_project_value?: unknown; recommended_services?: unknown } | null;
       const value = Number(deal?.deal_value) || estimateValue(recs?.estimated_project_value);
-      const services = Array.isArray(deal?.services) ? (deal.services as unknown[]).filter((item): item is string => typeof item === "string" && Boolean(item.trim())) : [];
+      const serviceNames = (list: unknown): string[] =>
+        Array.isArray(list)
+          ? list
+              .map((item) => (typeof item === "string" ? item : item && typeof item === "object" && "name" in item ? String((item as { name?: unknown }).name ?? "") : ""))
+              .map((item) => item.trim())
+              .filter(Boolean)
+          : [];
+      const fromLead = serviceNames(deal?.services);
+      const services = fromLead.length ? fromLead : serviceNames(recs?.recommended_services);
       const company = lead?.company || deal?.company || lead?.name || deal?.name || "";
       setDraft({
         ...emptyDraft(),
