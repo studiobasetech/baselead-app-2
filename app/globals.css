@@ -2674,10 +2674,11 @@ html.baselead-light .bl-dial-key {
 html.baselead-light .bl-dial-key span { color: #111114 !important; }
 html.baselead-light .bl-dial-key span + span { color: #9aa0aa !important; }
 html.baselead-light .bl-dial-key:hover {
-  border-color: rgba(59, 130, 246, 0.35) !important;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.08), 0 8px 18px -10px rgba(15, 23, 42, 0.25) !important;
+  background: #fafafa !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 18px -10px rgba(15, 23, 42, 0.25) !important;
 }
-html.baselead-light .bl-dial-key:hover span + span { color: #3b82f6 !important; }
+html.baselead-light .bl-dial-key:hover span + span { color: #6b7280 !important; }
 html.baselead-light .bl-dial-key:active { background: #f3f6fb !important; }
 html.baselead-light .bl-call-btn { box-shadow: 0 10px 24px -12px rgba(22, 163, 74, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important; }
 html.baselead-light .bl-call-btn:disabled { opacity: 0.5 !important; box-shadow: none !important; }

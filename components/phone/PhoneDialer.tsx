@@ -63,10 +63,10 @@ function Key({ digit, letters, onPress, size = "md" }: { digit: string; letters:
     <button
       type="button"
       onClick={() => onPress(digit)}
-      className={`bl-dial-key group relative mx-auto flex ${box} flex-col items-center justify-center rounded-full border border-white/[0.08] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.015))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_8px_20px_-12px_rgba(0,0,0,0.9)] transition duration-150 hover:border-[#22C55E]/50 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_0_22px_-6px_rgba(34,197,94,0.65)] active:scale-95`}
+      className={`bl-dial-key group relative mx-auto flex ${box} flex-col items-center justify-center rounded-full border border-white/[0.08] bg-[linear-gradient(160deg,rgba(255,255,255,0.09),rgba(255,255,255,0.015))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_8px_20px_-12px_rgba(0,0,0,0.9)] transition duration-150 hover:border-white/20 hover:bg-[linear-gradient(160deg,rgba(255,255,255,0.13),rgba(255,255,255,0.03))] active:scale-95`}
     >
       <span className={`${size === "md" ? "text-[26px]" : "text-lg"} font-light leading-none tabular-nums`}>{digit}</span>
-      {letters && <span className="mt-0.5 text-[8.5px] font-semibold tracking-[0.22em] text-gray-500 group-hover:text-[#86EFAC]">{letters}</span>}
+      {letters && <span className="mt-0.5 text-[8.5px] font-semibold tracking-[0.22em] text-gray-500 group-hover:text-gray-300">{letters}</span>}
     </button>
   );
 }
