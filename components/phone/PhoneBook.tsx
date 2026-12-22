@@ -107,7 +107,11 @@ export default function PhoneBook() {
       list.push({
         id,
         company: str(row.company) || str(row.name) || "Unnamed business",
-        contact: str(row.company) ? str(row.name) || str(row.contact_name) : str(row.contact_name),
+        contact: (() => {
+          const person = str(row.contact_name) || (str(row.company) ? str(row.name) : null);
+          const company = str(row.company) || str(row.name) || "";
+          return person && person.toLowerCase() !== company.toLowerCase() ? person : null;
+        })(),
         phone,
         email: firstEmail(row),
         city: str(row.city) || str(row.location) || str(raw.city),
@@ -265,7 +269,7 @@ export default function PhoneBook() {
                           data-active={active}
                           className="bl-pb-row group flex h-12 w-full items-center gap-3 rounded-lg px-2 text-left"
                         >
-                          <span className="min-w-0 flex-1">
+                          <span className="min-w-0 flex-[3]">
                             <span className="bl-pb-ink block truncate text-[14px] font-medium" data-no-translate>
                               {entry.company}
                             </span>
@@ -275,7 +279,7 @@ export default function PhoneBook() {
                               </span>
                             )}
                           </span>
-                          <span className="bl-pb-dots hidden flex-1 self-center sm:block" aria-hidden />
+                          <span className="bl-pb-dots hidden min-w-4 flex-1 self-center 2xl:block" aria-hidden />
                           <span className="bl-pb-ink shrink-0 font-mono text-[12.5px] tabular-nums" data-no-translate>
                             {formatPhone(entry.phone || entry.people[0]?.phone)}
                           </span>

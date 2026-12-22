@@ -2783,7 +2783,7 @@ html.baselead-light .bl-calls-seg-item[data-active="false"] { color: rgba(60, 60
   --pb-paper: #111216;
   --pb-paper-2: #0d0e12;
   --pb-line: rgba(255, 255, 255, 0.055);
-  --pb-margin: rgba(244, 114, 182, 0.22);
+  --pb-margin: rgba(59, 130, 246, 0.18);
   --pb-ink: #f2f2f5;
   --pb-muted: #8b8f99;
   --pb-accent: #60a5fa;
@@ -2798,7 +2798,7 @@ html.baselead-light .bl-phonebook {
   --pb-paper: #fffdf8;
   --pb-paper-2: #fbf8f1;
   --pb-line: rgba(59, 130, 246, 0.11);
-  --pb-margin: rgba(244, 114, 182, 0.35);
+  --pb-margin: rgba(59, 130, 246, 0.22);
   --pb-ink: #1d1d1f;
   --pb-muted: #7a7f8a;
   --pb-accent: #2563eb;
@@ -2918,19 +2918,30 @@ html.baselead-light .bl-pb-spine {
 .bl-pb-chip { color: var(--pb-muted); background: var(--pb-field); border: 1px solid var(--pb-field-border); }
 .bl-pb-chip[data-active="true"] { color: #ffffff; background: #3b82f6; border-color: #3b82f6; }
 
-/* A–Z thumb tabs on the edge of the book */
+/* A–Z thumb tabs on the edge of the book: neutral graphite, blue for the open letter */
 .bl-pb-tab {
   margin: 1px 0;
-  color: rgba(255, 255, 255, 0.92);
-  background: hsl(calc(215 + var(--i) * 5) 62% 46%);
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.15), 2px 2px 6px -2px rgba(0, 0, 0, 0.5);
+  color: #c7cad1;
+  background: linear-gradient(90deg, #1b1d23, #23262e);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 2px 2px 6px -3px rgba(0, 0, 0, 0.6);
   transform: translateX(-6px);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, opacity 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
-.bl-pb-tab:hover:not(:disabled) { transform: translateX(0); filter: brightness(1.12); }
-.bl-pb-tab[data-active="true"] { transform: translateX(2px); filter: brightness(1.2) saturate(1.2); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 4px 4px 14px -4px rgba(59, 130, 246, 0.8); }
-.bl-pb-tab:disabled { opacity: 0.28; }
-html.baselead-light .bl-pb-tab { background: hsl(calc(215 + var(--i) * 5) 75% 62%); box-shadow: 2px 2px 6px -3px rgba(15, 23, 42, 0.35); }
+.bl-pb-tab:hover:not(:disabled) { transform: translateX(0); color: #ffffff; background: linear-gradient(90deg, #262a33, #2f3440); }
+.bl-pb-tab[data-active="true"] {
+  transform: translateX(2px);
+  color: #ffffff;
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+  box-shadow: 0 0 0 1px rgba(147, 197, 253, 0.35), 4px 4px 14px -4px rgba(59, 130, 246, 0.7);
+}
+.bl-pb-tab:disabled { opacity: 0.3; }
+html.baselead-light .bl-pb-tab {
+  color: #4b5563;
+  background: linear-gradient(90deg, #eef1f6, #ffffff);
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08), 2px 2px 6px -4px rgba(15, 23, 42, 0.3);
+}
+html.baselead-light .bl-pb-tab:hover:not(:disabled) { color: #111827; background: #ffffff; }
+html.baselead-light .bl-pb-tab[data-active="true"] { color: #ffffff; background: linear-gradient(90deg, #2563eb, #3b82f6); }
 
 /* Page turn when you change letter or contact */
 @keyframes bl-pb-turn {
