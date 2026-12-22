@@ -100,7 +100,7 @@ export function EvaOrb({ level, status }: { level: React.MutableRefObject<number
 /* The call panel: used in the website popup and inside Ask BaseLead. */
 export default function EvaPanel({ onClose, onLink, embedded = false }: { onClose?: () => void; onLink?: () => void; embedded?: boolean }) {
   const eva = useEva();
-  const { status, inCall, msgs, caption, interim, micOn, micSupported, step, level, mode, lang, registerInput } = eva;
+  const { status, inCall, msgs, caption, interim, micOn, micSupported, micAsking, step, level, mode, lang, registerInput } = eva;
   const tr = (en: string, es: string) => (lang === "es" ? es : en);
   const [input, setInput] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
@@ -124,7 +124,7 @@ export default function EvaPanel({ onClose, onLink, embedded = false }: { onClos
 
   const statusText: Record<EvaStatus, string> = {
     idle: tr("Ready when you are", "Lista cuando tú lo estés"),
-    connecting: tr("Connecting…", "Conectando…"),
+    connecting: micAsking ? tr("Allow the microphone to talk with Eva", "Permite el micrófono para hablar con Eva") : tr("Connecting…", "Conectando…"),
     speaking: tr("Eva is speaking", "Eva está hablando"),
     listening: micSupported && micOn ? tr("Listening… go ahead", "Te escucho… adelante") : tr("Type your message", "Escribe tu mensaje"),
     thinking: tr("One moment…", "Un momento…"),

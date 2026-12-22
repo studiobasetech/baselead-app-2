@@ -79,6 +79,8 @@ type EvaApi = {
   interim: string;
   micOn: boolean;
   micSupported: boolean;
+  /** true while the browser is asking for microphone access */
+  micAsking: boolean;
   step: ConvState["step"];
   level: React.MutableRefObject<number>;
   startCall: () => void;
@@ -110,6 +112,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
   const [micSupported, setMicSupported] = useState(false);
   const [step, setStep] = useState<ConvState["step"]>("chat");
   const [widgetOpen, setWidgetOpen] = useState(false);
+  const [micAsking, setMicAsking] = useState(false);
 
   const conv = useRef<ConvState>(initialState());
   const audio = useRef<HTMLAudioElement | null>(null);
@@ -446,11 +449,31 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     actx.current?.resume().catch(() => {});
   }, []);
 
+  /**
+   * Ask the browser for the microphone (the permission prompt shows the first time).
+   * Resolves true when Eva can listen.
+   */
+  const askMicrophone = useCallback(async () => {
+    if (!getSR()) return false;
+    const media = typeof navigator !== "undefined" ? navigator.mediaDevices : undefined;
+    if (!media?.getUserMedia) return true; // the speech engine will ask by itself
+    try {
+      setMicAsking(true);
+      const stream = await media.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop()); // only needed the permission
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setMicAsking(false);
+    }
+  }, []);
+
   const startCall = useCallback(() => {
     langRef.current = lang;
     voiceOk.current = true;
     setMicSupported(!!getSR());
-    ensureAudio();
+    ensureAudio(); // inside the click, so the browser allows Eva's voice
     conv.current = initialState();
     history.current = [];
     setStep("chat");
@@ -460,18 +483,40 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
     setStatus("connecting");
     const greet: LineId = mode === "app" ? "greetApp" : "greetSite";
     for (const part of splitSentences(LINES[greet][lang])) void fetch(voiceUrl(part, lang)).catch(() => {});
-    setTimeout(() => {
-      if (inCallRef.current) speak(greet);
-    }, 700);
-  }, [lang, mode, speak, ensureAudio]);
+
+    void askMicrophone().then((allowed) => {
+      if (!inCallRef.current) return;
+      if (!allowed && getSR()) {
+        setMicOn(false);
+        micOnRef.current = false;
+      } else {
+        setMicOn(true);
+        micOnRef.current = true;
+      }
+      // greet, then explain how to turn the mic on if it was blocked
+      speak(greet, !allowed && getSR() ? () => speak("micBlocked") : undefined);
+    });
+  }, [lang, mode, speak, ensureAudio, askMicrophone]);
 
   const toggleMic = useCallback(() => {
     const next = !micOnRef.current;
-    setMicOn(next);
-    micOnRef.current = next;
-    if (!next) stopListening();
-    else if (inCallRef.current && status === "listening") startListening();
-  }, [status, startListening, stopListening]);
+    if (!next) {
+      setMicOn(false);
+      micOnRef.current = false;
+      stopListening();
+      return;
+    }
+    // turning it on: ask the browser again (it shows the prompt if it can)
+    void askMicrophone().then((allowed) => {
+      if (!allowed) {
+        if (inCallRef.current) speak("micBlocked");
+        return;
+      }
+      setMicOn(true);
+      micOnRef.current = true;
+      if (inCallRef.current && status === "listening") startListening();
+    });
+  }, [status, startListening, stopListening, askMicrophone, speak]);
 
   // voice level for the orb
   useEffect(() => {
@@ -524,6 +569,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       interim,
       micOn,
       micSupported,
+      micAsking,
       step,
       level,
       startCall,
@@ -534,7 +580,7 @@ export function EvaProvider({ mode, children }: { mode: EvaMode; children: React
       widgetOpen,
       setWidgetOpen,
     }),
-    [mode, lang, status, inCall, msgs, caption, interim, micOn, micSupported, step, startCall, endCall, send, toggleMic, registerInput, widgetOpen]
+    [mode, lang, status, inCall, msgs, caption, interim, micOn, micSupported, micAsking, step, startCall, endCall, send, toggleMic, registerInput, widgetOpen]
   );
 
   return <EvaContext.Provider value={api}>{children}</EvaContext.Provider>;

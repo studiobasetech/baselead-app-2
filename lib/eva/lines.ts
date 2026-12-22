@@ -19,6 +19,10 @@ export const LINES = {
     es: "¡Hola! Soy Eva, tu asistente de BaseLead. Pregúntame a quién llamar hoy, cómo va tu pipeline o sobre cualquiera de tus leads.",
   },
   hello: { en: "Hi there! How can I help you?", es: "¡Hola! ¿En qué te puedo ayudar?" },
+  micBlocked: {
+    en: "I can't hear you yet, because the microphone is blocked. To talk with me, allow the microphone in your browser, or just type your message below.",
+    es: "Todavía no te escucho porque el micrófono está bloqueado. Para hablar conmigo, permite el micrófono en tu navegador, o escribe tu mensaje abajo.",
+  },
   what: {
     en: "BaseLead finds real businesses that need what you sell, and the person who decides. It scores each one with AI, writes the emails, follows up for you, and lets your team call leads from one app.",
     es: "BaseLead encuentra negocios reales que necesitan lo que vendes, y a la persona que decide. Califica cada uno con inteligencia artificial, escribe los correos, da seguimiento por ti y permite que tu equipo llame a los leads desde una sola app.",
