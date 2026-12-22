@@ -2469,11 +2469,6 @@ html.baselead-light .bl-dial-key {
 }
 html.baselead-light .bl-dial-key span { color: #111114 !important; }
 html.baselead-light .bl-dial-key span + span { color: #8a8f98 !important; }
-html.baselead-light .bl-dial-key:hover {
-  border-color: rgba(34, 197, 94, 0.55) !important;
-  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.15), 0 0 18px -6px rgba(34, 197, 94, 0.6) !important;
-}
-html.baselead-light .bl-dial-key:hover span + span { color: #16a34a !important; }
 html.baselead-light .bl-phone-ctrl {
   background-color: #f1f2f5 !important;
   border-color: rgba(0, 0, 0, 0.08) !important;
