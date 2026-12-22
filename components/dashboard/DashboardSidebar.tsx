@@ -473,6 +473,20 @@ export default function DashboardSidebar() {
           >
             + {t("New Search")}
           </Link>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              window.dispatchEvent(new CustomEvent("baselead:command"));
+            }}
+            className="group mt-3 flex h-11 w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 text-sm text-gray-500 transition hover:border-[#3B82F6]/40 hover:bg-white/[0.05] hover:text-gray-300"
+            aria-label={t("Search")}
+          >
+            <Search size={16} className="text-[#3B82F6]" />
+            <span className="flex-1 text-left">{t("Search")}…</span>
+            <kbd className="bl-kbd hidden lg:inline-flex">⌘K</kbd>
+          </button>
         </div>
       )}
 

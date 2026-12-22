@@ -219,17 +219,7 @@ export default function CommandBar() {
 
   return (
     <>
-      {/* Desktop search pill (bottom-right, above Ask BaseLead) */}
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="bl-cmd-trigger fixed bottom-[86px] right-6 z-[60] hidden items-center gap-2 rounded-full border border-white/10 bg-[#111114] px-3.5 py-2 text-xs font-medium text-[#A1A1AA] shadow-lg transition hover:border-[#3B82F6]/50 hover:text-white lg:flex"
-        aria-label="Open command bar"
-      >
-        <Search className="h-3.5 w-3.5 text-[#3B82F6]" />
-        Search
-        <kbd className="bl-kbd">⌘K</kbd>
-      </button>
+      {/* The search button lives in the sidebar (DashboardSidebar); ⌘K still opens it. */}
 
       {open && (
         <div className="bl-cmd-open fixed inset-0 z-[120] flex items-start justify-center px-4 pt-[12vh]" onMouseDown={close}>
