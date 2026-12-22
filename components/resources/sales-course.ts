@@ -1,6 +1,7 @@
 /*
  * The complete BaseLead Sales Course: numbered lessons for the "Sales Training" folder
- * in Sales Toolkit. Works for any business that sells to other businesses.
+ * in Sales Toolkit. Works for anyone who sells to businesses — services, products,
+ * software, insurance, construction, marketing, supplies… Free for every BaseLead user.
  * Edit freely: each lesson becomes a normal resource your team can update.
  */
 export type CourseLesson = { title: string; description: string; body: string; tags: string[] };
@@ -11,7 +12,7 @@ export const SALES_COURSE: CourseLesson[] = [
     description: "Module 1 · Foundations — what you'll learn and the mindset of a top seller.",
     tags: ["course", "foundations"],
     body: `WHAT THIS COURSE IS
-A practical, step-by-step sales course for selling to businesses (B2B). Every lesson takes 5–10 minutes and ends with an exercise you do inside BaseLead. Mark each lesson as complete so your progress is saved.
+A practical, step-by-step sales course for anyone who sells to businesses (B2B) — whatever you sell: cleaning or construction services, insurance, marketing, software, equipment, supplies, consulting or anything else. Every lesson takes 5–10 minutes and ends with an exercise you do inside BaseLead. Mark each lesson as complete so your progress is saved.
 
 THE 6 MODULES
 1. Foundations: your offer, your ideal client and the sales process
@@ -20,6 +21,9 @@ THE 6 MODULES
 4. Conversations: discovery calls, demos and objections
 5. Closing: proposals, pricing and getting the "yes"
 6. Habits: the daily routine and numbers that keep your pipeline full
+
+THE EXAMPLES IN THIS COURSE
+To keep things concrete, many examples follow "Alex", who sells commercial cleaning services to offices and clinics. Others come from insurance, marketing, solar, accounting and supplies. Swap in your own product, clients and numbers as you go.
 
 THE MINDSET OF A TOP SELLER
 • You are a problem-solver, not a beggar. If your service really helps, not reaching out is the disservice.
@@ -41,28 +45,30 @@ Write down: (1) your monthly sales goal in dollars, (2) your average deal value,
     description: "Module 1 · Foundations — value proposition and ideal client profile (ICP).",
     tags: ["course", "foundations", "offer"],
     body: `PEOPLE DON'T BUY SERVICES. THEY BUY RESULTS.
-Nobody wants "a website" or "an AI chatbot". They want more clients, less wasted time or more money. Your job is to connect what you do to the result they want.
+Nobody wants "a cleaning contract", "an insurance policy" or "new software". They want a spotless office that impresses clients, peace of mind, more customers, less wasted time or more money. Your job is to connect what you do to the result they want.
 
 YOUR VALUE PROPOSITION (fill in the blanks)
 "We help [type of business] get [specific result] without [main pain or risk]."
 Examples:
-• "We help dental clinics fill their calendar with new patients without spending on ads that don't work."
-• "We help restaurants answer every call and take reservations 24/7 without hiring more staff."
+• "We help offices and clinics stay spotless every day without managing cleaning staff themselves." (cleaning services)
+• "We help restaurant owners cut their insurance costs without losing coverage." (insurance)
+• "We help contractors get steady new jobs without paying for leads that don't convert." (marketing)
+• "We help factories reduce downtime with same-day replacement parts." (supplies)
 
 YOUR IDEAL CLIENT PROFILE (ICP)
 Be specific. "Small businesses" is not an ICP. Define:
-• Industry: e.g., dental clinics, med spas, law firms, contractors
+• Industry: e.g., law firms, medical offices, restaurants, contractors, gyms, retailers
 • Size: number of employees or locations
 • Location: cities or regions you can serve
-• Signal of need: e.g., no website, bad reviews, slow to answer, outdated site
+• Signal of need: e.g., growing or moving, bad reviews about the problem you solve, outdated equipment, no online presence, recently opened
 • Who decides: owner, office manager, marketing director
 • Budget fit: can they afford your typical project?
 
 THE 3 PROOF POINTS
 Prepare three short facts that make you believable:
-1. A result: "Clinic X got 32 new patients in 60 days."
-2. Experience: "We've built 40+ sites for medical practices."
-3. A guarantee or low-risk offer: "If you don't like the first draft, you don't pay."
+1. A result: "We cut one law firm's cleaning complaints to zero in the first month."
+2. Experience: "We clean 40+ offices across the city every week."
+3. A guarantee or low-risk offer: "Try us for 30 days. If you're not happy, you can cancel anytime."
 No results yet? Use your process, a free audit or a small first project.
 
 EXERCISE (in BaseLead)
@@ -110,15 +116,16 @@ Open Pipeline. For every open deal, check it has a next step. If not, create a t
 50 well-chosen leads beat 500 random ones. Search for businesses that show a clear signal that they need what you sell.
 
 GOOD BUYING SIGNALS
-• No website, or a website that's broken, slow or not secure
-• No online booking, no chat, slow to answer calls
+• Growing: new location, hiring, new services, bigger space
+• Reviews that mention the problem you solve ("dirty bathrooms", "slow service", "hard to reach")
 • Few or bad reviews compared to competitors
-• Growing: new location, hiring, new services
-• High-value businesses (clinics, law firms, contractors) where one new client is worth a lot
+• No website or an outdated one (often a sign they're behind and open to help)
+• Recently opened or changed owners: new owners make new decisions
+• High-value businesses where one new client or one saved problem is worth a lot
 
 HOW TO SEARCH IN BASELEAD
-1. New Search → "What do you offer?" (e.g., "website design").
-2. "Who is your ideal client?" — be specific, include the signal: "dentists with no website", "med spas with bad reviews".
+1. New Search → "What do you offer?" (e.g., "commercial cleaning", "business insurance", "solar panels").
+2. "Who is your ideal client?" — be specific, include the signal: "medical offices with bad reviews about cleanliness", "new restaurants", "law firms in downtown".
 3. Choose the city and radius.
 4. Review the results: each lead has an AI score (0–100), the reasons, a recommended service and an estimated value.
 5. Save the best ones. Start with scores of 70+.
@@ -145,7 +152,7 @@ Run one search for your ICP with a clear need signal. Save your 20 best leads.`,
 Generic messages get ignored. One specific detail shows you're not spamming and earns attention.
 
 THE 5-MINUTE CHECKLIST
-1. Website (1 min): Does it exist? Is it modern, fast, mobile-friendly? Can you book online?
+1. Website (1 min): What do they do, how big are they, are they growing? Is the site modern or outdated?
 2. Google profile (1 min): Rating, number of reviews, recent reviews, photos, hours.
 3. Social media (1 min): Are they active? When was the last post?
 4. Competitors (1 min): Who ranks above them in their area? What do they do better?
@@ -153,9 +160,9 @@ THE 5-MINUTE CHECKLIST
 
 WRITE YOUR "HOOK"
 Turn one finding into a sentence you can use:
-• "I noticed you don't have online booking — your two closest competitors do."
-• "Congrats on the new Round Rock location."
-• "You have great reviews (4.8!), but only 23 of them — the clinic down the street has 400."
+• "I saw a couple of recent reviews mentioning the restrooms — that's exactly what we fix."
+• "Congrats on opening your second location."
+• "You have great reviews (4.8!), but only 23 of them — the competitor down the street has 400."
 
 SAVE IT IN BASELEAD
 Write your hook and findings in the lead's notes. BaseLead's AI uses lead details to write a more personal email, and your teammates see your research.
@@ -175,26 +182,26 @@ Research 5 of your saved leads with this checklist and write one hook for each i
 5. Plain and human: no big images, no hype, no "I hope this email finds you well".
 
 THE STRUCTURE
-• Subject: short, lowercase-friendly, specific. "Quick idea for Austin Artistic Dental"
+• Subject: short, lowercase-friendly, specific. "Quick idea for Parkside Medical"
 • Line 1: the hook (what you noticed).
 • Line 2: the problem it causes.
 • Line 3: the result you deliver + short proof.
 • Line 4: the ask + your booking link.
 
 EXAMPLE
-Subject: online booking for Austin Artistic Dental
+Subject: a cleaner first impression at Parkside Medical
 
-Hi Dr. Lee,
+Hi Maria,
 
-I noticed patients can't book online on your site — and the two practices closest to you both offer it.
+I noticed two recent reviews of Parkside mentioning the waiting room and restrooms.
 
-Most patients now book after hours, so practices without online booking quietly lose new patients to competitors.
+For a medical office, cleanliness is the first thing patients judge — and it's hard to keep up with when your team is busy with patients.
 
-We set up booking + a simple modern site for dental offices; one clinic added 30 new patients in 2 months.
+We clean 40+ offices and clinics in the area every night; one practice went from cleaning complaints every week to none in the first month.
 
 Worth a 15-minute call to see if it fits? You can pick a time here: {{booking_link}}
 
-Kimberley
+Alex
 
 THE FOLLOW-UP SEQUENCE (most replies come from follow-ups)
 • Day 0: first email
@@ -223,17 +230,17 @@ BEFORE YOU DIAL
 • Have your calendar open.
 
 THE 5-STEP SCRIPT
-1. OPENER (5 sec): "Hi, is this [name]? This is Kimberley from Studio Base."
+1. OPENER (5 sec): "Hi, is this [name]? This is Alex from [your company]."
 2. PERMISSION (5 sec): "I know I'm calling out of the blue — can I take 30 seconds to tell you why I called, and then you tell me if it's worth continuing?"
-3. REASON (20 sec): "I was looking at dental practices in Austin and noticed you don't have online booking. We help practices like yours get more new patients by letting them book 24/7. Most of the clinics we talk to are losing bookings after hours without knowing it."
-4. QUESTION (open): "How are new patients booking with you today?" → listen.
+3. REASON (20 sec): "I work with medical offices in the area. We take care of their nightly cleaning so the office always looks spotless for patients, and the staff never has to deal with it. Many offices we talk to are frustrated with cleaners who don't show up or cut corners."
+4. QUESTION (open): "How are you handling cleaning today, and how happy are you with it?" → listen.
 5. BOOK: "It sounds like it could be worth a closer look. Can we do 15 minutes on Thursday at 10 or Friday at 2?"
 
 GETTING PAST THE GATEKEEPER
-Be friendly and confident: "Hi, could you put me through to Dr. Lee, please? It's Kimberley from Studio Base." If asked what it's about: "It's about online booking for new patients — I'd like 2 minutes with Dr. Lee. When is the best time to reach them?"
+Be friendly and confident: "Hi, could you put me through to Maria, please? It's Alex from [your company]." If asked what it's about: "It's about the office cleaning — I'd like 2 minutes with Maria. When is the best time to reach her?"
 
 VOICEMAIL (20 seconds max)
-"Hi Dr. Lee, Kimberley from Studio Base. I noticed patients can't book online with you yet and had an idea to bring in more new patients. I'll send you a short email too. My number is [number]. Again, Kimberley, [number]."
+"Hi Maria, Alex from [your company]. I had a quick idea about keeping Parkside spotless for patients without your team having to manage it. I'll send you a short email too. My number is [number]. Again, Alex, [number]."
 
 AFTER EVERY CALL
 Log the outcome and next step right away. In BaseLead, calls are recorded, summarized by AI and saved on the lead.
@@ -254,7 +261,7 @@ A PROVEN 14-DAY CADENCE
 • Day 3: Follow them on Instagram/LinkedIn and like a recent post
 • Day 4: Email #2 (short bump)
 • Day 6: Call again (different time of day)
-• Day 8: Short social message: "Sent you a quick note by email about online booking — worth a look?"
+• Day 8: Short social message: "Sent you a quick note by email about [your topic] — worth a look?"
 • Day 10: Email #3 (value: a free tip or mini-audit)
 • Day 12: Call
 • Day 14: Breakup email
@@ -280,19 +287,19 @@ Understand their situation so well that your proposal feels made for them. Talk 
 
 THE STRUCTURE (20–30 minutes)
 1. SET THE AGENDA (1 min)
-"Thanks for your time. I'd like to ask a few questions about how you handle new patients, then share how we might help, and if it makes sense, agree on next steps. Sound good?"
+"Thanks for your time. I'd like to ask a few questions about how you handle [area] today, then share how we might help, and if it makes sense, agree on next steps. Sound good?"
 
 2. SITUATION — how things work today
-• "How do new clients find you today?"
-• "Who handles calls and bookings?"
+• "How are you handling [area] today?"
+• "Who takes care of it, and how much time does it take?"
 
 3. PROBLEM — what isn't working
 • "What's frustrating about that?"
 • "How often does that happen?"
 
 4. IMPACT — what it costs them (the most important part)
-• "What does one new client mean for you in revenue?"
-• "If you're missing 5 bookings a month, what does that add up to?"
+• "What does that problem cost you — in money, time or lost clients?"
+• "If it happens 5 times a month, what does that add up to in a year?"
 • "How long has this been going on?"
 
 5. VISION — where they want to be
@@ -319,7 +326,7 @@ Write your own discovery question list (2 per section). Use it on your next call
     description: "Module 4 · Conversations — showing how you solve THEIR problem.",
     tags: ["course", "conversations", "demo"],
     body: `RULE #1: PRESENT THEIR PROBLEM FIRST
-Start by repeating what they told you: "Last time you said you're losing bookings after hours, and that each new patient is worth about $1,200. Is that still right?" When they say "yes", they're ready to listen.
+Start by repeating what they told you: "Last time you said your current cleaners miss days, patients have complained, and your office manager spends hours a week chasing them. Is that still right?" When they say "yes", they're ready to listen.
 
 THE PRESENTATION FLOW
 1. Recap their situation and goal (2 min)
@@ -330,12 +337,12 @@ THE PRESENTATION FLOW
 6. Agree on next step: proposal and decision date
 
 FEATURES → BENEFITS → RESULTS
-Don't say: "It has online booking."
-Say: "Patients can book at 10 pm from their phone — so you stop losing the ones who don't call. For a clinic like yours, that's usually 5–10 extra patients a month."
+Don't say: "We use hospital-grade products and a checklist system."
+Say: "Every night is checked against a 40-point checklist, and you get a photo report in the morning — so your office manager never has to chase anyone again, and patients always walk into a spotless office."
 
 TRIAL CLOSES (check temperature as you go)
-• "Can you see this working for your front desk?"
-• "Would this solve the after-hours problem?"
+• "Can you see this working for your team?"
+• "Would this solve the problem we talked about?"
 • "Is there anything missing for you?"
 
 KEEP IT SHORT
@@ -380,7 +387,7 @@ THE 10 MOST COMMON OBJECTIONS
 → "Will do. To make it relevant, can I ask one quick question first?"
 
 PREVENT OBJECTIONS
-If you hear the same objection often, answer it before they raise it: "You might be wondering about price — most clinics recover the cost in the first month."
+If you hear the same objection often, answer it before they raise it: "You might be wondering about price — most of our clients end up paying about the same as before, for far better results."
 
 EXERCISE (in BaseLead)
 Open Sales Toolkit → Objection Handling and add the 3 objections your team hears most, with your best answers.`,
@@ -406,7 +413,7 @@ Three packages let them choose how to say yes instead of whether to say yes. Mos
 
 TALKING ABOUT PRICE WITH CONFIDENCE
 • Say the price clearly and stop talking. Don't apologize or rush to discount.
-• Anchor to value: "For a project that brings 5+ new patients a month, the investment is $4,500."
+• Anchor to value: "For nightly cleaning of your full office, with a photo report every morning, the investment is $1,800 a month."
 • Discount only in exchange for something: faster decision, longer contract, a referral or a case study.
 
 PRESENT IT LIVE
@@ -429,7 +436,7 @@ If you did discovery well and solved a real problem, closing is the natural next
 1. DIRECT: "Are you ready to get started?"
 2. ASSUMPTIVE: "Should we start on the 1st or the 15th?"
 3. CHOICE: "Would you prefer the Growth or the Premium package?"
-4. SUMMARY: "You want more new patients, online booking and a modern site, delivered in 3 weeks for $4,500. Shall we go ahead?"
+4. SUMMARY: "You want a spotless office every morning, no more chasing cleaners, and a photo report — starting on the 1st for $1,800 a month. Shall we go ahead?"
 5. NEXT STEP: "The next step is signing the proposal so we can book your kickoff. I'll send it now — can you sign it today?"
 
 AFTER YOU ASK: STAY QUIET
@@ -441,8 +448,8 @@ IF THEY HESITATE
 • Agree on a decision date: "When will you decide? I'll call you on Friday."
 
 CREATE HONEST URGENCY
-• Limited availability: "We start 2 new projects a month; the next slot is the 15th."
-• Cost of waiting: "Every month without booking is about 5 lost patients."
+• Limited availability: "We only take 2 new clients a month to keep quality high; the next opening is the 15th."
+• Cost of waiting: "Every week we wait is another week of the same complaints."
 Never invent fake deadlines. Trust is your most valuable asset.
 
 AFTER THE YES
@@ -475,7 +482,7 @@ WHEN YOU LOSE A DEAL
 REFERRALS: YOUR BEST LEADS
 Happy clients are your best salespeople.
 • Ask at the right moment: right after a win or great feedback.
-• Make it easy: "Who else do you know who owns a clinic and might want more patients?"
+• Make it easy: "Who else do you know who runs a business like yours and could use this?"
 • Thank every referral, whether it closes or not.
 
 REVIEWS AND CASE STUDIES

@@ -178,6 +178,66 @@ export default function ResourcesPage() {
     void load();
   }, [load]);
 
+  /*
+   * The BaseLead Sales Academy is included free for every workspace:
+   * the first time a manager opens Sales Toolkit it's added automatically,
+   * and lessons from an older version of the course are refreshed.
+   */
+  const courseChecked = useRef(false);
+  useEffect(() => {
+    if (loading || setupError || !isManager || !companyId || courseChecked.current) return;
+    courseChecked.current = true;
+    void (async () => {
+      const byTitle = new Map(SALES_COURSE.map((lesson) => [lesson.title, lesson]));
+      const existing = resources.filter((item) => byTitle.has(item.title));
+      if (existing.length === 0) {
+        const { data: folder, error } = await supabase
+          .from("resource_folders")
+          .insert({
+            company_id: companyId,
+            name: "Sales Academy",
+            emoji: "🎓",
+            description: "A complete 16-lesson sales course, free with BaseLead. Learn to find, contact and close more clients — whatever you sell.",
+            is_course: true,
+            position: -1,
+          })
+          .select("id")
+          .single();
+        if (error || !folder) return;
+        await supabase.from("resources").insert(
+          SALES_COURSE.map((lesson, position) => ({
+            company_id: companyId,
+            folder_id: folder.id,
+            kind: "text",
+            title: lesson.title,
+            description: lesson.description,
+            body: lesson.body,
+            tags: lesson.tags,
+            position,
+          }))
+        );
+        void load();
+        return;
+      }
+      // Refresh lessons that still have the first version's examples (not edited by the team).
+      const outdated = existing.filter((item) => {
+        const lesson = byTitle.get(item.title);
+        return Boolean(lesson) && item.body !== lesson?.body && /Kimberley|Austin Artistic Dental|Studio Base|dental clinics|Round Rock|Clinic X|new patients|online booking|website design|AI chatbot|\$4,500|course for selling to businesses|clinics recover|owns a clinic/.test(item.body || "");
+      });
+      if (outdated.length) {
+        await Promise.all(
+          outdated.map((item) => {
+            const lesson = byTitle.get(item.title);
+            return lesson
+              ? supabase.from("resources").update({ body: lesson.body, description: lesson.description }).eq("id", item.id)
+              : null;
+          })
+        );
+        void load();
+      }
+    })();
+  }, [loading, setupError, isManager, companyId, resources, load]);
+
   const currentFolder = folders.find((folder) => folder.id === folderId) ?? null;
 
   const breadcrumb = useMemo(() => {
