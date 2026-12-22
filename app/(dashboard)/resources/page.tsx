@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   BookOpen,
-  FileSignature,
   Check,
   ChevronRight,
   Copy,
@@ -475,7 +474,7 @@ export default function ResourcesPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Sales Toolkit</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Your team's sales library: training, pitches, objection handling, templates, price lists and proposal examples.
+            Your team’s sales library: training, pitches, objection handling, templates, price lists and proposal examples.
           </p>
         </div>
 
