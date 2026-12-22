@@ -153,3 +153,27 @@ export function safeReturnPath(value: string | null) {
     ? value
     : "/integrations";
 }
+
+/*
+ * Phone app handoff: Google sign-in must open in the phone's browser (Google blocks it
+ * inside apps), where the user isn't signed in to BaseLead. The app asks for a short-lived
+ * signed pass for its user, and the browser flow uses it instead of a login.
+ */
+export function createOAuthHandoff(userId: string) {
+  const payload = Buffer.from(
+    JSON.stringify({ kind: "google-handoff", userId, exp: Date.now() + 5 * 60_000 })
+  ).toString("base64url");
+  return signOAuthState(payload);
+}
+
+export function verifyOAuthHandoff(token: string): string | null {
+  const payload = verifyOAuthState(token);
+  if (!payload) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { kind?: string; userId?: string; exp?: number };
+    if (data.kind !== "google-handoff" || !data.userId || !data.exp || data.exp < Date.now()) return null;
+    return data.userId;
+  } catch {
+    return null;
+  }
+}

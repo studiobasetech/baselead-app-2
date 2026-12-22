@@ -1295,9 +1295,17 @@ export default function IntegrationsPage() {
         returnTo
       )}`;
 
-    // In the phone app, Google sign-in screens must open in the system browser.
+    // In the phone app, Google sign-in must open in the phone's browser (Google blocks it
+    // inside apps). A short-lived pass lets it finish there without logging in again,
+    // and the last page sends the user straight back into the app.
     if (isNativeApp()) {
-      void openInSystemBrowser(url);
+      void (async () => {
+        const response = await fetch("/api/integrations/oauth/handoff", { method: "POST" }).catch(() => null);
+        const data = response?.ok ? ((await response.json().catch(() => ({}))) as { token?: string }) : {};
+        const absolute = new URL(url, window.location.origin);
+        if (data.token) absolute.searchParams.set("handoff", data.token);
+        await openInSystemBrowser(absolute.toString());
+      })();
       return;
     }
 

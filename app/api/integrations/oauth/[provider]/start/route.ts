@@ -12,7 +12,9 @@ import {
   randomOAuthState,
   safeReturnPath,
   signOAuthState,
+  verifyOAuthHandoff,
 } from "@/lib/integrations/google-oauth";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function GET(
   request: Request,
@@ -29,14 +31,20 @@ export async function GET(
     );
   }
 
-  const supabase = await createClient();
+  const sessionClient = await createClient();
 
   const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+    data: { user: sessionUser },
+  } = await sessionClient.auth.getUser();
 
-  if (error || !user) {
+  // From the phone app: a short-lived pass instead of a browser login.
+  const handoff = new URL(request.url).searchParams.get("handoff");
+  const handoffUserId = handoff ? verifyOAuthHandoff(handoff) : null;
+  const nativeFlow = Boolean(handoffUserId);
+  const user = handoffUserId ? { id: handoffUserId } : sessionUser ? { id: sessionUser.id } : null;
+  const supabase = nativeFlow ? createAdminClient() : sessionClient;
+
+  if (!user) {
     // Not signed in (e.g. opened from the phone app in the system browser):
     // sign in first, then come straight back here.
     const login = new URL("/login", request.url);
@@ -182,6 +190,7 @@ export async function GET(
         integration,
         returnTo,
         userId: user.id,
+        native: nativeFlow,
       })
     ).toString("base64url");
 

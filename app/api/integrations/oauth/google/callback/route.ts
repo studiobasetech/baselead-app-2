@@ -2,6 +2,7 @@ import { companyFilterServer } from "@/lib/active-company-server";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import {
   encryptIntegrationToken,
   googleRedirectUri,
@@ -67,6 +68,7 @@ export async function GET(request: Request) {
     integration: string;
     returnTo: string;
     userId: string;
+    native?: boolean;
   };
 
   try {
@@ -88,10 +90,18 @@ export async function GET(request: Request) {
     payload.returnTo
   );
 
+  // Started from the phone app: finish on a page that sends the user back into the app.
+  const nativeFlow = Boolean(payload.native);
+  const go = (path: string, error?: string) => {
+    if (!nativeFlow) return redirectToIntegrations(request, path, error);
+    const done = new URL("/oauth-done", request.url);
+    done.searchParams.set("to", path);
+    if (error) done.searchParams.set("error", error);
+    return NextResponse.redirect(done);
+  };
+
   if (url.searchParams.get("error")) {
-    return redirectToIntegrations(
-      request,
-      returnTo,
+    return go(returnTo,
       "Google authorization was cancelled."
     );
   }
@@ -104,28 +114,27 @@ export async function GET(request: Request) {
       payload.integration
     )
   ) {
-    return redirectToIntegrations(
-      request,
-      returnTo,
+    return go(returnTo,
       "Google did not return an authorization code."
     );
   }
 
-  const supabase = await createClient();
+  const sessionClient = await createClient();
 
   const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+    data: { user: sessionUser },
+  } = await sessionClient.auth.getUser();
+
+  // The signed state proves which BaseLead user started this. In the browser the session
+  // must match; from the phone app (no browser session) the signed state is enough.
+  const supabase = nativeFlow ? createAdminClient() : sessionClient;
+  const user = { id: payload.userId };
 
   if (
-    authError ||
-    !user ||
-    user.id !== payload.userId
+    !payload.userId ||
+    (!nativeFlow && (!sessionUser || sessionUser.id !== payload.userId))
   ) {
-    return redirectToIntegrations(
-      request,
-      "/login",
+    return go("/login",
       "Please sign in again to finish connecting Google."
     );
   }
@@ -195,9 +204,7 @@ export async function GET(request: Request) {
         .eq("status", "connected");
 
     if (countError) {
-      return redirectToIntegrations(
-        request,
-        returnTo,
+      return go(returnTo,
         "Unable to verify your integration limit."
       );
     }
@@ -206,9 +213,7 @@ export async function GET(request: Request) {
       (count ?? 0) >=
       planDefinition.integrationLimit
     ) {
-      return redirectToIntegrations(
-        request,
-        returnTo,
+      return go(returnTo,
         `Your ${currentPlan} plan allows ${planDefinition.integrationLimit} connected integrations. Upgrade to connect more.`
       );
     }
@@ -363,9 +368,7 @@ export async function GET(request: Request) {
       );
     }
 
-    return redirectToIntegrations(
-      request,
-      returnTo
+    return go(returnTo
     );
   } catch (error) {
     console.error(
@@ -378,9 +381,7 @@ export async function GET(request: Request) {
         ? error.message
         : "Unable to finish Google authorization.";
 
-    return redirectToIntegrations(
-      request,
-      returnTo,
+    return go(returnTo,
       message
     );
   }
