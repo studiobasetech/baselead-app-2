@@ -130,6 +130,7 @@ type IntegrationId =
   | "google-maps"
   | "csv"
   | "twilio"
+  | "phone"
   | "webhook";
 
 type Integration = {
@@ -255,10 +256,10 @@ const integrations: Integration[] = [
   },
   {
   id: "google-maps",
-  name: "Google Maps",
+  name: "Business map search",
   builtIn: true,
   description:
-    "Find businesses, locations, and nearby companies for your lead searches.",
+    "Finds businesses near any city for your lead searches. Built in — nothing to connect.",
   category: "Data",
   color: "#4285F4",
   icon: <MapPinned size={21} />,
@@ -290,22 +291,23 @@ const integrations: Integration[] = [
       "Use a standard CSV format",
     ],
   },
+  // Built-in calling (Telnyx under the hood). Replaces the old Twilio card.
   {
-    id: "twilio",
-    name: "Twilio — Calls & SMS",
+    id: "phone",
+    name: "BaseLead Phone",
     description:
-      "Text and call leads from your own business number. Replies land in BaseLead and move the pipeline.",
+      "Call leads in the USA and Canada from your own business number. Every call is recorded and summarized by AI.",
     category: "Phone",
-    color: TWILIO_RED,
+    color: "#22C55E",
     icon: <MessageSquare size={21} />,
     popular: true,
+    builtIn: true,
     details: [
-      "Text leads from your business number",
-      "Call leads with one tap",
-      "Replies are logged on the lead and move the pipeline",
-      "Credentials are encrypted on the server",
+      "Own business number for each rep",
+      "Call from the computer, iPhone or Android",
+      "Recordings and AI summaries saved on the lead",
+      "Included in Pro and Scale",
     ],
-    externalUrl: "https://console.twilio.com/",
   },
   {
     id: "webhook",
@@ -986,7 +988,8 @@ export default function IntegrationsPage() {
     id: IntegrationId
   ) {
     if (id === "twilio") return twilioConnected;
-    if (id === "google-maps") return placesReady;
+    // Lead discovery always works (Geoapify / OpenStreetMap, or Google Places when the owner adds a key).
+    if (id === "google-maps") return true;
 
     return connections.some(
       (
@@ -1187,6 +1190,11 @@ export default function IntegrationsPage() {
   function openIntegration(
     integration: Integration
   ) {
+    if (integration.id === "phone") {
+      window.location.href = "/calls";
+      return;
+    }
+
     if (integration.id === "csv") {
       setModal("csv");
       return;

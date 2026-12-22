@@ -2657,6 +2657,17 @@ function OutreachPageContent() {
     );
   }, []);
 
+  // Coming from "Generate Outreach" on a lead with no email yet: open the email writer for it.
+  const [autoOpened, setAutoOpened] = useState(false);
+  useEffect(() => {
+    if (autoOpened || loading || !leadFromUrl) return;
+    const hasLead = leads.some((lead) => String(lead.id) === String(leadFromUrl));
+    const hasEmail = outreach.some((item) => String(item.leadId) === String(leadFromUrl));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAutoOpened(true);
+    if (hasLead && !hasEmail) setNewOpen(true);
+  }, [autoOpened, loading, leadFromUrl, leads, outreach]);
+
   /* =====================================================
      TOAST
   ===================================================== */

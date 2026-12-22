@@ -4154,6 +4154,12 @@ export default function CalendarPage() {
   const [sidebarOpen, setSidebarOpen] =
     useState(true);
 
+  // The side panel takes 300px: on laptop screens start with it closed so the week fits.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (window.innerWidth < 1536) setSidebarOpen(false);
+  }, []);
+
   const [location, setLocation] =
     useState("All locations");
 

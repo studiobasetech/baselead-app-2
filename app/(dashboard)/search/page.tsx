@@ -2981,7 +2981,7 @@ export default function NewSearchPage() {
         )}
 
         {activeTab === "builder" && (
-          <div className="grid gap-5 px-5 pb-24 pt-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-9 lg:pb-10">
+          <div className="grid grid-cols-1 gap-5 px-5 pb-24 pt-6 lg:px-9 lg:pb-10 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="space-y-5">
               <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#090909] p-5 lg:p-7">
                 <div className="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[#3B82F6]/5 blur-3xl" />
