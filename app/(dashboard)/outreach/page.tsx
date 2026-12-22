@@ -1219,7 +1219,7 @@ function NewOutreachModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-5"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/80 p-0 backdrop-blur-md sm:items-center sm:p-5"
       onMouseDown={(event) => {
         if (
           event.target ===
@@ -1229,9 +1229,12 @@ function NewOutreachModal({
         }
       }}
     >
-      <div className="relative flex max-h-[94vh] w-full max-w-[820px] flex-col overflow-hidden rounded-[24px] border border-[#2A2A2A] bg-[#0D0D0D] shadow-[0_30px_110px_rgba(0,0,0,0.72)]">
+      <div className="bl-sheet relative flex max-h-[92dvh] w-full max-w-[820px] flex-col overflow-hidden rounded-t-[24px] border border-b-0 border-[#2A2A2A] bg-[#0D0D0D] pb-[env(safe-area-inset-bottom)] shadow-[0_30px_110px_rgba(0,0,0,0.72)] sm:max-h-[94vh] sm:rounded-[24px] sm:border-b sm:pb-0">
         <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#3B82F6]/[0.06] blur-3xl" />
         <div className="pointer-events-none absolute -left-24 bottom-20 h-56 w-56 rounded-full bg-[#A78BFA]/[0.05] blur-3xl" />
+        <div className="flex shrink-0 justify-center bg-[#101010] pt-2.5 sm:hidden" aria-hidden="true">
+          <div className="h-1 w-10 rounded-full bg-[#3A3A3A]" />
+        </div>
         <div className="flex shrink-0 items-center justify-between border-b border-[#202020] bg-[#101010] px-5 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#3B82F6]/25 bg-[#EAF3FF] dark:bg-[#10243A] shadow-[0_0_20px_rgba(59,130,246,0.06)]">
@@ -1816,7 +1819,7 @@ function EditOutreachModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (
           event.target ===
@@ -1826,8 +1829,11 @@ function EditOutreachModal({
         }
       }}
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#202020] bg-[#0D0D0D] shadow-[0_30px_100px_rgba(0,0,0,0.7)]">
-        <div className="flex items-center justify-between border-b border-[#202020] bg-[#101010] px-5 py-4">
+      <div className="bl-sheet flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[24px] border border-b-0 border-[#202020] bg-[#0D0D0D] pb-[env(safe-area-inset-bottom)] shadow-[0_30px_100px_rgba(0,0,0,0.7)] sm:max-h-[94vh] sm:rounded-2xl sm:border-b sm:pb-0">
+        <div className="flex shrink-0 justify-center bg-[#101010] pt-2.5 sm:hidden" aria-hidden="true">
+          <div className="h-1 w-10 rounded-full bg-[#3A3A3A]" />
+        </div>
+        <div className="flex shrink-0 items-center justify-between border-b border-[#202020] bg-[#101010] px-5 py-4">
           <div>
             <h2 className="text-sm font-semibold text-white">
               Edit Outreach
@@ -1847,7 +1853,7 @@ function EditOutreachModal({
           </button>
         </div>
 
-        <div className="max-h-[80vh] space-y-4 overflow-y-auto p-5">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
           <div>
             <label className="mb-2 block text-[10px] text-[#777]">
               Campaign

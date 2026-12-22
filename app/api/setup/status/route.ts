@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, hasAdminClient } from "@/lib/supabase/admin";
+import { isTelnyxConfigured } from "@/lib/phone/telnyx";
 import { getWorkspaceAccess } from "@/lib/workspace";
-import { getWorkspaceSecret } from "@/lib/workspace-secrets";
 import { isPlatformAdmin } from "@/lib/platform-admin";
 
 /*
@@ -88,12 +88,12 @@ export async function GET() {
     title: "Supabase server key",
     ok: adminOk,
     detail: adminOk
-      ? "Automation, notifications, bookings, proposals and SMS can run on the server."
+      ? "Automation, notifications, bookings, proposals and calls can run on the server."
       : hasAdminClient()
         ? /permission denied/i.test(adminError)
           ? "The key is correct, but Supabase hasn't given it access to your tables. Run supabase/UPDATE_5_RUN_THIS.sql in Supabase → SQL Editor."
-          : `The key in .env.local was rejected: ${adminError}. Copy the secret key again from Supabase → Project Settings → API Keys.`
-        : "Add SUPABASE_SERVICE_ROLE_KEY (Supabase → Project Settings → API Keys → secret key) to .env.local and restart npm run dev.",
+          : `The key was rejected: ${adminError}. Copy the secret key again from Supabase → Project Settings → API Keys and update it in Vercel.`
+        : "Add SUPABASE_SERVICE_ROLE_KEY (Supabase → Project Settings → API Keys → secret key) in Vercel → Environment Variables, then redeploy.",
   });
 
   /* ---------- Lead source ---------- */
@@ -231,7 +231,7 @@ export async function GET() {
     ok: env("NEXT_PUBLIC_SUPPORT_EMAIL"),
     detail: env("NEXT_PUBLIC_SUPPORT_EMAIL")
       ? "Your /privacy and /terms pages show your support email (Google and Apple require this)."
-      : "Add NEXT_PUBLIC_SUPPORT_EMAIL (and optionally NEXT_PUBLIC_LEGAL_ENTITY, NEXT_PUBLIC_LEGAL_STATE) to .env.local so /privacy and /terms show how to contact you.",
+      : "Add NEXT_PUBLIC_SUPPORT_EMAIL (and optionally NEXT_PUBLIC_LEGAL_ENTITY, NEXT_PUBLIC_LEGAL_STATE) in Vercel → Environment Variables (then redeploy) so /privacy and /terms show how to contact you.",
     action: { label: "View Privacy Policy", href: "/privacy" },
   });
 
@@ -245,17 +245,26 @@ export async function GET() {
     action: { label: "Open Hunter", href: "https://hunter.io/api-keys" },
   });
 
-  let twilioOk = false;
-  if (adminOk) {
-    twilioOk = Boolean(await getWorkspaceSecret(access.company.id, "twilio").catch(() => null));
+  let phoneNumberOk = false;
+  if (adminOk && isTelnyxConfigured()) {
+    const { count } = await createAdminClient()
+      .from("phone_numbers")
+      .select("id", { count: "exact", head: true })
+      .eq("company_id", access.company.id)
+      .eq("status", "active");
+    phoneNumberOk = (count ?? 0) > 0;
   }
   checks.push({
-    id: "twilio",
+    id: "phone",
     group: "Optional",
-    title: "Calls & SMS (Twilio)",
-    ok: twilioOk,
-    detail: "Text and call leads from your business number.",
-    action: { label: "Go to Integrations", href: "/integrations" },
+    title: "BaseLead Phone (Telnyx)",
+    ok: phoneNumberOk,
+    detail: phoneNumberOk
+      ? "Your team can call leads in the USA and Canada. Calls are recorded and summarized by AI."
+      : isTelnyxConfigured()
+      ? "Telnyx is connected. Pick a business number in Calls → Phone setup to start calling."
+      : "Add the four TELNYX_ keys in Vercel → Environment Variables, then redeploy.",
+    action: phoneNumberOk ? undefined : { label: "Open Phone setup", href: "/calls?tab=setup" },
   });
 
   checks.push({
@@ -264,7 +273,7 @@ export async function GET() {
     title: "24/7 automation (when the app is online)",
     ok: env("CRON_SECRET") && !/localhost/.test(process.env.APP_URL ?? "localhost"),
     detail:
-      "Follow-ups, reply detection and reminders run every 15 minutes once BaseLead is deployed (Vercel). On your computer, use the “Sync now” button on Today.",
+      "Follow-ups, reply detection and reminders run automatically every day once BaseLead is online (Vercel). Use “Check replies & run follow-ups” on Today to run them right away.",
   });
 
   const required = checks.filter((check) => check.group === "Required");

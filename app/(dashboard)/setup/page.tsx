@@ -189,8 +189,8 @@ export default function SetupPage() {
         })}
 
       <p className="mt-8 text-xs text-gray-600">
-        Keys go in the <code>.env.local</code> file of the project (restart <code>npm run dev</code> after editing). Step-by-step
-        instructions are in <code>SETUP-BASELEAD.md</code>.
+        Online, keys go in Vercel → Environment Variables (redeploy after changing them). On your computer they go in{" "}
+        <code>.env.local</code> (restart <code>npm run dev</code>). Step-by-step instructions are in <code>SETUP-BASELEAD.md</code>.
       </p>
     </div>
   );

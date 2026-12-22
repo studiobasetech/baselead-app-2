@@ -1837,17 +1837,8 @@ export default function PipelinePage() {
           selectedLeadId
       )
     ) {
-      setSelectedLeadId(
-        mappedLeads[0]?.id ??
-          null
-      );
-    } else if (
-      !selectedLeadId &&
-      mappedLeads.length > 0
-    ) {
-      setSelectedLeadId(
-        mappedLeads[0].id
-      );
+      // The lead was removed: close the panel. It only opens when you click a deal.
+      setSelectedLeadId(null);
     }
 
     setLoading(false);

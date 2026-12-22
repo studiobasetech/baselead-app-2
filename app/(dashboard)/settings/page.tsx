@@ -59,6 +59,7 @@ import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { usePreferences } from "@/components/preferences/PreferencesProvider";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import { isNativeApp, openInSystemBrowser } from "@/lib/native";
+import PhoneAddonsCard from "@/components/billing/PhoneAddonsCard";
 
 /* =========================================================
    TYPES
@@ -4993,6 +4994,8 @@ const teamPercent =
           );
         })}
       </div>
+
+      <PhoneAddonsCard plan={currentPlan} onToast={onToast} />
     </div>
   );
 }

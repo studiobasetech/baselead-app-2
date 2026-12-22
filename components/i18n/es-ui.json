@@ -2512,5 +2512,19 @@
 "Add booking link": "Agregar enlace de reservas",
 "Booking link added": "Enlace de reservas agregado",
 "No booking link yet": "Aún no tienes enlace de reservas",
-"Create your booking link on the Today, Calls or Outreach page so the {{booking_link}} token works in emails.": "Crea tu enlace de reservas en la página Hoy, Llamadas o Outreach para que el código {{booking_link}} funcione en los correos."
+"Create your booking link on the Today, Calls or Outreach page so the {{booking_link}} token works in emails.": "Crea tu enlace de reservas en la página Hoy, Llamadas o Outreach para que el código {{booking_link}} funcione en los correos.",
+"Phone add-ons": "Complementos de teléfono",
+"More lines and minutes for calling leads in the USA and Canada. Billed monthly, cancel anytime.": "Más líneas y minutos para llamar a leads en EE. UU. y Canadá. Cobro mensual, cancela cuando quieras.",
+"Manage add-ons": "Administrar complementos",
+"Add another": "Agregar otro",
+"Not on your plan": "No incluido en tu plan",
+"Opening…": "Abriendo…",
+"Add-ons can be bought once your subscription is active (not during the free trial).": "Puedes comprar complementos cuando tu suscripción esté activa (no durante la prueba gratis).",
+"BaseLead Phone (Telnyx)": "BaseLead Phone (Telnyx)",
+"Your team can call leads in the USA and Canada. Calls are recorded and summarized by AI.": "Tu equipo puede llamar a leads en EE. UU. y Canadá. Las llamadas se graban y la IA las resume.",
+"Telnyx is connected. Pick a business number in Calls → Phone setup to start calling.": "Telnyx está conectado. Elige un número de empresa en Llamadas → Configuración del teléfono para empezar a llamar.",
+"Add the four TELNYX_ keys in Vercel → Environment Variables, then redeploy.": "Agrega las cuatro claves TELNYX_ en Vercel → Environment Variables y vuelve a desplegar.",
+"Open Phone setup": "Abrir configuración del teléfono",
+"Follow-ups, reply detection and reminders run automatically every day once BaseLead is online (Vercel). Use “Check replies & run follow-ups” on Today to run them right away.": "Los seguimientos, la detección de respuestas y los recordatorios se ejecutan automáticamente cada día cuando BaseLead está en línea (Vercel). Usa “Revisar respuestas y ejecutar seguimientos” en Hoy para ejecutarlos al instante.",
+"Automation, notifications, bookings, proposals and calls can run on the server.": "La automatización, notificaciones, reservas, propuestas y llamadas pueden ejecutarse en el servidor."
 }

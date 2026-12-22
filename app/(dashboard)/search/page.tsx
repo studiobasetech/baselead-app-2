@@ -958,7 +958,7 @@ function SearchLeadCard({
                 </p>
               )}
 
-              {enriching && (
+              {enriching && lead.website && (
                 <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-[#3B82F6]">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#3B82F6]" />
                   Checking website for contacts…

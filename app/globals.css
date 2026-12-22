@@ -2496,3 +2496,12 @@ html.baselead-light .bl-phone-notice {
   color: #92400e !important;
 }
 html.baselead-light .bl-phone-notice a { color: #92400e !important; }
+
+/* Bottom sheet on phones (email composer): slides up like a native app. */
+@keyframes blSheetUp { from { transform: translateY(100%); } to { transform: none; } }
+@media (max-width: 639px) {
+  .bl-sheet { animation: blSheetUp .32s cubic-bezier(.32,.72,0,1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bl-sheet { animation: none; }
+}
