@@ -2918,30 +2918,33 @@ html.baselead-light .bl-pb-spine {
 .bl-pb-chip { color: var(--pb-muted); background: var(--pb-field); border: 1px solid var(--pb-field-border); }
 .bl-pb-chip[data-active="true"] { color: #ffffff; background: #3b82f6; border-color: #3b82f6; }
 
-/* A–Z thumb tabs on the edge of the book: neutral graphite, blue for the open letter */
+/* A–Z thumb tabs on the edge of the book: shades of blue, from deep navy to sky */
 .bl-pb-tab {
   margin: 1px 0;
-  color: #c7cad1;
-  background: linear-gradient(90deg, #1b1d23, #23262e);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 2px 2px 6px -3px rgba(0, 0, 0, 0.6);
-  transform: translateX(-6px);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
-}
-.bl-pb-tab:hover:not(:disabled) { transform: translateX(0); color: #ffffff; background: linear-gradient(90deg, #262a33, #2f3440); }
-.bl-pb-tab[data-active="true"] {
-  transform: translateX(2px);
   color: #ffffff;
-  background: linear-gradient(90deg, #2563eb, #3b82f6);
-  box-shadow: 0 0 0 1px rgba(147, 197, 253, 0.35), 4px 4px 14px -4px rgba(59, 130, 246, 0.7);
+  background: hsl(calc(224 - var(--i) * 0.6) calc(62% + var(--i) * 0.6%) calc(22% + var(--i) * 1.1%));
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.12), 2px 2px 6px -3px rgba(0, 0, 0, 0.6);
+  transform: translateX(-6px);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, opacity 0.2s ease;
+}
+.bl-pb-tab:hover:not(:disabled) { transform: translateX(0); filter: brightness(1.15); }
+.bl-pb-tab[data-active="true"] {
+  transform: translateX(3px);
+  filter: brightness(1.25) saturate(1.15);
+  box-shadow: 0 0 0 1px rgba(191, 219, 254, 0.6), 4px 4px 14px -4px rgba(59, 130, 246, 0.8);
 }
 .bl-pb-tab:disabled { opacity: 0.3; }
 html.baselead-light .bl-pb-tab {
-  color: #4b5563;
-  background: linear-gradient(90deg, #eef1f6, #ffffff);
-  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08), 2px 2px 6px -4px rgba(15, 23, 42, 0.3);
+  /* light blues at the top (dark text), deeper blues at the bottom (white text) */
+  background: hsl(calc(214 + var(--i) * 0.4) calc(80% + var(--i) * 0.4%) calc(90% - var(--i) * 1.7%));
+  color: hsl(224 64% clamp(22%, calc((var(--i) - 18) * 100%), 100%));
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.1), 2px 2px 6px -4px rgba(15, 23, 42, 0.3);
 }
-html.baselead-light .bl-pb-tab:hover:not(:disabled) { color: #111827; background: #ffffff; }
-html.baselead-light .bl-pb-tab[data-active="true"] { color: #ffffff; background: linear-gradient(90deg, #2563eb, #3b82f6); }
+html.baselead-light .bl-pb-tab[data-active="true"] {
+  background: linear-gradient(90deg, #1d4ed8, #3b82f6);
+  color: #ffffff;
+  filter: none;
+}
 
 /* Page turn when you change letter or contact */
 @keyframes bl-pb-turn {
