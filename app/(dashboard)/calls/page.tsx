@@ -225,7 +225,7 @@ function CallHistory({ alertsOnly }: { alertsOnly: boolean }) {
   return (
     <div className={alertsOnly ? "" : "mt-6 grid gap-5 xl:grid-cols-[380px_minmax(0,1fr)]"}>
       {!alertsOnly && (
-        <aside id="bl-dialpad" className="scroll-mt-20 lg:scroll-mt-6">
+        <div id="bl-dialpad" className="scroll-mt-20 lg:scroll-mt-6">
           <div className="bl-card bl-phone-surface relative overflow-hidden rounded-[28px] border border-white/10 bg-[radial-gradient(120%_80%_at_50%_0%,rgba(59,130,246,0.16),rgba(11,11,13,0.98)_55%)] p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.03)] xl:sticky xl:top-6">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#3B82F6]/60 to-transparent" />
             <div aria-hidden className="bl-phone-aura pointer-events-none absolute inset-0" />
@@ -236,7 +236,7 @@ function CallHistory({ alertsOnly }: { alertsOnly: boolean }) {
             <div className="relative mx-auto max-w-[340px]"><PhoneScreen /></div>
           </div>
           <BookingLinkCard className="mt-4" />
-        </aside>
+        </div>
       )}
       <div className="min-w-0">
       <div className="mt-6 flex flex-wrap items-center gap-2 xl:mt-0">

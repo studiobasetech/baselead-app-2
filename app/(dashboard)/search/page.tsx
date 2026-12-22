@@ -3376,7 +3376,7 @@ export default function NewSearchPage() {
               </div>
             </div>
 
-            <aside className="space-y-5">
+            <div className="space-y-5">
               <div className="relative overflow-hidden rounded-3xl border border-[#A78BFA]/25 bg-white p-5 text-gray-900 shadow-[0_0_45px_rgba(167,139,250,0.16),0_0_90px_rgba(167,139,250,0.07)] dark:bg-black dark:text-white dark:shadow-[0_0_45px_rgba(167,139,250,0.2),0_0_90px_rgba(167,139,250,0.1)]">
                 <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#A78BFA]/15 blur-3xl dark:bg-[#A78BFA]/20" />
                 <div className="absolute bottom-0 left-0 h-32 w-32 rounded-full bg-[#3B82F6]/5 blur-3xl" />
@@ -3557,7 +3557,7 @@ export default function NewSearchPage() {
                   </button>
                 </div>
               </div>
-            </aside>
+            </div>
           </div>
         )}
       </section>
