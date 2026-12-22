@@ -46,6 +46,7 @@ import { usePlan } from "@/components/plans/PlanProvider";
 import { emitEvent } from "@/lib/events-client";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import EmptyState from "@/components/ui/EmptyState";
+import BookingLinkCard, { useBookingLink } from "@/components/booking/BookingLinkCard";
 
 /* =========================================================
    TYPES
@@ -1000,6 +1001,43 @@ function OutreachIntelligence({ outreach, onOpen }: { outreach: Outreach[]; onOp
    NEW OUTREACH MODAL
 ========================================================= */
 
+/* Adds the workspace booking link to the end of an email. */
+function InsertBookingLinkButton({
+  message,
+  setMessage,
+}: {
+  message: string;
+  setMessage: (value: string) => void;
+}) {
+  const { url, loading } = useBookingLink();
+  const already = Boolean(url) && message.includes(url);
+
+  if (loading) return null;
+
+  if (!url) {
+    return (
+      <span className="text-[10px] text-[#666]" title="Create it with the booking link button at the top of this page.">
+        No booking link yet
+      </span>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={already}
+      onClick={() => {
+        const line = `You can pick a time that works for you here: ${url}`;
+        setMessage(message.trim() ? `${message.trimEnd()}\n\n${line}` : line);
+      }}
+      className="flex items-center gap-1.5 rounded-lg border border-[#A78BFA]/30 px-2.5 py-1 text-[10px] font-medium text-[#A78BFA] transition hover:bg-[#A78BFA]/10 disabled:cursor-default disabled:border-[#202020] disabled:text-[#666] disabled:hover:bg-transparent"
+    >
+      <CalendarClock size={12} />
+      {already ? "Booking link added" : "Add booking link"}
+    </button>
+  );
+}
+
 function NewOutreachModal({
   leads,
   initialLeadId,
@@ -1493,10 +1531,13 @@ function NewOutreachModal({
                   Message
                 </p>
 
-                <span className="text-[10px] text-[#666]">
-                  {message.length}{" "}
-                  characters
-                </span>
+                <div className="flex items-center gap-3">
+                  <InsertBookingLinkButton message={message} setMessage={setMessage} />
+                  <span className="text-[10px] text-[#666]">
+                    {message.length}{" "}
+                    characters
+                  </span>
+                </div>
               </div>
 
               <textarea
@@ -1876,9 +1917,12 @@ function EditOutreachModal({
           </div>
 
           <div>
-            <label className="mb-2 block text-[10px] text-[#777]">
-              Message
-            </label>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <label className="block text-[10px] text-[#777]">
+                Message
+              </label>
+              <InsertBookingLinkButton message={message} setMessage={setMessage} />
+            </div>
 
             <textarea
               value={message}
@@ -4650,6 +4694,8 @@ StudioBase`;
             </p>
           </div>
 
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <BookingLinkCard variant="compact" onToast={showToast} />
           <button
             type="button"
             disabled={
@@ -4664,6 +4710,7 @@ StudioBase`;
             <Plus size={15} />
             New Outreach
           </button>
+          </div>
         </div>
 
         <div className="mt-7 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">

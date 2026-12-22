@@ -180,7 +180,7 @@ export async function GET() {
     ok: Boolean(booking?.slug),
     detail: booking?.slug
       ? `Leads can book you at /book/${booking.slug}.`
-      : "Create your booking link on the Today page so the {{booking_link}} token works in emails.",
+      : "Create your booking link on the Today, Calls or Outreach page so the {{booking_link}} token works in emails.",
     action: { label: "Open Today", href: "/today" },
   });
 

@@ -2506,5 +2506,11 @@
 "Recordings and AI summaries saved on the lead": "Grabaciones y resúmenes de IA guardados en el lead",
 "Included in Pro and Scale": "Incluido en Pro y Scale",
 "Business map search": "Búsqueda de negocios en el mapa",
-"Finds businesses near any city for your lead searches. Built in — nothing to connect.": "Encuentra negocios cerca de cualquier ciudad para tus búsquedas. Integrado: no hay nada que conectar."
+"Finds businesses near any city for your lead searches. Built in — nothing to connect.": "Encuentra negocios cerca de cualquier ciudad para tus búsquedas. Integrado: no hay nada que conectar.",
+"Copy booking link": "Copiar enlace de reservas",
+"Create booking link": "Crear enlace de reservas",
+"Add booking link": "Agregar enlace de reservas",
+"Booking link added": "Enlace de reservas agregado",
+"No booking link yet": "Aún no tienes enlace de reservas",
+"Create your booking link on the Today, Calls or Outreach page so the {{booking_link}} token works in emails.": "Crea tu enlace de reservas en la página Hoy, Llamadas o Outreach para que el código {{booking_link}} funcione en los correos."
 }

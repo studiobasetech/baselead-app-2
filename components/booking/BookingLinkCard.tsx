@@ -40,12 +40,62 @@ const DEFAULT_PAGE: BookingPage = {
   active: true,
 };
 
-/* "Book a call" link: share it in emails so leads book themselves. */
+const UPDATED_EVENT = "bl:booking-link-updated";
+
+function bookingUrl(slug: string) {
+  if (typeof window === "undefined") return "";
+  return `${window.location.origin}/book/${slug}`;
+}
+
+/* Reads the workspace's booking link so any page can insert or copy it. */
+export function useBookingLink() {
+  const [url, setUrl] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/booking/settings")
+      .then((response) => response.json())
+      .then((result) => {
+        if (alive && result.page?.slug) setUrl(bookingUrl(result.page.slug));
+      })
+      .catch(() => undefined)
+      .finally(() => alive && setLoading(false));
+
+    const onUpdate = (event: Event) => {
+      const slug = (event as CustomEvent<{ slug?: string }>).detail?.slug;
+      if (slug) setUrl(bookingUrl(slug));
+    };
+    window.addEventListener(UPDATED_EVENT, onUpdate);
+    return () => {
+      alive = false;
+      window.removeEventListener(UPDATED_EVENT, onUpdate);
+    };
+  }, []);
+
+  return { url, loading };
+}
+
+/* "Book a call" link: share it in emails so leads book themselves.
+   variant "card" is the full card (Today, Calls); "compact" is a small bar (Outreach header). */
 export default function BookingLinkCard({
   onToast,
+  variant = "card",
+  className = "",
 }: {
-  onToast: (message: string) => void;
+  onToast?: (message: string) => void;
+  variant?: "card" | "compact";
+  className?: string;
 }) {
+  const [note, setNote] = useState<string | null>(null);
+  const toast = (message: string) => {
+    if (onToast) {
+      onToast(message);
+      return;
+    }
+    setNote(message);
+    setTimeout(() => setNote(null), 2500);
+  };
   const [page, setPage] = useState<BookingPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -61,10 +111,7 @@ export default function BookingLinkCard({
       .finally(() => setLoading(false));
   }, []);
 
-  const url =
-    page && typeof window !== "undefined"
-      ? `${window.location.origin}/book/${page.slug}`
-      : "";
+  const url = page ? bookingUrl(page.slug) : "";
 
   function edit() {
     setDraft(page ? { ...DEFAULT_PAGE, ...page } : DEFAULT_PAGE);
@@ -84,13 +131,14 @@ export default function BookingLinkCard({
     setSaving(false);
 
     if (!response.ok) {
-      onToast(result.error || "Could not save your booking link.");
+      toast(result.error || "Could not save your booking link.");
       return;
     }
 
     setPage(result.page);
     setOpen(false);
-    onToast("Booking link saved.");
+    window.dispatchEvent(new CustomEvent(UPDATED_EVENT, { detail: { slug: result.page?.slug } }));
+    toast("Booking link saved.");
   }
 
   async function copy() {
@@ -117,7 +165,53 @@ export default function BookingLinkCard({
   }
 
   return (
-    <div className="bl-card relative overflow-hidden rounded-2xl border border-[#202020] bg-[#0D0D0D] p-5">
+    <>
+      {variant === "compact" ? (
+    <div className={`flex items-center gap-1 rounded-xl border border-[#202020] bg-[#0D0D0D] p-1 ${className}`}>
+      {loading ? (
+        <div className="h-9 w-44 animate-pulse rounded-lg bg-white/[0.04]" />
+      ) : page ? (
+        <>
+          <button
+            type="button"
+            onClick={() => void copy()}
+            className="flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-medium text-gray-300 transition hover:bg-white/[0.04] hover:text-white"
+            title={url}
+          >
+            {copied ? <Check size={14} className="text-[#22C55E]" /> : <CalendarClock size={14} className="text-[#A78BFA]" />}
+            {copied ? "Copied" : "Copy booking link"}
+          </button>
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition hover:bg-white/[0.04] hover:text-white"
+            aria-label="Open booking page"
+          >
+            <ExternalLink size={14} />
+          </a>
+          <button
+            type="button"
+            onClick={edit}
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition hover:bg-white/[0.04] hover:text-[#A78BFA]"
+            aria-label="Booking settings"
+          >
+            <Settings2 size={14} />
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={edit}
+          className="flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-medium text-[#A78BFA] transition hover:bg-[#A78BFA]/10"
+        >
+          <CalendarClock size={14} />
+          Create booking link
+        </button>
+      )}
+    </div>
+      ) : (
+    <div className={`bl-card relative overflow-hidden rounded-2xl border border-[#202020] bg-[#0D0D0D] p-5 ${className}`}>
       <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#A78BFA]/10 blur-3xl" />
 
       <div className="relative flex items-start justify-between gap-3">
@@ -185,6 +279,8 @@ export default function BookingLinkCard({
           </p>
         )}
       </div>
+    </div>
+      )}
 
       {open && (
         <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4">
@@ -290,6 +386,12 @@ export default function BookingLinkCard({
           </div>
         </div>
       )}
-    </div>
+
+      {note && !onToast && (
+        <div className="fixed bottom-24 left-1/2 z-[90] -translate-x-1/2 rounded-xl border border-white/10 bg-[#111] px-4 py-2.5 text-xs text-white shadow-2xl lg:bottom-8">
+          {note}
+        </div>
+      )}
+    </>
   );
 }

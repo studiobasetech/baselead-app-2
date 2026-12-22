@@ -13,6 +13,7 @@ import { usePhone } from "@/components/phone/PhoneProvider";
 import { OUTCOMES, PhoneScreen, formatDuration, formatPhone } from "@/components/phone/PhoneDialer";
 import { PHONE_ADDONS, PHONE_MINUTES_PACK, PHONE_OVERAGE_PER_MINUTE, type PhoneAddon } from "@/lib/plans";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import BookingLinkCard from "@/components/booking/BookingLinkCard";
 
 /** Confirm dialogs aren't on the page, so translate them here. */
 async function confirmIn(language: string, text: string) {
@@ -233,6 +234,7 @@ function CallHistory({ alertsOnly }: { alertsOnly: boolean }) {
             </div>
             <div className="mx-auto max-w-[340px]"><PhoneScreen /></div>
           </div>
+          <BookingLinkCard className="mt-4" />
         </aside>
       )}
       <div className="min-w-0">
