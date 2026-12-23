@@ -3152,6 +3152,11 @@ export default function LeadsPage() {
     setOutreachCopied,
   ] = useState(false);
 
+  const [
+    outreachWriting,
+    setOutreachWriting,
+  ] = useState(false);
+
   /* =======================================================
      CURRENT COMPANY
   ======================================================= */
@@ -4229,8 +4234,14 @@ export default function LeadsPage() {
         .slice(0, 2)
         .join(" ") || "";
 
+    // Only greet by name when we know a person (not the business name).
+    const personName =
+      lead.name.trim() &&
+      lead.name.trim().toLowerCase() !== lead.company.trim().toLowerCase()
+        ? lead.name.trim()
+        : "";
     const firstName =
-      lead.name.trim().split(/\s+/)[0] ||
+      personName.split(/\s+/)[0] ||
       "there";
 
     const valueLine =
@@ -4263,6 +4274,23 @@ ${companyName}`;
     setOutreachScheduledAt("");
     setOutreachOpen(true);
     setOutreachCopied(false);
+
+    // Then let the AI write a personal version (the template stays if it can't).
+    setOutreachWriting(true);
+    fetch("/api/outreach/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ leadId: lead.id, campaign: "Lead Discovery" }),
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((ai: { subject?: string; message?: string } | null) => {
+        if (ai?.subject && ai?.message) {
+          setOutreachSubject(ai.subject);
+          setOutreachText(ai.message);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => setOutreachWriting(false));
   }
 
   function generateOutreach(lead: Lead) {
@@ -6338,11 +6366,11 @@ ${companyName}`;
                       );
                     }
                   }}
-                  disabled={outreachSaving}
+                  disabled={outreachSaving || outreachWriting}
                   className="flex items-center gap-2 rounded-lg border border-white/10 px-3.5 py-2.5 text-sm text-gray-300 transition hover:border-white/20 hover:bg-white/5 hover:text-white disabled:opacity-40"
                 >
-                  <Sparkles size={14} />
-                  Regenerate
+                  <Sparkles size={14} className={outreachWriting ? "animate-pulse" : ""} />
+                  {outreachWriting ? "Writing with AI…" : "Regenerate"}
                 </button>
 
                 <button

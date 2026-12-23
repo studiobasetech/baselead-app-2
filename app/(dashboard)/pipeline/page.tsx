@@ -1,5 +1,6 @@
 "use client";
 
+import { recommendedServices } from "@/lib/recommendations";
 import {
   useEffect,
   useMemo,
@@ -210,6 +211,12 @@ function leadValue(lead: DatabaseLead): number {
 function deriveServices(
   lead: DatabaseLead
 ): string[] {
+  // Same reading as the Leads page, so both show the same recommended services.
+  const shared = recommendedServices(lead.ai_recommendations)
+    .map((item) => String(item).trim())
+    .filter(Boolean);
+  if (shared.length) return shared.slice(0, 3);
+
   const recommendations = lead.ai_recommendations;
 
   if (
