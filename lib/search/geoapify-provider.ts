@@ -155,10 +155,12 @@ JSON array only, e.g. ["office.lawyer"]`,
   }
 
   // A trade or unknown type: look at all businesses and match words in the name.
-  const words = (criteria.idealClient || criteria.industry || "")
+  // Only the words that name the business (not "with", "website", "need"…).
+  const STOP = /^(with|without|that|have|has|need|needs|needing|want|wants|website|websites|online|presence|better|more|less|local|near|from|their|they|them|this|these|those|good|best|small|large|business|businesses|company|companies|owners?|services?|sin|con|para|que|tienen|negocios?|empresas?|pagina|web)$/i;
+  const words = (criteria.clientType || criteria.idealClient || criteria.industry || "")
     .replace(/[^\p{L}\p{N} ]/gu, " ")
     .split(/\s+/)
-    .filter((word) => word.length > 3)
+    .filter((word) => word.length > 3 && !STOP.test(word))
     .map((word) => word.replace(/(ies|es|s)$/i, ""))
     .slice(0, 4);
   return {
@@ -185,9 +187,20 @@ export async function searchGeoapify(criteria: SearchCriteria): Promise<Potentia
   });
 
   const named = ((json?.features ?? []) as Feature[]).filter((feature) => Boolean(feature.properties.name));
-  let features = keyword ? named.filter((feature) => keyword.test(String(feature.properties.name))) : named;
-  // Name matching found nothing: show the businesses in those categories instead of an empty list.
-  if (keyword && features.length === 0) features = named;
+  // Never offer government offices, embassies or political parties as clients.
+  const usable = named.filter(
+    (feature) => !(feature.properties.categories ?? []).some((cat) => /^office\.(government|diplomatic|political_party)/.test(cat))
+  );
+  const describe = (feature: Feature) => {
+    const raw = (feature.properties.datasource?.raw ?? {}) as Record<string, string | number>;
+    return [feature.properties.name, raw.craft, raw.shop, raw.office, raw.description, ...(feature.properties.categories ?? [])].join(" ");
+  };
+  const features = keyword ? usable.filter((feature) => keyword.test(describe(feature))) : usable;
+  // A trade we could not find here (e.g. roofers): let the OpenStreetMap search try its trade tags,
+  // instead of showing unrelated businesses.
+  if (keyword && features.length === 0) {
+    throw new Error(`No ${criteria.clientType || criteria.idealClient} found by name on the business map.`);
+  }
 
   const leads = features.map((feature) => {
     const p = feature.properties;

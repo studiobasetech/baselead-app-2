@@ -1,6 +1,6 @@
 "use client";
 
-// Proposals: create, send, e-sign and get paid. Lives inside Sales Toolkit.
+// Proposals: create, send and e-sign. Lives in Outreach → Proposals.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -341,7 +341,7 @@ export default function ProposalsWorkspace({ embedded = false }: { embedded?: bo
               icon={FileText}
               color="#84CC16"
               accents={["#3B82F6", "#F5C518"]}
-              title="Send a proposal, get signed and paid"
+              title="Send a proposal, get it signed online"
               text="Build a proposal in minutes. Your client signs online — the pipeline updates by itself."
               action={{ label: "New proposal", onClick: () => setDraft(emptyDraft()) }}
             />

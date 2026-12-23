@@ -687,7 +687,7 @@ function ProfileTab({
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [timezone, setTimezone] = useState(
-    "(GMT-05:00) Central Time (US & Canada)"
+    "Central Time (US & Canada)"
   );
 
   const [saving, setSaving] = useState(false);
@@ -713,7 +713,8 @@ function ProfileTab({
       setPhone(metadata.phone || "");
 
       if (metadata.timezone) {
-        setTimezone(metadata.timezone);
+        // Older saves had a fixed "(GMT-05:00) " prefix that was wrong half the year.
+        setTimezone(String(metadata.timezone).replace(/^\(GMT[^)]*\)\s*/, ""));
       }
     }
 
@@ -870,10 +871,15 @@ function ProfileTab({
           value={timezone}
           onChange={setTimezone}
           options={[
-            "(GMT-05:00) Central Time (US & Canada)",
-            "(GMT-05:00) Eastern Time (US & Canada)",
-            "(GMT-06:00) Mountain Time (US & Canada)",
-            "(GMT-07:00) Pacific Time (US & Canada)",
+            "Eastern Time (US & Canada)",
+            "Central Time (US & Canada)",
+            "Mountain Time (US & Canada)",
+            "Arizona",
+            "Pacific Time (US & Canada)",
+            "Alaska",
+            "Hawaii",
+            "Mexico City",
+            "Tijuana",
           ]}
         />
 
@@ -4629,7 +4635,7 @@ const teamPercent =
         </div>
       </Card>
 
-      <div className="relative overflow-hidden rounded-2xl border border-[#3B82F6]/20 bg-gradient-to-r from-[#332A0C] via-[#0D0D0D] to-[#241A38] p-5 sm:p-6 shadow-[0_14px_38px_rgba(0,0,0,0.22)]">
+      <div className="bl-billing-hero relative overflow-hidden rounded-2xl border border-[#3B82F6]/20 bg-gradient-to-r from-[#0E1A33] via-[#0D0D0D] to-[#1E1638] p-5 sm:p-6 shadow-[0_14px_38px_rgba(0,0,0,0.22)]">
         <div className="pointer-events-none absolute -right-20 -top-20 h-40 w-40 rounded-full bg-[#3B82F6]/10 blur-3xl" />
 
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">

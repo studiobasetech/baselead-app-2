@@ -3179,3 +3179,10 @@ html.baselead-light .bl-pb-tab[data-active="true"] {
 /* Exceptions that must stay tiny: dial pad letters and count badges in small circles */
 .bl-dial-key span + span { font-size: 9px !important; }
 :is(.baselead-main, aside, [role="dialog"]) :is([class~="h-4"], [class~="h-3"], [class~="h-3.5"], [class~="h-5"], [class~="min-w-4"], [class~="h-[18px]"]):is(.text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[10\.5px\]) { font-size: 10px !important; }
+
+/* Billing banner ("Turn more opportunities into revenue") in light mode: soft blue, dark text */
+html.baselead-light .bl-billing-hero {
+  background: linear-gradient(90deg, #eaf2ff, #ffffff 55%, #f1ecff) !important;
+  border-color: rgba(59, 130, 246, 0.18) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 30px -22px rgba(37, 99, 235, 0.35) !important;
+}

@@ -101,6 +101,7 @@ type Lead = {
   state?: string | null;
   country?: string | null;
   score?: number | null;
+  ai_score?: number | null;
   status?: string | null;
   source?: string | null;
   industry?: string | null;
@@ -358,8 +359,27 @@ function getLeadCategory(lead: Lead) {
   );
 }
 
+/** "geoapify" → "Lead search", "booking_page" → "Booking page"… */
+function prettySource(value: string | null | undefined) {
+  const raw = String(value || "").trim().toLowerCase();
+  const names: Record<string, string> = {
+    geoapify: "Lead search",
+    google: "Lead search",
+    google_places: "Lead search",
+    osm: "Lead search",
+    openstreetmap: "Lead search",
+    booking_page: "Booking page",
+    eva: "Eva",
+    csv: "CSV import",
+    manual: "Added by hand",
+  };
+  if (!raw) return "Unknown";
+  return names[raw] ?? raw.replace(/[_-]+/g, " ").replace(/^./, (c) => c.toUpperCase());
+}
+
 function getScore(lead: Lead) {
-  const score = Number(lead.score);
+  // Leads store their opportunity score in ai_score.
+  const score = Number(lead.ai_score ?? lead.score);
 
   return Number.isFinite(score)
     ? score
@@ -398,6 +418,8 @@ function getStage(lead: Lead) {
 
   if (
     status.includes("contact") ||
+    status.includes("respond") ||
+    status.includes("meeting") ||
     status.includes("replied") ||
     status.includes("engaged")
   ) {
@@ -1748,7 +1770,7 @@ export default function DashboardPage() {
   const [isLightMode, setIsLightMode] =
     useState(false);
 
-  const { can: canUsePlan } = usePlan();
+  const { can: canUsePlan, companyId } = usePlan();
 
   const [activeTab, setActiveTab] =
     useState<ReportTab>("Dashboard");
@@ -2038,7 +2060,8 @@ export default function DashboardPage() {
         supabase
           .from("leads")
           .select("*")
-          .eq("user_id", user.id)
+          // The whole workspace's leads (team included), like the Leads page.
+          .eq(companyId ? "company_id" : "user_id", companyId ?? user.id)
           .order("updated_at", {
             ascending: false,
           }),
@@ -2072,7 +2095,7 @@ export default function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [companyId]);
 
   useEffect(() => {
     if (!toast) return;
@@ -2214,8 +2237,7 @@ export default function DashboardPage() {
     filteredLeads.forEach(
       (lead) => {
         const source =
-          lead.source ||
-          "Unknown";
+          prettySource(lead.source);
 
         counts.set(
           source,

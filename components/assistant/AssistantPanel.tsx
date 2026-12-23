@@ -256,7 +256,7 @@ function AssistantPanelInner() {
               ) : (
                 <div key={index} className="max-w-[92%]">
                   <p className="whitespace-pre-wrap rounded-2xl rounded-bl-md border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm leading-6 text-gray-200">
-                    {message.text}
+                    <RichText text={message.text} />
                   </p>
                   {message.links && message.links.length > 0 && (
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -321,6 +321,37 @@ function AssistantPanelInner() {
           )}
         </aside>
       </div>
+    </>
+  );
+}
+
+/** Light markdown for AI answers: **bold** and "* " / "- " bullets, without showing the symbols. */
+function RichText({ text }: { text: string }) {
+  const lines = text.replace(/\r/g, "").split("\n");
+  return (
+    <>
+      {lines.map((line, index) => {
+        const bullet = /^\s*[*\-•]\s+/.test(line);
+        const body = line.replace(/^\s*[*\-•]\s+/, "").replace(/^#{1,6}\s+/, "");
+        const parts = body.split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
+        return (
+          <span key={index} className={bullet ? "flex gap-2" : "block"}>
+            {bullet && <span aria-hidden className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-current opacity-60" />}
+            <span>
+              {parts.map((part, i) =>
+                part.startsWith("**") && part.endsWith("**") ? (
+                  <strong key={i} className="font-semibold text-white">
+                    {part.slice(2, -2)}
+                  </strong>
+                ) : (
+                  <span key={i}>{part.replace(/\*\*/g, "")}</span>
+                )
+              )}
+              {!body && "\u00a0"}
+            </span>
+          </span>
+        );
+      })}
     </>
   );
 }

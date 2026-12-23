@@ -30,6 +30,7 @@ import {
 import { supabase } from "@/components/lib/supabase";
 import { usePlan } from "@/components/plans/PlanProvider";
 import PlanGate from "@/components/plans/PlanGate";
+import { useBookingLink } from "@/components/booking/BookingLinkCard";
 
 type StepType = "email" | "call" | "linkedin" | "task";
 
@@ -91,8 +92,11 @@ const VARIABLES = [
   { token: "{{booking_link}}", label: "Booking link", sample: "baselead.app/book/you" },
 ];
 
+// Real values for the preview (your company name and booking link), filled in once loaded.
+const sampleOverrides: Record<string, string> = {};
+
 function fillSample(text: string) {
-  return VARIABLES.reduce((acc, v) => acc.split(v.token).join(v.sample), text || "");
+  return VARIABLES.reduce((acc, v) => acc.split(v.token).join(sampleOverrides[v.token] ?? v.sample), text || "");
 }
 
 const TEMPLATES: { key: string; name: string; description: string; icon: typeof Mail; color: string; steps: Step[] }[] = [
@@ -189,7 +193,30 @@ function tile(color: string) {
 }
 
 export default function SequencesPage() {
-  const { can } = usePlan();
+  const { can, companyId } = usePlan();
+  const { url: myBookingLink } = useBookingLink();
+  const [, setSamplesReady] = useState(0);
+  useEffect(() => {
+    if (!myBookingLink) return;
+    sampleOverrides["{{booking_link}}"] = myBookingLink.replace(/^https?:\/\//, "");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSamplesReady((value) => value + 1);
+  }, [myBookingLink]);
+  useEffect(() => {
+    if (!companyId) return;
+    void supabase
+      .from("company_profiles")
+      .select("company_name")
+      .eq("id", companyId)
+      .maybeSingle()
+      .then(({ data }) => {
+        const name = (data as { company_name?: string } | null)?.company_name;
+        if (name) {
+          sampleOverrides["{{my_company}}"] = name;
+          setSamplesReady((value) => value + 1);
+        }
+      });
+  }, [companyId]);
 
   const [sequences, setSequences] = useState<Sequence[]>([]);
   const [loading, setLoading] = useState(true);
