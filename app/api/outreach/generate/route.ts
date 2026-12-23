@@ -5,10 +5,12 @@ import { askAiJson, isAiConfigured } from "@/lib/ai";
 
 // Writes a personalised outreach email with AI (Pro/Scale).
 export async function POST(request: Request) {
-  const { leadId, campaign, tone } = (await request.json().catch(() => ({}))) as {
+  const { leadId, campaign, tone, previous } = (await request.json().catch(() => ({}))) as {
     leadId?: string;
     campaign?: string;
     tone?: string;
+    /** The email we already sent: when given, write a short follow-up to it. */
+    previous?: { subject?: string; message?: string };
   };
 
   const supabase = await createClient();
@@ -69,6 +71,22 @@ export async function POST(request: Request) {
     const greeting = lead.contact_name
       ? `Address ${lead.contact_name}${lead.contact_title ? ` (${lead.contact_title})` : ""} by name, exactly as written (add "Dr." only if the name or title already says Dr. or Doctor).`
       : "Use a friendly greeting without a name.";
+
+    if (previous?.message) {
+      const followUp = await askAiJson<{ subject: string; message: string }>(
+        `Write a short, polite follow-up email (50-90 words) from ${sender.company_name || "our company"} to ${
+          lead.company || lead.name
+        }. They have not replied to the email below yet.
+${greeting}
+Our first email (subject "${String(previous.subject ?? "").slice(0, 120)}"):
+"""${String(previous.message).slice(0, 1500)}"""
+Rules: do not repeat the first email; mention it in one short line ("following up on my note about…"); add ONE new small reason or benefit; no guilt, no pressure; no made-up facts or numbers; no placeholders in brackets; write in the same language as the first email; end with a simple yes/no question; sign with "${sender.company_name || ""}".
+Subject: "Re: " followed by the original subject.
+Reply with JSON only: {"subject":"","message":""}`,
+        { maxTokens: 600 }
+      );
+      return NextResponse.json(followUp);
+    }
 
     const result = await askAiJson<{ subject: string; message: string }>(
       `Write a short, personal cold email (80-130 words) from ${

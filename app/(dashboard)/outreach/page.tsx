@@ -2264,6 +2264,7 @@ function OutreachDetail({
           </button>
         )}
 
+{!outreach.raw.sent_at && (
         <button
           type="button"
           disabled={
@@ -2280,6 +2281,7 @@ function OutreachDetail({
           <Send size={13} />
           Mark as Sent
         </button>
+        )}
 
         <button
           type="button"
@@ -4198,13 +4200,31 @@ ${senderName}`,
       return;
     }
 
-    const generated =
+    setSaving(true);
+
+    // AI writes a real follow-up to the email already sent; the template is the backup.
+    let generated =
       generateMessage(
         lead,
         `${selectedOutreach.campaign} Follow-up`
       );
-
-    setSaving(true);
+    try {
+      const response = await fetch("/api/outreach/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          leadId: lead.id,
+          campaign: `${selectedOutreach.campaign} Follow-up`,
+          previous: { subject: selectedOutreach.subject, message: selectedOutreach.message },
+        }),
+      });
+      if (response.ok) {
+        const ai = (await response.json()) as { subject?: string; message?: string };
+        if (ai.subject && ai.message) generated = { ...generated, subject: ai.subject, message: ai.message };
+      }
+    } catch {
+      // keep the template
+    }
 
     try {
       const {
