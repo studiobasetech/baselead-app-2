@@ -4,7 +4,8 @@ import { useLanguage } from "@/components/i18n/LanguageProvider";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Check, Minus, Play, Plus } from "lucide-react";
-import { PLAN_DEFINITIONS, type PlanName } from "@/lib/plans";
+import { PHONE_ADDONS, PHONE_MINUTES_PACK, PLAN_DEFINITIONS, type PlanName } from "@/lib/plans";
+import { LEGAL } from "@/components/legal/LegalPage";
 
 /* ---------------- How it works (tabs) ---------------- */
 
@@ -141,18 +142,79 @@ export function TourVideo() {
 
 /* ---------------- Pricing with monthly / yearly ---------------- */
 
-const PLAN_COPY: Record<PlanName, { tagline: string; bullets: (p: (typeof PLAN_DEFINITIONS)[PlanName]) => string[] }> = {
-  Starter: { tagline: "For solo sellers", bullets: (p) => [`${p.leadLimit.toLocaleString("en-US")} leads`, `Up to ${p.teamLimit} team members`, "AI scoring & email drafts", "Email from Gmail, Outlook or IMAP", "Pipeline & calendar", "Optional calling: +$29/mo"] },
-  Pro: { tagline: "Automation for growing teams", bullets: (p) => [`${p.leadLimit.toLocaleString("en-US")} leads`, `Up to ${p.teamLimit} team members`, "Built-in calling: 3 lines included", "3,000 team minutes/mo · recordings", "Automatic follow-ups & sequences", "Advanced reports & integrations"] },
-  Scale: { tagline: "Teams & API", bullets: (p) => [`${p.leadLimit.toLocaleString("en-US")} leads`, "Unlimited team members", "Built-in calling: 10 lines included", "8,000 team minutes/mo", "Call scorecards & per-rep limits", "Up to 5 companies", "API access & custom reports", "Team permissions"] },
+const n = (v: number) => v.toLocaleString("en-US");
+
+const PLAN_COPY: Record<PlanName, { tagline: string; intro?: string; bullets: (p: (typeof PLAN_DEFINITIONS)[PlanName]) => string[] }> = {
+  Starter: {
+    tagline: "For solo sellers getting started",
+    bullets: (p) => [
+      `${n(p.leadLimit)} saved leads`,
+      `Up to ${p.teamLimit} team members`,
+      `${n(p.contactLookupLimit)} decision-maker lookups/mo`,
+      "AI lead scoring & email drafts",
+      "Email from Gmail, Outlook or any inbox",
+      `${p.campaignLimit} active email campaigns`,
+      "Pipeline, calendar & reports",
+      `Add calling: +$${PHONE_ADDONS.starter_phone.price}/mo (1 line, ${n(PHONE_ADDONS.starter_phone.minutes)} min)`,
+    ],
+  },
+  Pro: {
+    tagline: "For growing sales teams",
+    intro: "Everything in Starter, plus:",
+    bullets: (p) => [
+      `${n(p.leadLimit)} saved leads`,
+      `Up to ${p.teamLimit} team members`,
+      `${n(p.contactLookupLimit)} decision-maker lookups/mo`,
+      `Built-in calling: ${p.phoneLinesIncluded} lines, ${n(p.phoneMinutesPool)} min/mo`,
+      "Call recordings & AI call summaries",
+      "Automatic follow-ups & sequences",
+      `${p.campaignLimit} active campaigns`,
+      "AI recommendations for every lead",
+      "Advanced reports & all integrations",
+      "Priority support",
+    ],
+  },
+  Scale: {
+    tagline: "For sales teams & agencies",
+    intro: "Everything in Pro, plus:",
+    bullets: (p) => [
+      `${n(p.leadLimit)} saved leads`,
+      "Unlimited team members",
+      `${n(p.contactLookupLimit)} decision-maker lookups/mo`,
+      `Built-in calling: ${p.phoneLinesIncluded} lines, ${n(p.phoneMinutesPool)} min/mo`,
+      "Call scorecards & per-rep limits",
+      "Unlimited campaigns",
+      `Up to ${p.companyLimit} companies or brands`,
+      "Team roles & permissions",
+      "Custom reports & API access",
+    ],
+  },
 };
+
+const EVERY_PLAN = [
+  "AI lead search by industry and city",
+  "Opportunity Score 0–100 on every lead",
+  "Opening hours, local time & best time to call",
+  "Personal emails written by AI",
+  "Pipeline & proposals signed online",
+  "Calendar with Google Calendar sync",
+  "Eva, your AI sales assistant",
+  "Sales Toolkit & sales training course",
+  "English & Spanish",
+  "iPhone, iPad, Android & web",
+  "Two-factor sign-in",
+  "Your data stays private to your company",
+];
 
 export function PricingPlans() {
   const [yearly, setYearly] = useState(false);
   const plans = Object.values(PLAN_DEFINITIONS);
   return (
     <div>
-      <div className="mt-6 inline-flex rounded-xl border border-white/10 bg-[#0D0E12] p-1 text-sm">
+      <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-gray-400">
+        Start free, no credit card needed. Pick a plan only if you want to keep going, and change or cancel anytime.
+      </p>
+      <div className="mt-7 inline-flex rounded-xl border border-white/10 bg-[#0D0E12] p-1 text-sm">
         <button type="button" onClick={() => setYearly(false)} className={`rounded-lg px-4 py-2 ${!yearly ? "bg-[#3B82F6] text-white" : "text-gray-400"}`}>Monthly</button>
         <button type="button" onClick={() => setYearly(true)} className={`rounded-lg px-4 py-2 ${yearly ? "bg-[#3B82F6] text-white" : "text-gray-400"}`}>
           Yearly <span className={yearly ? "text-white" : "text-[#F5C518]"}>· Save 15%</span>
@@ -162,35 +224,79 @@ export function PricingPlans() {
         {plans.map((plan) => {
           const pro = plan.name === "Pro";
           const price = yearly ? Math.round(plan.yearly / 12) : plan.monthly;
+          const copy = PLAN_COPY[plan.name];
           return (
             <div
               key={plan.name}
-              className={`rounded-3xl border p-7 ${pro ? "border-[#3B82F6]/70 bg-[linear-gradient(180deg,rgba(59,130,246,0.14),transparent_70%)] bg-[#0D0E12] shadow-[0_30px_70px_-30px_rgba(59,130,246,0.8)] md:-translate-y-2.5" : "border-white/10 bg-[#0D0E12]"}`}
+              className={`flex flex-col rounded-3xl border p-7 ${pro ? "border-[#3B82F6]/70 bg-[linear-gradient(180deg,rgba(59,130,246,0.14),transparent_70%)] bg-[#0D0E12] shadow-[0_30px_70px_-30px_rgba(59,130,246,0.8)] md:-translate-y-2.5" : "border-white/10 bg-[#0D0E12]"}`}
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold">{plan.name}</h3>
                 {pro && <span className="rounded-full bg-[#3B82F6] px-2.5 py-0.5 text-xs font-bold">Most popular</span>}
               </div>
-              <p className="mt-4 text-[44px] font-extrabold leading-none tabular-nums">
+              <p className="mt-1 text-sm text-gray-400">{copy.tagline}</p>
+              <p className="mt-5 text-[44px] font-extrabold leading-none tabular-nums">
                 ${price}
                 <span className="text-base font-medium text-gray-500">/mo</span>
               </p>
-              <p className="mt-2 text-sm text-gray-500">{yearly ? `$${Math.round(plan.yearly).toLocaleString("en-US")} billed yearly` : PLAN_COPY[plan.name].tagline}</p>
-              <ul className="mt-6 space-y-2.5 text-sm text-gray-300">
-                {PLAN_COPY[plan.name].bullets(plan).map((b) => (
+              <p className="mt-2 text-sm text-gray-500">
+                {yearly ? `$${n(Math.round(plan.yearly))} billed yearly` : `Billed monthly · or $${Math.round(plan.yearly / 12)}/mo yearly`}
+              </p>
+              <Link
+                href="/signup"
+                className={`mt-6 block rounded-xl px-4 py-3 text-center font-semibold ${pro ? "bg-[#3B82F6] text-white hover:bg-[#2F74E8]" : "border border-white/15 hover:border-white/30"}`}
+              >
+                Start 7-day free trial
+              </Link>
+              {copy.intro && <p className="mt-6 text-sm font-semibold text-white">{copy.intro}</p>}
+              <ul className={`${copy.intro ? "mt-3" : "mt-6"} space-y-2.5 text-sm text-gray-300`}>
+                {copy.bullets(plan).map((b) => (
                   <li key={b} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#3B82F6]" strokeWidth={3} />{b}</li>
                 ))}
               </ul>
-              <Link
-                href="/signup"
-                className={`mt-7 block rounded-xl px-4 py-3 text-center font-semibold ${pro ? "bg-[#3B82F6] text-white hover:bg-[#2F74E8]" : "border border-white/15 hover:border-white/30"}`}
-              >
-                Start free trial
-              </Link>
             </div>
           );
         })}
       </div>
+
+      {/* Included in every plan */}
+      <div className="mt-8 rounded-3xl border border-white/10 bg-[#0D0E12] p-7 text-left">
+        <h3 className="text-lg font-semibold">Included in every plan</h3>
+        <ul className="mt-5 grid gap-x-6 gap-y-3 text-sm text-gray-300 sm:grid-cols-2 lg:grid-cols-3">
+          {EVERY_PLAN.map((item) => (
+            <li key={item} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#3B82F6]" strokeWidth={3} />{item}</li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Calling add-ons */}
+      <div className="mt-5 grid gap-5 text-left md:grid-cols-[1.1fr_2fr]">
+        <div className="rounded-3xl border border-white/10 bg-[#0D0E12] p-7">
+          <h3 className="text-lg font-semibold">Calling add-ons</h3>
+          <p className="mt-2 text-sm leading-relaxed text-gray-400">
+            For Pro and Scale. Every rep gets their own business number to call leads in the USA and Canada.
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            { name: PHONE_ADDONS.extra_line.name, price: `$${PHONE_ADDONS.extra_line.price}/mo`, text: `1 more number + ${n(PHONE_ADDONS.extra_line.minutes)} minutes` },
+            { name: PHONE_ADDONS.power_line.name, price: `$${PHONE_ADDONS.power_line.price}/mo`, text: `1 more number + ${n(PHONE_ADDONS.power_line.minutes)} minutes, for heavy callers` },
+            { name: "Minutes pack", price: `$${PHONE_MINUTES_PACK.price}`, text: `${n(PHONE_MINUTES_PACK.minutes)} extra minutes this month` },
+          ].map((addon) => (
+            <div key={addon.name} className="rounded-2xl border border-white/10 bg-[#0D0E12] p-5">
+              <p className="text-sm font-semibold">{addon.name}</p>
+              <p className="mt-1 text-2xl font-bold tabular-nums">{addon.price}</p>
+              <p className="mt-2 text-sm leading-relaxed text-gray-400">{addon.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <p className="mt-8 text-sm text-gray-500">
+        Prices in USD. Taxes may apply. Secure payments by Stripe.{" "}
+        Need more leads, seats or companies?{" "}
+        <a href={`mailto:${LEGAL.email}`} className="text-[#3B82F6] hover:underline">Talk to us</a>.
+      </p>
     </div>
   );
 }
