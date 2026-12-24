@@ -48,6 +48,7 @@ export default function LeadInsights({ leadId, compact = false }: { leadId: stri
 
   useEffect(() => {
     let alive = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     const load = () =>
       fetch(`/api/leads/${leadId}/insights`, { cache: "no-store" })
