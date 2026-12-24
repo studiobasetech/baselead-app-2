@@ -1,4 +1,5 @@
 "use client";
+import { useDataVersion } from "@/components/live/useDataVersion";
 import { companyFilterClient } from "@/lib/active-company";
 
 import {
@@ -794,6 +795,7 @@ type DatabaseLead = {
 
 /** The Dashboard view, shown as the first tab in Reports. */
 export default function DashboardView() {
+  const dataVersion = useDataVersion();
   const router =
     useRouter();
 
@@ -950,7 +952,7 @@ export default function DashboardView() {
 
   useEffect(() => {
     async function loadDashboardData() {
-      setLoading(true);
+      if (dataVersion === 0) setLoading(true);
       setLoadError(null);
 
       const {
@@ -1082,7 +1084,8 @@ export default function DashboardView() {
     }
 
     loadDashboardData();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataVersion]);
 
   /* =======================================================
      TARGET LOCATION OPTIONS

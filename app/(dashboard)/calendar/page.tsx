@@ -1,4 +1,5 @@
 "use client";
+import { useDataVersion } from "@/components/live/useDataVersion";
 import { companyFilterClient } from "@/lib/active-company";
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
@@ -4184,7 +4185,8 @@ export default function CalendarPage() {
   const [toastMessage, setToastMessage] =
     useState<string | null>(null);
 
-  // Load the workspace's real events.
+  // Load the workspace's real events (and again when something changes elsewhere).
+  const eventsVersion = useDataVersion();
   useEffect(() => {
     let mounted = true;
 
@@ -4236,7 +4238,8 @@ export default function CalendarPage() {
     return () => {
       mounted = false;
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eventsVersion]);
 
   const [hostProfileImage, setHostProfileImage] =
     useState<string | null>(null);

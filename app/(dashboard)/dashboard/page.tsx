@@ -1,5 +1,6 @@
 "use client";
 
+import { useDataVersion } from "@/components/live/useDataVersion";
 import {
   useEffect,
   useMemo,
@@ -1771,6 +1772,7 @@ export default function DashboardPage() {
     useState(false);
 
   const { can: canUsePlan, companyId } = usePlan();
+  const dataVersion = useDataVersion();
 
   const [activeTab, setActiveTab] =
     useState<ReportTab>("Dashboard");
@@ -2038,7 +2040,7 @@ export default function DashboardPage() {
     let cancelled = false;
 
     async function loadReports() {
-      setLoading(true);
+      if (dataVersion === 0) setLoading(true);
 
       const {
         data: { user },
@@ -2095,7 +2097,8 @@ export default function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [companyId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId, dataVersion]);
 
   useEffect(() => {
     if (!toast) return;

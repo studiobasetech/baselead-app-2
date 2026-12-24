@@ -1,5 +1,6 @@
 "use client";
 
+import { useDataVersion } from "@/components/live/useDataVersion";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   ArrowDown,
@@ -254,6 +255,13 @@ export default function SequencesPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
+
+  // Changes elsewhere (other pages, other tabs, the database) → refresh.
+  const dataVersion = useDataVersion();
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (dataVersion) void load();
+  }, [dataVersion, load]);
 
   // Escape closes the top-most window.
   useEffect(() => {

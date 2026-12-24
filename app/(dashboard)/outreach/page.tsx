@@ -1,4 +1,5 @@
 "use client";
+import { useDataVersion } from "@/components/live/useDataVersion";
 import { companyFilterClient } from "@/lib/active-company";
 
 import CompanyLogo from "@/components/ui/CompanyLogo";
@@ -3007,6 +3008,12 @@ function OutreachPageContent() {
   useEffect(() => {
     void loadData();
   }, [loadData]);
+
+  // Changes elsewhere (other pages, other tabs, the database) → quiet refresh.
+  const dataVersion = useDataVersion();
+  useEffect(() => {
+    if (dataVersion) void loadData(true);
+  }, [dataVersion, loadData]);
 
   useEffect(() => {
     function handleVisibility() {

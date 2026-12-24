@@ -1,5 +1,6 @@
 "use client";
 
+import { useDataVersion } from "@/components/live/useDataVersion";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { AlertTriangle, Crown, Filter, Mail, Medal, MessageSquareReply, Target, Trophy, Video, FileSignature } from "lucide-react";
 
@@ -76,6 +77,13 @@ export default function TeamPerformancePage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
+
+  // Changes elsewhere (other pages, other tabs, the database) → refresh.
+  const dataVersion = useDataVersion();
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (dataVersion) void load();
+  }, [dataVersion, load]);
 
   async function setGoal(rep: Rep) {
     const value = window.prompt(`Monthly revenue goal for ${rep.name} (USD)`, rep.goal ? String(rep.goal) : "");

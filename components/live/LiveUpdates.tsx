@@ -31,9 +31,9 @@ const KIND: Record<Notice["kind"], { icon: typeof MailOpen; color: string }> = {
 
 type Row = Record<string, unknown>;
 
-export function emitDataChanged() {
-  window.dispatchEvent(new Event("baselead:data-changed"));
-}
+// Saving something → every page and every open tab refreshes.
+import { emitDataChanged } from "@/components/live/useDataVersion";
+export { emitDataChanged };
 
 export default function LiveUpdates() {
   const { companyId } = usePlan();
@@ -116,6 +116,10 @@ export default function LiveUpdates() {
         })
         .on("postgres_changes", { event: "UPDATE", schema: "public", table: "leads", filter: `company_id=eq.${companyId}` }, changed)
         .on("postgres_changes", { event: "*", schema: "public", table: "tasks", filter: `user_id=eq.${user.id}` }, changed)
+        .on("postgres_changes", { event: "DELETE", schema: "public", table: "leads", filter: `company_id=eq.${companyId}` }, changed)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "outreach", filter: `user_id=eq.${user.id}` }, changed)
+        .on("postgres_changes", { event: "*", schema: "public", table: "calendar_events", filter: `company_id=eq.${companyId}` }, changed)
+        .on("postgres_changes", { event: "*", schema: "public", table: "proposals", filter: `company_id=eq.${companyId}` }, changed)
         .subscribe();
     })();
 

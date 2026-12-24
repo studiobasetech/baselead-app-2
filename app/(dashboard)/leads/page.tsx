@@ -37,10 +37,13 @@ import {
   LayoutGrid,
   GitBranch,
   FileSignature,
+  Trash2,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
 import { recommendedServices } from "@/lib/recommendations";
+import DeleteLeadsDialog from "@/components/leads/DeleteLeadsDialog";
+import { emitDataChanged, useDataVersion } from "@/components/live/useDataVersion";
 import OpportunityMap from "@/components/maps/OpportunityMap";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import CompanyLogo from "@/components/ui/CompanyLogo";
@@ -2980,6 +2983,10 @@ function OpportunityRadar({
 export default function LeadsPage() {
   const [layout, setLayout] =
     useState<"list" | "grid">("list");
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  // Reload quietly when data changes anywhere (other pages, other tabs, the database).
+  const dataVersion = useDataVersion();
+
   const [checkedIds, setCheckedIds] =
     useState<Set<string>>(() => new Set());
   const [bulkBusy, setBulkBusy] =
@@ -3213,7 +3220,7 @@ export default function LeadsPage() {
     let mounted = true;
 
     async function loadDiscoveryData() {
-      setLoading(true);
+      if (dataVersion === 0) setLoading(true);
       setError("");
       setTargetLocationsLoading(
         true,
@@ -3468,7 +3475,11 @@ export default function LeadsPage() {
           },
         );
 
-        if (mapped.length > 0) {
+        if (dataVersion > 0) {
+          // A refresh: keep what the user had open.
+          setSelectedLeadId((current) => (current && mapped.some((item) => item.id === current) ? current : mapped[0]?.id ?? null));
+          setCheckedIds((current) => new Set([...current].filter((id) => mapped.some((item) => item.id === id))));
+        } else if (mapped.length > 0) {
           const requested =
             typeof window !== "undefined"
               ? new URLSearchParams(window.location.search).get("lead")
@@ -3494,7 +3505,8 @@ export default function LeadsPage() {
     return () => {
       mounted = false;
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataVersion]);
 
   /* =======================================================
      LOCATION VALIDATION
@@ -5901,6 +5913,14 @@ ${companyName}`;
                   </button>
                   <button
                     type="button"
+                    onClick={() => setDeleteOpen(true)}
+                    className="flex items-center gap-1.5 rounded-lg border border-[#F22F46]/30 px-3 py-1.5 text-xs font-medium text-[#F22F46] transition hover:bg-[#F22F46]/10"
+                  >
+                    <Trash2 size={13} />
+                    {checkedIds.size === leads.length ? "Delete all" : "Delete"}
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setCheckedIds(new Set())}
                     className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-gray-500 transition hover:text-white"
                   >
@@ -5908,6 +5928,23 @@ ${companyName}`;
                     Clear
                   </button>
                 </div>
+              )}
+
+              {deleteOpen && (
+                <DeleteLeadsDialog
+                  ids={[...checkedIds]}
+                  onClose={() => setDeleteOpen(false)}
+                  onDeleted={(deleted, count) => {
+                    const gone = new Set(deleted);
+                    setLeads((current) => current.filter((lead) => !gone.has(lead.id)));
+                    setSelectedLeadId((current) => (current && gone.has(current) ? null : current));
+                    setCheckedIds(new Set());
+                    setDeleteOpen(false);
+                    setToast(`${count} ${count === 1 ? "lead" : "leads"} deleted.`);
+                    window.setTimeout(() => setToast(""), 3000);
+                    emitDataChanged();
+                  }}
+                />
               )}
 
               {/* MAIN CONTENT */}
