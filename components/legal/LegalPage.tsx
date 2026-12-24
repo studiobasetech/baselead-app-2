@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import BackButton from "./BackButton";
 
 export const LEGAL = {
   product: "BaseLead",
@@ -45,7 +46,11 @@ export default function LegalPage({ title, intro, children }: { title: string; i
           </nav>
         </div>
 
-        <h1 className="mt-12 text-4xl font-bold tracking-tight">{title}</h1>
+        <div className="mt-10">
+          <BackButton />
+        </div>
+
+        <h1 className="mt-6 text-4xl font-bold tracking-tight">{title}</h1>
         <p className="mt-2 text-sm text-gray-500">Last updated: {LEGAL.updated}</p>
         <div className="mt-6 text-[15px] leading-7 text-gray-300">{intro}</div>
 
