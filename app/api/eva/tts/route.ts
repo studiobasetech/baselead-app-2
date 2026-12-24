@@ -8,6 +8,10 @@ import { tooMany, visitorKey } from "@/lib/eva/limit";
  * Without the key Eva still works; her answers show as text only.
  */
 const VOICES = { en: "thalia", es: "celeste" } as const;
+const PREVIEW_VOICES = {
+  en: ["thalia", "apollo", "arcas", "aries", "atlas", "draco", "hermes", "hyperion", "jupiter", "mars", "neptune", "odysseus", "orion", "orpheus", "pluto", "saturn", "zeus"],
+  es: ["celeste", "alvaro", "aquila", "javier", "nestor", "sirio", "valerio", "luciano"],
+} as const;
 
 export async function GET(request: Request) {
   const key = process.env.DEEPGRAM_API_KEY;
@@ -23,7 +27,11 @@ export async function GET(request: Request) {
   if (referer && !referer.startsWith(url.origin)) return NextResponse.json({ error: "Not allowed" }, { status: 403 });
   if (tooMany(`tts:${visitorKey(request)}`, 90)) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
 
-  const voice = (lang === "es" ? process.env.EVA_VOICE_ES : process.env.EVA_VOICE_EN) || VOICES[lang];
+  // Optional ?voice= to preview another Aura-2 voice (only names on this list).
+  const asked = (url.searchParams.get("voice") || "").toLowerCase();
+  const voice = (PREVIEW_VOICES[lang] as readonly string[]).includes(asked)
+    ? asked
+    : (lang === "es" ? process.env.EVA_VOICE_ES : process.env.EVA_VOICE_EN) || VOICES[lang];
   const response = await fetch(`https://api.deepgram.com/v1/speak?model=aura-2-${voice}-${lang}&encoding=mp3`, {
     method: "POST",
     headers: { Authorization: `Token ${key}`, "Content-Type": "application/json" },
