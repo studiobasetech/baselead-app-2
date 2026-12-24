@@ -302,6 +302,8 @@ export default function DashboardSidebar() {
 
     // Settings dispatches this event after saving the company.
     window.addEventListener("baselead-company-updated", loadWorkspace);
+    // Leads added/deleted elsewhere → notifications update too.
+    window.addEventListener("baselead:data-changed", loadWorkspace);
 
     const {
       data: { subscription },
@@ -322,6 +324,7 @@ export default function DashboardSidebar() {
 
     return () => {
       window.removeEventListener("baselead-company-updated", loadWorkspace);
+      window.removeEventListener("baselead:data-changed", loadWorkspace);
       subscription.unsubscribe();
       window.clearInterval(interval);
     };

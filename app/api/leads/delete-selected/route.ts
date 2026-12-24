@@ -46,7 +46,9 @@ export async function POST(request: Request) {
     );
     const { error } = await checker.auth.signInWithPassword({ email: user.email, password: body.password });
     if (error) return NextResponse.json({ error: "That password is not correct." }, { status: 401 });
-    await checker.auth.signOut().catch(() => undefined);
+    // Close only this check's own session (scope "local"). The default would sign the
+    // user out on every device, which is what logged people out after deleting.
+    await checker.auth.signOut({ scope: "local" }).catch(() => undefined);
   } else if ((body.email ?? "").trim().toLowerCase() !== (user.email ?? "").toLowerCase()) {
     return NextResponse.json({ error: "Type your account email exactly to confirm." }, { status: 401 });
   }
@@ -79,7 +81,8 @@ export async function POST(request: Request) {
     await quiet(db.from("lead_contacts").delete().in("lead_id", chunk));
     await quiet(db.from("sequence_enrollments").delete().in("lead_id", chunk));
     await quiet(db.from("tasks").delete().in("lead_id", chunk));
-    await quiet(db.from("calendar_events").update({ lead_id: null }).in("lead_id", chunk));
+    await quiet(db.from("calendar_events").delete().in("lead_id", chunk));
+    await quiet(db.from("calls").update({ lead_id: null }).in("lead_id", chunk));
     await quiet(db.from("proposals").update({ lead_id: null }).in("lead_id", chunk));
     const { error: deleteError } = await db.from("leads").delete().in("id", chunk);
     if (deleteError) return NextResponse.json({ error: deleteError.message }, { status: 500 });

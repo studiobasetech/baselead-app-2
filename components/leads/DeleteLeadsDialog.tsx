@@ -108,7 +108,7 @@ export default function DeleteLeadsDialog({
                 <AlertTriangle size={18} className="mt-0.5 shrink-0 text-[#F22F46]" />
                 <div className="text-sm leading-6 text-gray-300">
                   You&apos;re about to permanently delete <strong className="text-white">{count} {plural}</strong>, together with
-                  their emails, notes, contacts, tasks and sequence steps. Meetings and proposals are kept, without the lead.
+                  their emails, notes, contacts, tasks, meetings and sequence steps. Proposals and call recordings are kept, without the lead.
                 </div>
               </div>
               <p className="text-xs leading-5 text-gray-500">Tip: if you only want them out of the way, export them first (Export button).</p>
