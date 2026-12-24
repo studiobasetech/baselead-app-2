@@ -1,4 +1,5 @@
 "use client";
+import { industryGroup } from "@/lib/leads/insights";
 import LeadInsights from "@/components/leads/LeadInsights";
 import ScoreInfo from "@/components/leads/ScoreInfo";
 import { companyFilterClient } from "@/lib/active-company";
@@ -3915,20 +3916,7 @@ export default function LeadsPage() {
       advancedFilters.industry
     ) {
       result = result.filter(
-        (lead) =>
-          normalizeText(
-            lead.category,
-          ) ===
-            normalizeText(
-              advancedFilters.industry,
-            ) ||
-          normalizeText(
-            lead.category,
-          ).includes(
-            normalizeText(
-              advancedFilters.industry,
-            ),
-          ),
+        (lead) => industryGroup(lead.category) === advancedFilters.industry,
       );
     }
 
@@ -4050,11 +4038,9 @@ export default function LeadsPage() {
     useMemo(() => {
       return Array.from(
         new Set(
+          // Standard industries (same names for every team), not raw map categories.
           leads
-            .map(
-              (lead) =>
-                lead.category.trim(),
-            )
+            .map((lead) => industryGroup(lead.category))
             .filter(Boolean),
         ),
       ).sort();
