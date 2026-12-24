@@ -1,5 +1,6 @@
 "use client";
 
+import LeadInsights from "@/components/leads/LeadInsights";
 import { useCallback, useEffect, useState } from "react";
 import {
   CalendarCheck2,
@@ -214,6 +215,8 @@ export default function LeadDealPanel({
   return (
     <div className="mt-6 space-y-4 border-t border-[#202020] pt-5">
       <LeadContacts leadId={leadId} onChanged={onChanged} />
+
+      <LeadInsights leadId={leadId} compact />
 
       <LeadPhoneActions
         leadId={leadId}

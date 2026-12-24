@@ -1,4 +1,5 @@
 "use client";
+import LeadInsights from "@/components/leads/LeadInsights";
 import ScoreInfo from "@/components/leads/ScoreInfo";
 import { companyFilterClient } from "@/lib/active-company";
 
@@ -1875,6 +1876,10 @@ function LeadDetailPanel({
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="mt-5">
+        <LeadInsights leadId={lead.id} />
       </div>
 
       <div className="mt-5 border-b border-white/10 pb-5">
