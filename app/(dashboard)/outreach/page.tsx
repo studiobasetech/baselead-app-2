@@ -2974,10 +2974,8 @@ function OutreachPageContent() {
                 }
               }
 
-              return (
-                mapped[0]?.id ||
-                null
-              );
+              // Nothing opens by itself: the panel opens when the user picks an email.
+              return null;
             }
           );
         } catch (

@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     url: "/",
     // Wide image first (Facebook, LinkedIn, Slack, X), square as a fallback (iMessage, WhatsApp).
     images: [
-      { url: "/og-wide.jpg?v=3", width: 1200, height: 630, alt: "BaseLead — Find clients. Follow up. Close." },
+      { url: "/og-wide.jpg?v=4", width: 1200, height: 630, alt: "BaseLead — Find clients. Follow up. Close." },
       { url: "/og-square.jpg", width: 1200, height: 1200, alt: "BaseLead" },
     ],
   },
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "BaseLead — AI-Powered Client Finder",
     description: "Find B2B clients and the person who decides, call and email them from one app, and close more deals.",
-    images: ["/og-wide.jpg?v=3"],
+    images: ["/og-wide.jpg?v=4"],
   },
 };
 

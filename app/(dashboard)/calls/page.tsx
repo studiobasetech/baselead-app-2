@@ -243,7 +243,7 @@ function CallHistory({ alertsOnly }: { alertsOnly: boolean }) {
   }, [calls]);
 
   return (
-    <div className={alertsOnly ? "" : "mt-6 grid gap-5 xl:grid-cols-[380px_minmax(0,1fr)]"}>
+    <div className={alertsOnly ? "" : "mt-6 grid grid-cols-1 gap-5 xl:grid-cols-[380px_minmax(0,1fr)]"}>
       {!alertsOnly && (
         <div id="bl-dialpad" className="scroll-mt-20 lg:scroll-mt-6">
           <div className="bl-phone-surface relative overflow-hidden rounded-[28px] border border-white/10 bg-[radial-gradient(120%_80%_at_50%_0%,rgba(59,130,246,0.16),rgba(11,11,13,0.98)_55%)] p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.03)] xl:sticky xl:top-6">

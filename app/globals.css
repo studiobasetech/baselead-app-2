@@ -1215,7 +1215,9 @@ html {
 }
 
 body {
+  /* clip (not hidden) so the side menu can stay fixed while the page scrolls */
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 @media (max-width: 1023px) {
