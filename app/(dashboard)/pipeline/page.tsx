@@ -1,5 +1,6 @@
 "use client";
 
+import ScoreInfo from "@/components/leads/ScoreInfo";
 import { recommendedServices } from "@/lib/recommendations";
 import {
   useEffect,
@@ -781,8 +782,9 @@ function LeadDetailPanel({
         <div className="rounded-xl border border-[#202020] bg-[#0D0D0D] p-3.5 shadow-[0_10px_28px_rgba(0,0,0,0.20)] transition-all duration-200 hover:border-[#2A2A2A] hover:bg-[#101010] hover:shadow-[0_14px_34px_rgba(0,0,0,0.28)]">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] text-gray-500">
+              <p className="flex items-center gap-1.5 text-[11px] text-gray-500">
                 Opportunity Score
+                <ScoreInfo />
               </p>
 
               <div className="mt-2 flex items-baseline gap-1">

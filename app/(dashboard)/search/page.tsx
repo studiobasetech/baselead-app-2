@@ -1,4 +1,5 @@
 "use client";
+import ScoreInfo from "@/components/leads/ScoreInfo";
 import CallButton from "@/components/phone/CallButton";
 import { companyFilterClient } from "@/lib/active-company";
 
@@ -1202,7 +1203,7 @@ function LeadDetailPanel({
             <div>
               <div className="flex items-center gap-2 text-sm font-medium text-gray-300">
                 Opportunity Score
-                <span className="text-gray-700">?</span>
+                <ScoreInfo />
               </div>
 
               <div className="mt-4 flex items-end gap-1">
